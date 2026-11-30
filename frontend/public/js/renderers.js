@@ -582,6 +582,15 @@ class UIRenderers {
 
     const track = document.querySelector('.sc-hOayVG .slick-track, .keyHighlightsSection .slick-track');
     if (track) {
+      if (!document.getElementById('blobGooSvgFilter')) {
+        const svgFilter = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svgFilter.id = 'blobGooSvgFilter';
+        svgFilter.setAttribute('aria-hidden', 'true');
+        svgFilter.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;';
+        svgFilter.innerHTML = '<defs><filter id="goo"><feGaussianBlur in="SourceGraphic" result="blur" stdDeviation="10"></feGaussianBlur><feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 21 -7" result="goo"></feColorMatrix><feBlend in2="goo" in="SourceGraphic" result="mix"></feBlend></filter></defs>';
+        document.body.appendChild(svgFilter);
+      }
+
       const count = keyHighlights.length;
       track.style.width = `${count * 100}%`;
       track.style.display = 'flex';
@@ -597,7 +606,7 @@ class UIRenderers {
               <b>${this.escapeHtml(item.title)}</b>
               ${cleanIssue ? `<p>Issue: ${this.escapeHtml(cleanIssue)}</p>` : ''}
               <p>${this.escapeHtml(item.description || '')}</p>
-              ${item.donateUrl ? `<a href="${this.bustingUrl(item.donateUrl)}" target="_blank" style="padding:6px 16px; background:#f4821e; color:#fff; border-radius:20px; display:inline-block; margin-top:10px; font-weight:bold; text-decoration:none;">Support Now</a>` : ''}
+              ${item.donateUrl ? `<a href="${this.bustingUrl(item.donateUrl)}" target="_blank" class="blob-btn supportNowBlobBtn"><span class="blob-btn__label">Support Now</span><span class="blob-btn__inner" aria-hidden="true"><span class="blob-btn__blobs"><span class="blob-btn__blob"></span><span class="blob-btn__blob"></span><span class="blob-btn__blob"></span><span class="blob-btn__blob"></span></span></span></a>` : ''}
             </div>
           </div>
         </div>
