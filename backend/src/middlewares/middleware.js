@@ -23,35 +23,43 @@ const { ApiResponse, ApiError, UnauthorizedError, BadRequestError, logger } = re
 const corsMiddleware = cors(config.cors);
 
 // 2. Helmet Security Headers with Safe Resource Policies & Hardened CSP
+const isProd = config.env === 'production';
+
 const securityHeaders = [
   helmet({
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"],
         scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", "https://cdnjs.cloudflare.com", "https://cdn.jsdelivr.net"],
+        scriptSrcAttr: ["'unsafe-inline'"],
         styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com", "https://cdnjs.cloudflare.com"],
         fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
         imgSrc: ["'self'", "data:", "blob:", "https:", "http:"],
-        connectSrc: [
-          "'self'",
-          "http://localhost:*",
-          "http://127.0.0.1:*",
-          "https://*.kunaltilak.com",
-          "https://kunaltilak.com",
-          "https://*.kunaltilak.in",
-          "https://kunaltilak.in"
-        ],
+        connectSrc: isProd
+          ? [
+              "'self'",
+              "http://localhost:*",
+              "http://127.0.0.1:*",
+              "https://*.kunaltilak.com",
+              "https://kunaltilak.com",
+              "https://*.kunaltilak.in",
+              "https://kunaltilak.in"
+            ]
+          : ["'self'", "http:", "https:", "ws:", "wss:"],
         frameSrc: ["'self'", "https://www.youtube.com", "https://youtube.com", "https://instagram.com", "https://www.facebook.com"],
         objectSrc: ["'none'"],
-        baseUri: ["'self'"]
+        baseUri: ["'self'"],
+        upgradeInsecureRequests: isProd ? [] : null
       }
     },
     crossOriginEmbedderPolicy: false,
+    crossOriginOpenerPolicy: isProd ? { policy: "same-origin" } : false,
     crossOriginResourcePolicy: { policy: "cross-origin" },
+    originAgentCluster: isProd,
     dnsPrefetchControl: { allow: false },
     frameguard: { action: "sameorigin" },
     hidePoweredBy: true,
-    hsts: config.env === 'production' ? { maxAge: 31536000, includeSubDomains: true, preload: true } : false,
+    hsts: isProd ? { maxAge: 31536000, includeSubDomains: true, preload: true } : false,
     ieNoOpen: true,
     noSniff: true,
     referrerPolicy: { policy: "strict-origin-when-cross-origin" },

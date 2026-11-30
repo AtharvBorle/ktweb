@@ -653,8 +653,10 @@
   .reportCardWrapper a.last,
   .reportCardWrapper a.last:visited,
   .reportCardWrapper a.last:focus {
+    position: relative !important;
+    overflow: hidden !important;
     background: #F4821E !important;
-    border: 1.5px solid #F4821E !important;
+    border: 1px solid rgba(255, 255, 255, 0.35) !important;
     color: #ffffff !important;
     width: 190px !important;
     max-width: 190px !important;
@@ -674,7 +676,36 @@
     text-decoration: none !important;
     box-sizing: border-box !important;
     box-shadow: none !important;
-    transition: background 0.2s ease, transform 0.2s ease !important;
+    transition: background 0.8s ease-in-out, border-color 0.8s ease-in-out, transform 0.25s ease !important;
+  }
+
+  .bsGuHH .container .report div a.last .reportBorderSvg,
+  .reportCardWrapper a.last .reportBorderSvg {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    pointer-events: none !important;
+    z-index: 2 !important;
+    fill: none !important;
+  }
+
+  .bsGuHH .container .report div a.last .reportBorderSvg .bg-line,
+  .reportCardWrapper a.last .reportBorderSvg .bg-line {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.28);
+    stroke-width: 1.5;
+  }
+
+  .bsGuHH .container .report div a.last .reportBorderSvg .hl-line,
+  .reportCardWrapper a.last .reportBorderSvg .hl-line {
+    fill: none;
+    stroke: #ffffff;
+    stroke-width: 2.2;
+    stroke-dasharray: 150 510;
+    stroke-dashoffset: 150;
+    transition: stroke-dashoffset 1s ease-in-out;
   }
 
   .bsGuHH .container .report div a.last .reportBtnIcon,
@@ -694,10 +725,19 @@
   .reportCardWrapper a.last:hover,
   .reportCardWrapper a.last:focus-visible {
     background: #d96f12 !important;
-    border-color: #d96f12 !important;
+    border-color: rgba(255, 255, 255, 0.55) !important;
     color: #ffffff !important;
     text-decoration: none !important;
     transform: translateY(-2px) !important;
+  }
+
+  .bsGuHH .container .report div a.last:hover .reportBorderSvg .hl-line,
+  .bsGuHH .container .report div a.last:focus-visible .reportBorderSvg .hl-line,
+  #reportCardId .reportCardWrapper a.last:hover .reportBorderSvg .hl-line,
+  #reportCardId .reportCardWrapper a.last:focus-visible .reportBorderSvg .hl-line,
+  .reportCardWrapper a.last:hover .reportBorderSvg .hl-line,
+  .reportCardWrapper a.last:focus-visible .reportBorderSvg .hl-line {
+    stroke-dashoffset: -510 !important;
   }
 
   .bsGuHH .container .report div a.last:active,
@@ -809,6 +849,10 @@
     transition: left 0.55s ease !important;
     pointer-events: none !important;
     z-index: 2 !important;
+  }
+  .bsGuHH .container .report div a.last .reportBorderSvg,
+  .reportCardWrapper a.last .reportBorderSvg {
+    display: none !important;
   }
   .bsGuHH .container .report div a.last .reportBtnIcon,
   .reportCardWrapper a.last .reportBtnIcon {
@@ -1687,34 +1731,42 @@ section.contactSection,
 
 .mobileDrawerNav li {
   opacity: 0;
-  transform: translateX(14px);
-  transition: opacity 0.26s ease, transform 0.28s cubic-bezier(0.25, 1, 0.5, 1);
+  transform: translateY(-14px);
+  transition: opacity 0.28s ease, transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: 0s;
 }
 
 #mobileDrawer.open .mobileDrawerNav li,
 #mobileDrawer.active .mobileDrawerNav li {
   opacity: 1;
-  transform: translateX(0);
+  transform: translateY(0);
 }
 
 #mobileDrawer.open .mobileDrawerNav li:nth-child(1),
-#mobileDrawer.active .mobileDrawerNav li:nth-child(1) { transition-delay: 0.04s; }
+#mobileDrawer.active .mobileDrawerNav li:nth-child(1) { transition-delay: 0.14s; }
 #mobileDrawer.open .mobileDrawerNav li:nth-child(2),
-#mobileDrawer.active .mobileDrawerNav li:nth-child(2) { transition-delay: 0.07s; }
+#mobileDrawer.active .mobileDrawerNav li:nth-child(2) { transition-delay: 0.21s; }
 #mobileDrawer.open .mobileDrawerNav li:nth-child(3),
-#mobileDrawer.active .mobileDrawerNav li:nth-child(3) { transition-delay: 0.10s; }
+#mobileDrawer.active .mobileDrawerNav li:nth-child(3) { transition-delay: 0.28s; }
 #mobileDrawer.open .mobileDrawerNav li:nth-child(4),
-#mobileDrawer.active .mobileDrawerNav li:nth-child(4) { transition-delay: 0.13s; }
+#mobileDrawer.active .mobileDrawerNav li:nth-child(4) { transition-delay: 0.35s; }
 #mobileDrawer.open .mobileDrawerNav li:nth-child(5),
-#mobileDrawer.active .mobileDrawerNav li:nth-child(5) { transition-delay: 0.16s; }
+#mobileDrawer.active .mobileDrawerNav li:nth-child(5) { transition-delay: 0.42s; }
 #mobileDrawer.open .mobileDrawerNav li:nth-child(6),
-#mobileDrawer.active .mobileDrawerNav li:nth-child(6) { transition-delay: 0.19s; }
+#mobileDrawer.active .mobileDrawerNav li:nth-child(6) { transition-delay: 0.49s; }
 #mobileDrawer.open .mobileDrawerNav li:nth-child(7),
-#mobileDrawer.active .mobileDrawerNav li:nth-child(7) { transition-delay: 0.22s; }
+#mobileDrawer.active .mobileDrawerNav li:nth-child(7) { transition-delay: 0.56s; }
 #mobileDrawer.open .mobileDrawerNav li:nth-child(8),
-#mobileDrawer.active .mobileDrawerNav li:nth-child(8) { transition-delay: 0.25s; }
+#mobileDrawer.active .mobileDrawerNav li:nth-child(8) { transition-delay: 0.63s; }
 #mobileDrawer.open .mobileDrawerNav li:nth-child(9),
-#mobileDrawer.active .mobileDrawerNav li:nth-child(9) { transition-delay: 0.28s; }
+#mobileDrawer.active .mobileDrawerNav li:nth-child(9) { transition-delay: 0.70s; }
+
+@media screen and (max-width: 768px) {
+  #mobileDrawer.open .mobileDrawerNav li:nth-child(9),
+  #mobileDrawer.active .mobileDrawerNav li:nth-child(9) {
+    transition-delay: 0.63s;
+  }
+}
 
 .mobileDrawerNav li a {
   font-family: "IBM Plex Sans", sans-serif;
@@ -1884,8 +1936,8 @@ section.sc-jTIKuF:not(.has-initiatives) .left h2 {
   pointer-events: none;
   z-index: -1;
   opacity: 0;
-  background: rgba(255, 255, 255, 0.05);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), 0 10px 28px rgba(0, 0, 0, 0.25);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.05));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24), 0 14px 34px rgba(0, 0, 0, 0.42);
   transform: scale(0.985);
 }
 
@@ -1971,6 +2023,305 @@ header.cttLvF {
 .sc-kIuKII.dIzsqs {
   position: relative !important;
   z-index: 1 !important;
+}
+
+/* 17. Tablet & Mobile Back-to-Top Floating Button (Matching Saffron Theme) */
+@keyframes scrollTopHalo {
+  0% {
+    transform: scale(1);
+    opacity: 0.45;
+  }
+  70% {
+    transform: scale(1.36);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.36);
+    opacity: 0;
+  }
+}
+
+@keyframes scrollTopArrowFloat {
+  0%, 100% {
+    transform: translateY(1px);
+  }
+  50% {
+    transform: translateY(-2.5px);
+  }
+}
+
+.scrollToTopBtn {
+  display: none !important;
+}
+
+@media screen and (max-width: 1200px) {
+  .scrollToTopBtn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    position: fixed !important;
+    right: 22px !important;
+    bottom: 24px !important;
+    width: 50px !important;
+    height: 50px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    border: 2px solid rgba(255, 255, 255, 0.96) !important;
+    background: linear-gradient(135deg, #F4821E 0%, #ea580c 100%) !important;
+    color: #ffffff !important;
+    box-shadow: 0 8px 22px rgba(244, 130, 30, 0.38), 0 4px 12px rgba(15, 23, 42, 0.2) !important;
+    z-index: 9990 !important;
+    cursor: pointer !important;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(14px) scale(0.9);
+    pointer-events: none;
+    transition: opacity 0.22s ease, visibility 0.22s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease !important;
+    -webkit-tap-highlight-color: transparent;
+    outline: none;
+  }
+
+  .scrollToTopBtn::after {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    border: 2px solid rgba(244, 130, 30, 0.55);
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .scrollToTopBtn.is-visible {
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: translateY(0) scale(1) !important;
+    pointer-events: auto !important;
+  }
+
+  .scrollToTopBtn.is-visible::after {
+    animation: scrollTopHalo 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+
+  .scrollToTopBtn svg {
+    width: 22px;
+    height: 22px;
+    display: block;
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .scrollToTopBtn.is-visible svg {
+    animation: scrollTopArrowFloat 2.2s ease-in-out infinite;
+  }
+
+  .scrollToTopBtn:hover {
+    transform: translateY(-3px) scale(1.05) !important;
+    box-shadow: 0 12px 26px rgba(244, 130, 30, 0.48), 0 6px 14px rgba(15, 23, 42, 0.22) !important;
+  }
+
+  .scrollToTopBtn:hover svg {
+    transform: translateY(-2px);
+  }
+
+  .scrollToTopBtn:active {
+    transform: translateY(0) scale(0.92) !important;
+  }
+
+  body:has(#mobileDrawer.open) .scrollToTopBtn,
+  body:has(#mobileDrawer.active) .scrollToTopBtn {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .scrollToTopBtn {
+    right: 16px !important;
+    bottom: 20px !important;
+    width: 46px !important;
+    height: 46px !important;
+  }
+
+  .scrollToTopBtn svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scrollToTopBtn,
+  .scrollToTopBtn::after,
+  .scrollToTopBtn svg,
+  .mobileDrawerNav li,
+  .cttLvF .btnWrap .primary button::after,
+  .sc-eKQWOK .btnWrap .primary button::after {
+    animation: none !important;
+    transition: opacity 0.15s ease !important;
+    transition-delay: 0s !important;
+  }
+}
+
+/* 18. Contact Me Button Left-to-Right Sweep Fill Hover Animation */
+.cttLvF .btnWrap .primary button,
+.sc-eKQWOK .btnWrap .primary button,
+.menuWrap .primary button,
+.sc-bcPKhP.primary button {
+  position: relative !important;
+  overflow: hidden !important;
+  isolation: isolate;
+  background: #ffffff !important;
+  border: 1.5px solid #F4821E !important;
+  transition: color 0.35s ease, transform 0.2s ease !important;
+}
+
+.cttLvF .btnWrap .primary button::after,
+.sc-eKQWOK .btnWrap .primary button::after,
+.menuWrap .primary button::after,
+.sc-bcPKhP.primary button::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 100%;
+  background: #F4821E;
+  z-index: 1;
+  pointer-events: none;
+  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cttLvF .btnWrap .primary button .textWrapper,
+.sc-eKQWOK .btnWrap .primary button .textWrapper,
+.menuWrap .primary button .textWrapper,
+.sc-bcPKhP.primary button .textWrapper,
+.cttLvF .btnWrap .primary button .btn-text,
+.sc-eKQWOK .btnWrap .primary button .btn-text,
+.menuWrap .primary button .btn-text,
+.sc-bcPKhP.primary button .btn-text {
+  position: relative !important;
+  z-index: 2 !important;
+  color: #F4821E !important;
+  transition: color 0.35s ease !important;
+}
+
+.cttLvF .btnWrap .primary button:hover,
+.cttLvF .btnWrap .primary button:focus-visible,
+.sc-eKQWOK .btnWrap .primary button:hover,
+.sc-eKQWOK .btnWrap .primary button:focus-visible,
+.menuWrap .primary button:hover,
+.menuWrap .primary button:focus-visible,
+.sc-bcPKhP.primary button:hover,
+.sc-bcPKhP.primary button:focus-visible {
+  opacity: 1 !important;
+  background: #ffffff !important;
+  outline: none;
+}
+
+.cttLvF .btnWrap .primary button:hover::after,
+.cttLvF .btnWrap .primary button:focus-visible::after,
+.sc-eKQWOK .btnWrap .primary button:hover::after,
+.sc-eKQWOK .btnWrap .primary button:focus-visible::after,
+.menuWrap .primary button:hover::after,
+.menuWrap .primary button:focus-visible::after,
+.sc-bcPKhP.primary button:hover::after,
+.sc-bcPKhP.primary button:focus-visible::after {
+  width: 100%;
+}
+
+.cttLvF .btnWrap .primary button:hover .btn-text,
+.cttLvF .btnWrap .primary button:focus-visible .btn-text,
+.sc-eKQWOK .btnWrap .primary button:hover .btn-text,
+.sc-eKQWOK .btnWrap .primary button:focus-visible .btn-text,
+.menuWrap .primary button:hover .btn-text,
+.menuWrap .primary button:focus-visible .btn-text,
+.sc-bcPKhP.primary button:hover .btn-text,
+.sc-bcPKhP.primary button:focus-visible .btn-text {
+  color: #ffffff !important;
+}
+
+/* 19. Sidebar Social Media Icons Brand-Color Hover Fill Reveal (Zero Layout Change at Rest) */
+.sNxBf .socialMedia a.socialColorLink {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 50%;
+}
+
+.sNxBf .socialMedia a.socialColorLink img {
+  transition: opacity 0.25s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+.sNxBf .socialMedia a.socialColorLink .socialBrandOverlay {
+  position: absolute !important;
+  top: 50% !important;
+  left: 50% !important;
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 50% !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  pointer-events: none !important;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.35);
+  transition: opacity 0.26s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease !important;
+}
+
+.sNxBf .socialMedia a.socialColorLink.social-instagram .socialBrandOverlay {
+  background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285AEB 90%) !important;
+  box-shadow: inset 0 0 0 1px rgba(214, 36, 159, 0.2), 0 0 0 rgba(214, 36, 159, 0);
+}
+
+.sNxBf .socialMedia a.socialColorLink.social-facebook .socialBrandOverlay {
+  background: transparent !important;
+  box-shadow: inset 0 0 0 1px #1877F2;
+}
+
+.sNxBf .socialMedia a.socialColorLink.social-youtube .socialBrandOverlay {
+  background: transparent !important;
+  box-shadow: inset 0 0 0 1px #FF0000;
+}
+
+.sNxBf .socialMedia a.socialColorLink.social-linkedin .socialBrandOverlay {
+  background: transparent !important;
+  box-shadow: inset 0 0 0 1px #0A66C2;
+}
+
+.sNxBf .socialMedia a.socialColorLink:hover img,
+.sNxBf .socialMedia a.socialColorLink:focus-visible img {
+  opacity: 0 !important;
+  transform: scale(0.8) !important;
+}
+
+.sNxBf .socialMedia a.socialColorLink:hover .socialBrandOverlay,
+.sNxBf .socialMedia a.socialColorLink:focus-visible .socialBrandOverlay {
+  opacity: 1 !important;
+  transform: translate(-50%, -50%) scale(1.08) !important;
+}
+
+.sNxBf .socialMedia a.socialColorLink.social-instagram:hover .socialBrandOverlay,
+.sNxBf .socialMedia a.socialColorLink.social-instagram:focus-visible .socialBrandOverlay {
+  box-shadow: 0 6px 14px rgba(214, 36, 159, 0.38) !important;
+}
+
+.sNxBf .socialMedia a.socialColorLink.social-facebook:hover .socialBrandOverlay,
+.sNxBf .socialMedia a.socialColorLink.social-facebook:focus-visible .socialBrandOverlay {
+  box-shadow: inset 0 0 0 30px #1877F2, 0 6px 14px rgba(24, 119, 242, 0.36) !important;
+}
+
+.sNxBf .socialMedia a.socialColorLink.social-youtube:hover .socialBrandOverlay,
+.sNxBf .socialMedia a.socialColorLink.social-youtube:focus-visible .socialBrandOverlay {
+  box-shadow: inset 0 0 0 30px #FF0000, 0 6px 14px rgba(255, 0, 0, 0.34) !important;
+}
+
+.sNxBf .socialMedia a.socialColorLink.social-linkedin:hover .socialBrandOverlay,
+.sNxBf .socialMedia a.socialColorLink.social-linkedin:focus-visible .socialBrandOverlay {
+  box-shadow: inset 0 0 0 30px #0A66C2, 0 6px 14px rgba(10, 102, 194, 0.36) !important;
+}
+
+.sNxBf .socialMedia a.socialColorLink:focus-visible {
+  outline: none;
 }
 
 

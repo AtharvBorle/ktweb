@@ -1191,11 +1191,18 @@ class UIRenderers {
    * 8. Report Cards Section
    */
   renderReportCards(reportCards, hero) {
+    const borderSvgMarkup = `
+      <svg viewBox="0 0 190 66" preserveAspectRatio="none" class="reportBorderSvg" aria-hidden="true">
+        <rect x="1" y="1" width="188" height="64" rx="5" ry="5" class="bg-line" />
+        <rect x="1" y="1" width="188" height="64" rx="5" ry="5" class="hl-line" />
+      </svg>
+    `;
     const wrappers = document.querySelectorAll('.reportCardWrapper, #reportCardId .reportCardWrapper');
     wrappers.forEach(wrapper => {
       if (reportCards && reportCards.length > 0) {
         wrapper.innerHTML = reportCards.map(c => `
           <a href="${this.bustingUrl(c.pdfUrl)}" class="last reportCardInteractiveBtn" download="" target="_blank">
+            ${borderSvgMarkup}
             <span class="reportBtnLabel">${this.escapeHtml(c.title)}</span>
             <span class="reportBtnIcon" aria-hidden="true">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -1206,6 +1213,12 @@ class UIRenderers {
             </span>
           </a>
         `).join('');
+      } else {
+        wrapper.querySelectorAll('a.last').forEach(btn => {
+          if (!btn.querySelector('.reportBorderSvg')) {
+            btn.insertAdjacentHTML('afterbegin', borderSvgMarkup);
+          }
+        });
       }
     });
 
@@ -1781,6 +1794,13 @@ class UIRenderers {
       if (typeof e.stopPropagation === 'function') e.stopPropagation();
     }
 
+    // Ensure mobile navigation drawer & overlay close when navigating to Contact
+    const mobileDrawer = document.getElementById('mobileDrawer');
+    const mobileOverlay = document.getElementById('mobileDrawerOverlay');
+    if (mobileDrawer) mobileDrawer.classList.remove('open', 'active');
+    if (mobileOverlay) mobileOverlay.classList.remove('open', 'active');
+    document.body.style.overflow = '';
+
     const target = document.getElementById('contact-me') || 
                    document.querySelector('section.contactSection, .sc-fwdjSP, .sc-iUeHef, #contact');
 
@@ -1805,8 +1825,12 @@ class UIRenderers {
         document.body.scrollTo({ top: targetPos, behavior: 'smooth' });
       } catch (err) {}
 
-      // Trigger subtle zero-shift backdrop highlight behind the form on arrival
-      setTimeout(() => {
+      // Trigger subtle zero-shift backdrop highlight behind the form right on arrival
+      let arrivalTriggered = false;
+      const triggerArrivalHighlight = () => {
+        if (arrivalTriggered) return;
+        arrivalTriggered = true;
+
         const formBox = target.querySelector('.getInTouch, form');
         if (formBox) {
           formBox.classList.remove('running-contact-glow');
@@ -1818,7 +1842,6 @@ class UIRenderers {
           }, 2600);
         }
 
-        // Focus first input field safely AFTER scrolling is fully complete WITHOUT jumping
         const firstInput = target.querySelector('input');
         if (firstInput) {
           try {
@@ -1829,7 +1852,23 @@ class UIRenderers {
           firstInput.classList.add('running-input-glow');
           setTimeout(() => firstInput.classList.remove('running-input-glow'), 2000);
         }
-      }, 750);
+      };
+
+      if (typeof IntersectionObserver !== 'undefined') {
+        const observer = new IntersectionObserver((entries) => {
+          if (entries.some(entry => entry.isIntersecting)) {
+            observer.disconnect();
+            setTimeout(triggerArrivalHighlight, 250);
+          }
+        }, { threshold: 0.25 });
+        observer.observe(target);
+        setTimeout(() => {
+          observer.disconnect();
+          triggerArrivalHighlight();
+        }, 2000);
+      } else {
+        setTimeout(triggerArrivalHighlight, 1600);
+      }
     } else {
       // Fallback for subpages without a local contact section
       window.location.href = '/index.html#contact-me';
@@ -2120,6 +2159,8 @@ class UIRenderers {
     // 4. Open / Close Controllers
     const openDrawer = (e) => {
       if (e) e.preventDefault();
+      drawer.classList.remove('open', 'active');
+      void drawer.offsetWidth;
       drawer.classList.add('open');
       drawer.classList.add('active');
       overlay.classList.add('open');
@@ -2188,6 +2229,93 @@ class UIRenderers {
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') closeDrawer();
     });
+
+    // 9. Tablet & Mobile Back-to-Top Floating Button
+    this.setupScrollToTop();
+
+    // 10. Right Sidebar Social Icons Brand-Color Hover Reveal
+    this.setupSocialBrandHover();
+  }
+
+  /**
+   * 16. Right Sidebar Social Icons Brand-Color Hover Reveal
+   */
+  setupSocialBrandHover() {
+    const brandSvgs = {
+      instagram: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>',
+      facebook: '<svg viewBox="0 0 24 24" width="16" height="16" fill="#ffffff"><path d="M15.12 5.32H17V2.14A26.11 26.11 0 0 0 14.26 2c-2.72 0-4.58 1.66-4.58 4.7v2.62H6.61v3.56h3.07V22h3.68v-9.12h3.06l.46-3.56h-3.52V7.05c0-1.05.29-1.73 1.76-1.73z"/></svg>',
+      youtube: '<svg viewBox="0 0 24 24" width="16" height="16" fill="#ffffff"><path d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.5A3.02 3.02 0 0 0 .5 6.19C0 8.07 0 12 0 12s0 3.93.5 5.81a3.02 3.02 0 0 0 2.12 2.14c1.88.5 9.38.5 9.38.5s7.5 0 9.38-.5a3.02 3.02 0 0 0 2.12-2.14C24 15.93 24 12 24 12s0-3.93-.5-5.81zM9.6 15.62V8.38L15.88 12 9.6 15.62z"/></svg>',
+      linkedin: '<svg viewBox="0 0 24 24" width="15" height="15" fill="#ffffff"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>'
+    };
+
+    document.querySelectorAll('.sNxBf .socialMedia a').forEach(link => {
+      const href = (link.getAttribute('href') || '').toLowerCase();
+      const alt = (link.querySelector('img')?.getAttribute('alt') || '').toLowerCase();
+      let platform = '';
+      if (href.includes('instagram') || alt.includes('instagram')) platform = 'instagram';
+      else if (href.includes('facebook') || alt.includes('facebook')) platform = 'facebook';
+      else if (href.includes('youtube') || alt.includes('youtube')) platform = 'youtube';
+      else if (href.includes('linkedin') || alt.includes('linkedin')) platform = 'linkedin';
+
+      if (!platform || !brandSvgs[platform]) return;
+      link.classList.add('socialColorLink', `social-${platform}`);
+
+      if (!link.querySelector('.socialBrandOverlay')) {
+        const badge = document.createElement('span');
+        badge.className = 'socialBrandOverlay';
+        badge.setAttribute('aria-hidden', 'true');
+        badge.innerHTML = brandSvgs[platform];
+        link.appendChild(badge);
+      }
+    });
+  }
+
+  /**
+   * 15. Back-to-Top Floating Button for Tablet & Mobile Viewports
+   */
+  setupScrollToTop() {
+    let btn = document.getElementById('scrollToTopBtn');
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'scrollToTopBtn';
+      btn.className = 'scrollToTopBtn';
+      btn.setAttribute('aria-label', 'Scroll back to top');
+      btn.setAttribute('title', 'Back to top');
+      btn.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"></path><polyline points="5 12 12 5 19 12"></polyline></svg>';
+      document.body.appendChild(btn);
+    }
+
+    const updateVisibility = () => {
+      const scrollTop = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
+      if (scrollTop > 280) {
+        btn.classList.add('is-visible');
+      } else {
+        btn.classList.remove('is-visible');
+      }
+    };
+
+    if (!this._scrollToTopBound) {
+      this._scrollToTopBound = true;
+      window.addEventListener('scroll', updateVisibility, { passive: true });
+      document.addEventListener('scroll', updateVisibility, { passive: true, capture: true });
+      btn.addEventListener('click', () => {
+        try {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } catch (err) {
+          window.scrollTo(0, 0);
+        }
+        try {
+          document.documentElement.scrollTo({ top: 0, behavior: 'smooth' });
+        } catch (err) {}
+        try {
+          document.body.scrollTo({ top: 0, behavior: 'smooth' });
+        } catch (err) {}
+        btn.blur();
+      });
+    }
+
+    updateVisibility();
   }
 }
 
