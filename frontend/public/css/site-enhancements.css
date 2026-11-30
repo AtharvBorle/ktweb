@@ -1910,7 +1910,7 @@ section.sc-jTIKuF:not(.has-initiatives) .left h2 {
   font-size: 0 !important;
 }
 
-/* Subtle Zero-Shift Backdrop Highlight Animation Behind Contact Us Form */
+/* Professional Square Orange Outer Glow Shadow Animation on Contact Form Arrival */
 .htpZlO .container .right .getInTouch form,
 #contact-me .getInTouch form {
   position: relative !important;
@@ -1922,32 +1922,65 @@ section.sc-jTIKuF:not(.has-initiatives) .left h2 {
 #contact-me .getInTouch form::before {
   content: "";
   position: absolute;
-  inset: -14px -16px;
-  border-radius: 12px;
+  inset: -16px -18px;
+  border-radius: 0;
   pointer-events: none;
   z-index: -1;
   opacity: 0;
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.05));
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24), 0 14px 34px rgba(0, 0, 0, 0.42);
+  background: linear-gradient(145deg, rgba(244, 130, 30, 0.08), rgba(244, 130, 30, 0.02));
+  border: 1.5px solid rgba(244, 130, 30, 0.85);
+  box-shadow:
+    0 0 0 1px rgba(244, 130, 30, 0.35),
+    0 0 28px 4px rgba(244, 130, 30, 0.45),
+    0 0 64px 10px rgba(253, 83, 48, 0.24),
+    inset 0 0 22px rgba(244, 130, 30, 0.09);
   transform: scale(0.985);
+  will-change: opacity, transform, box-shadow;
 }
 
 @keyframes runningContactGlow {
   0% {
     opacity: 0;
     transform: scale(0.985);
+    box-shadow:
+      0 0 0 0 rgba(244, 130, 30, 0),
+      0 0 8px 0 rgba(244, 130, 30, 0),
+      0 0 20px 0 rgba(253, 83, 48, 0);
   }
-  25% {
+  20% {
     opacity: 1;
     transform: scale(1);
+    box-shadow:
+      0 0 0 1px rgba(244, 130, 30, 0.45),
+      0 0 28px 5px rgba(244, 130, 30, 0.48),
+      0 0 64px 10px rgba(253, 83, 48, 0.26),
+      inset 0 0 22px rgba(244, 130, 30, 0.1);
   }
-  65% {
+  48% {
+    opacity: 1;
+    transform: scale(1.004);
+    box-shadow:
+      0 0 0 1.5px rgba(244, 130, 30, 0.65),
+      0 0 38px 8px rgba(244, 130, 30, 0.58),
+      0 0 84px 16px rgba(253, 83, 48, 0.3),
+      inset 0 0 26px rgba(244, 130, 30, 0.13);
+  }
+  75% {
     opacity: 0.9;
     transform: scale(1);
+    box-shadow:
+      0 0 0 1px rgba(244, 130, 30, 0.4),
+      0 0 24px 4px rgba(244, 130, 30, 0.38),
+      0 0 54px 8px rgba(253, 83, 48, 0.2),
+      inset 0 0 18px rgba(244, 130, 30, 0.08);
   }
   100% {
     opacity: 0;
     transform: scale(1);
+    box-shadow:
+      0 0 0 0 rgba(244, 130, 30, 0),
+      0 0 12px 0 rgba(244, 130, 30, 0),
+      0 0 28px 0 rgba(253, 83, 48, 0);
   }
 }
 
@@ -1958,20 +1991,20 @@ section.sc-jTIKuF:not(.has-initiatives) .left h2 {
 
 .getInTouch.running-contact-glow form::before,
 form.running-contact-glow::before {
-  animation: runningContactGlow 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+  animation: runningContactGlow 2.8s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
 }
 
 .running-input-glow {
-  border-color: rgba(255, 255, 255, 0.6) !important;
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.14) !important;
+  border-color: #F4821E !important;
+  box-shadow: 0 0 0 2px rgba(244, 130, 30, 0.28), 0 0 18px rgba(244, 130, 30, 0.25) !important;
   transition: border-color 0.25s ease, box-shadow 0.25s ease !important;
 }
 
 @media screen and (max-width: 768px) {
   .htpZlO .container .right .getInTouch form::before,
   #contact-me .getInTouch form::before {
-    inset: -10px -10px;
-    border-radius: 10px;
+    inset: -12px -12px;
+    border-radius: 0;
   }
 }
 

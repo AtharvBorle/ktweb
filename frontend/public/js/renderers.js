@@ -1848,7 +1848,7 @@ class UIRenderers {
 
           setTimeout(() => {
             formBox.classList.remove('running-contact-glow');
-          }, 2600);
+          }, 3000);
         }
 
         const firstInput = target.querySelector('input');
@@ -1859,7 +1859,7 @@ class UIRenderers {
             firstInput.focus();
           }
           firstInput.classList.add('running-input-glow');
-          setTimeout(() => firstInput.classList.remove('running-input-glow'), 2000);
+          setTimeout(() => firstInput.classList.remove('running-input-glow'), 2600);
         }
       };
 
