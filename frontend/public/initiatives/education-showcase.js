@@ -1177,7 +1177,24 @@
 
     function normalizeCmsSector(sector) {
       var s = String(sector || '').trim().toLowerCase();
-      return s === 'initiative' ? 'initiatives' : s;
+      if (s === 'initiative') return 'initiatives';
+      if (s === 'constituency-projects' || s === 'constituency initiatives') return 'constituency';
+      if (s === 'policy-and-parliamentary-work' || s === 'corporation initiatives' || s === 'in corporation') return 'corporation';
+      return s;
+    }
+
+    function normalizeCmsVideo(rawVideo) {
+      if (!rawVideo || typeof rawVideo !== 'object') return null;
+      var embedUrl = String(rawVideo.embedUrl || '').trim();
+      var src = resolvePhotoSrc(String(rawVideo.src || rawVideo.url || rawVideo.videoUrl || rawVideo.videoPath || '').trim());
+      if (!embedUrl && !src) return null;
+      return {
+        type: String(rawVideo.type || (embedUrl ? 'youtube' : 'file')).trim(),
+        src: src,
+        embedUrl: embedUrl,
+        caption: String(rawVideo.caption || '').trim(),
+        title: String(rawVideo.title || '').trim()
+      };
     }
 
     function mapCmsSectorItem(raw) {
@@ -1199,17 +1216,56 @@
       return {
         id: String(raw.id),
         category: String(raw.category || raw.issue || 'Initiative').trim(),
+        subtitle: String(raw.subtitle || '').trim(),
         title: String(raw.title || '').trim(),
         publishedAt: raw.publishedAt ? Number(raw.publishedAt) : NOW,
         relativeLabel: String(raw.relativeLabel || 'Recently').trim(),
         paragraphs: paragraphs,
-        photos: photos
+        photos: photos,
+        video: normalizeCmsVideo(raw.video)
       };
     }
 
     function applyCmsData(cmsData) {
       if (!cmsData || typeof cmsData !== 'object') return false;
       var changed = false;
+
+      if (IS_STANDALONE_SECTION && cmsData.settings && typeof cmsData.settings === 'object') {
+        var s = cmsData.settings;
+        var heroUpdated = false;
+        if (activeCategoryKey === 'constituency') {
+          if (s.constituencyPageTitle && String(s.constituencyPageTitle).trim() !== categoryConfig.heading) {
+            categoryConfig.heading = String(s.constituencyPageTitle).trim();
+            categoryConfig.docTitle = categoryConfig.heading + ' | Kunal Tilak';
+            heroUpdated = true;
+          }
+          if (s.constituencyPageSubtitle && String(s.constituencyPageSubtitle).trim() !== categoryConfig.verticalLabel) {
+            categoryConfig.verticalLabel = String(s.constituencyPageSubtitle).trim().toUpperCase();
+            heroUpdated = true;
+          }
+          if (s.constituencyIntroText && String(s.constituencyIntroText).trim() !== categoryConfig.heroIntro) {
+            categoryConfig.heroIntro = String(s.constituencyIntroText).trim();
+            heroUpdated = true;
+          }
+        } else if (activeCategoryKey === 'corporation') {
+          if (s.corporationPageTitle && String(s.corporationPageTitle).trim() !== categoryConfig.heading) {
+            categoryConfig.heading = String(s.corporationPageTitle).trim();
+            categoryConfig.docTitle = categoryConfig.heading + ' | Kunal Tilak';
+            heroUpdated = true;
+          }
+          if (s.corporationPageSubtitle && String(s.corporationPageSubtitle).trim() !== categoryConfig.verticalLabel) {
+            categoryConfig.verticalLabel = String(s.corporationPageSubtitle).trim().toUpperCase();
+            heroUpdated = true;
+          }
+          if (s.corporationIntroText && String(s.corporationIntroText).trim() !== categoryConfig.heroIntro) {
+            categoryConfig.heroIntro = String(s.corporationIntroText).trim();
+            heroUpdated = true;
+          }
+        }
+        if (heroUpdated) {
+          syncHeroBanner(categoryConfig);
+        }
+      }
 
       if (!IS_STANDALONE_SECTION && Array.isArray(cmsData.initiativePillars)) {
         var matchedPillar = cmsData.initiativePillars.find(function (p) {
@@ -1232,14 +1288,10 @@
           })
           .map(mapCmsSectorItem);
 
-        var nextItems = (IS_STANDALONE_SECTION && !matchedItems.length)
-          ? (categoryConfig.items || []).slice()
-          : matchedItems;
-
-        var fingerprint = JSON.stringify(nextItems);
+        var fingerprint = JSON.stringify(matchedItems);
         if (fingerprint !== lastCmsFingerprint) {
           lastCmsFingerprint = fingerprint;
-          items = nextItems;
+          items = matchedItems;
           var stillExists = items.some(function (it) { return String(it.id) === String(state.selectedId); });
           if (!stillExists) {
             state.selectedId = items.length ? String(items[0].id) : '';
@@ -1362,7 +1414,7 @@
               }).join('') + '</div>'
             : '';
 
-          mediaHtml =
+          mediaHtml +=
             '<div class="eduSimpleMediaWrap" id="eduMediaCarousel">' +
               '<div class="eduCarouselViewport">' +
                 '<img class="eduSimplePhoto" id="eduCarouselImg" src="' + escapeHtml(activePhoto.src) + '" alt="' + escapeHtml(activePhoto.caption || selected.title) + '" />' +
@@ -1373,13 +1425,17 @@
                 dotsHtml +
               '</div>' +
             '</div>';
-        } else if (selected.video && selected.video.embedUrl) {
-          mediaHtml =
-            '<div class="eduSimpleMediaWrap">' +
+        }
+        if (selected.video && (selected.video.embedUrl || selected.video.src)) {
+          var videoPlayerHtml = selected.video.embedUrl
+            ? '<iframe src="' + escapeHtml(selected.video.embedUrl) + '" title="' + escapeHtml(selected.video.title || selected.title) + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>'
+            : '<video src="' + escapeHtml(selected.video.src) + '" controls playsinline preload="metadata"></video>';
+          mediaHtml +=
+            '<div class="eduSimpleMediaWrap eduVideoMediaWrap">' +
               '<div class="eduSimpleVideoWrap">' +
-                '<iframe src="' + escapeHtml(selected.video.embedUrl) + '" title="' + escapeHtml(selected.video.title || selected.title) + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>' +
+                videoPlayerHtml +
               '</div>' +
-              (selected.video.caption ? '<div class="eduSimpleMediaCaption">' + escapeHtml(selected.video.caption) + '</div>' : '') +
+              (selected.video.caption ? '<div class="eduSimpleMediaCaption" style="margin-top:8px;">' + escapeHtml(selected.video.caption) + '</div>' : '') +
             '</div>';
         }
 
@@ -1387,12 +1443,17 @@
           return '<p>' + escapeHtml(p) + '</p>';
         }).join('');
 
+        var subtitleHtml = selected.subtitle
+          ? '<div class="eduSimpleDetailSubtitle">' + escapeHtml(selected.subtitle) + '</div>'
+          : '';
+
         rightDetailHtml =
           '<div class="eduSimpleDetail" id="eduSimpleDetail">' +
             '<div class="eduDetailHeader">' +
               '<span class="eduSimpleDetailCategory">' + escapeHtml(selected.category) + '</span>' +
               '<div class="eduSimpleDivider" style="margin-bottom:10px;"></div>' +
               '<h3 class="eduSimpleDetailHeading">' + escapeHtml(selected.title) + '</h3>' +
+              subtitleHtml +
               '<div class="eduSimpleDetailMeta">' + escapeHtml(selected.relativeLabel) + ' &bull; ' + escapeHtml(formatDate(selected.publishedAt)) + '</div>' +
             '</div>' +
             '<div class="eduDetailScrollBody" id="eduDetailScrollBody">' +

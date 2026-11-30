@@ -54,7 +54,9 @@ async function refreshAdminData() {
       const el = document.getElementById(id);
       if (el) el.innerText = count;
     };
-    setStat('statSectorTopics', res.data.sectorInitiatives ? res.data.sectorInitiatives.length : 0);
+    const blogSectorSet = new Set(['education', 'health', 'sports', 'leadership', 'politics', 'initiatives']);
+    const blogTopicsCount = (res.data.sectorInitiatives || []).filter(s => blogSectorSet.has(window.adminUI.normalizeSectorKey(s.sector))).length;
+    setStat('statSectorTopics', blogTopicsCount);
     setStat('statInitiatives', res.data.initiatives ? res.data.initiatives.length : 0);
     setStat('statBlogs', res.data.blogs ? res.data.blogs.length : 0);
     setStat('statGallery', res.data.gallery ? res.data.gallery.length : 0);
@@ -846,9 +848,20 @@ function setupFormSubmissions() {
     return 'This year';
   }
 
+  const sectorVideoFileInput = document.getElementById('sectorVideoFile');
+  const sectorVideoPathInput = document.getElementById('sectorVideoPath');
+  const sectorVideoUrlInput = document.getElementById('sectorVideoUrl');
+  const sectorVideoCaptionInput = document.getElementById('sectorVideoCaption');
+  const sectorVideoPreviewEl = document.getElementById('sectorVideoPreview');
+  const btnRemoveSectorVideo = document.getElementById('btnRemoveSectorVideo');
+  const sectorVideoUploadStatus = document.getElementById('sectorVideoUploadStatus');
+
+
+
   function resetSectorForm(keepFilterCategory = true) {
     if (sectorForm) sectorForm.reset();
     window.adminUI.setVal('sectorItemId', '');
+    window.adminUI.setVal('sectorItemSubtitle', '');
     if (keepFilterCategory && window.adminUI.activeSectorFilter && window.adminUI.activeSectorFilter !== 'all') {
       window.adminUI.setVal('sectorPageSelect', window.adminUI.activeSectorFilter);
     }
@@ -857,10 +870,59 @@ function setupFormSubmissions() {
     window.adminUI.renderSectorPhotosList();
     if (sectorPhotoUploadInput) sectorPhotoUploadInput.value = '';
     if (sectorPhotoUrlInput) sectorPhotoUrlInput.value = '';
+    window.adminUI.clearSectorVideoFields();
     if (sectorFormHeading) sectorFormHeading.innerText = 'Add New Category Topic';
     if (btnSaveSector) btnSaveSector.innerText = 'Save Topic';
     if (btnCancelSector) btnCancelSector.style.display = 'none';
     setSectorFeedback('', '');
+  }
+
+  if (btnRemoveSectorVideo) {
+    btnRemoveSectorVideo.addEventListener('click', () => {
+      if (sectorVideoFileInput) sectorVideoFileInput.value = '';
+      if (sectorVideoPathInput) sectorVideoPathInput.value = '';
+      if (sectorVideoPreviewEl) {
+        sectorVideoPreviewEl.src = '';
+        sectorVideoPreviewEl.style.display = 'none';
+      }
+      btnRemoveSectorVideo.style.display = 'none';
+      if (sectorVideoUploadStatus) sectorVideoUploadStatus.style.display = 'none';
+    });
+  }
+
+  if (sectorVideoFileInput) {
+    sectorVideoFileInput.addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      setSectorFeedback('', '');
+      const validVideoRe = /.(mp4|webm|mov|ogg)$/i;
+      if (!validVideoRe.test(file.name) && (!file.type || !file.type.startsWith('video/'))) {
+        sectorVideoFileInput.value = '';
+        setSectorFeedback('Invalid video format. Please upload .mp4, .webm, .mov, or .ogg.', '');
+        return;
+      }
+      if (sectorVideoUploadStatus) {
+        sectorVideoUploadStatus.style.display = 'block';
+        sectorVideoUploadStatus.innerText = 'Uploading topic video...';
+      }
+      const uploadRes = await window.adminService.uploadFile(file, 'video');
+      if (uploadRes && uploadRes.success && uploadRes.data && uploadRes.data.url) {
+        if (sectorVideoPathInput) sectorVideoPathInput.value = uploadRes.data.url;
+        if (sectorVideoUrlInput) sectorVideoUrlInput.value = '';
+        if (sectorVideoPreviewEl) {
+          sectorVideoPreviewEl.src = window.adminUI.bustingUrl(uploadRes.data.url);
+          sectorVideoPreviewEl.style.display = 'block';
+        }
+        if (btnRemoveSectorVideo) btnRemoveSectorVideo.style.display = 'inline-block';
+        if (sectorVideoUploadStatus) {
+          sectorVideoUploadStatus.innerText = 'Video uploaded. Click "Save Topic" to publish.';
+        }
+      } else {
+        if (sectorVideoUploadStatus) sectorVideoUploadStatus.style.display = 'none';
+        sectorVideoFileInput.value = '';
+        setSectorFeedback((uploadRes && uploadRes.message) || 'Failed to upload video file.', '');
+      }
+    });
   }
 
   // Render initial empty photo strip & today's date
@@ -918,6 +980,8 @@ function setupFormSubmissions() {
     });
   }
 
+
+
   const dashboardSectorGrid = document.getElementById('dashboardSectorSummaryGrid');
   if (dashboardSectorGrid) {
     dashboardSectorGrid.addEventListener('click', (e) => {
@@ -946,6 +1010,7 @@ function setupFormSubmissions() {
       }
 
       const meta = window.adminUI.getSectorMeta(activeKey);
+
       const pillars = (window.adminUI.currentData && window.adminUI.currentData.initiativePillars) || [];
       const existing = pillars.find(p => {
         const pk = window.adminUI.normalizeSectorKey(p.key || '');
@@ -1071,11 +1136,20 @@ function setupFormSubmissions() {
       const sector = window.adminUI.getVal('sectorPageSelect');
       const category = window.adminUI.getVal('sectorItemCategory');
       const title = window.adminUI.getVal('sectorItemTitle');
+      const subtitle = window.adminUI.getVal('sectorItemSubtitle');
       const dateStr = window.adminUI.getVal('sectorItemDate');
       const rawDesc = document.getElementById('sectorItemDesc') ? document.getElementById('sectorItemDesc').value.trim() : '';
+      const vidPath = sectorVideoPathInput ? sectorVideoPathInput.value.trim() : '';
+      const vidUrl = sectorVideoUrlInput ? sectorVideoUrlInput.value.trim() : '';
+      const vidCaption = sectorVideoCaptionInput ? sectorVideoCaptionInput.value.trim() : '';
 
       if (!sector || !title || !category || !rawDesc) {
         setSectorFeedback('Please fill in Category Page, Sub-Category Tag, Topic Title, and Associated Content.', '');
+        return;
+      }
+
+      if (vidPath && vidUrl) {
+        setSectorFeedback('Please provide either an uploaded video file OR a YouTube/video URL, not both.', '');
         return;
       }
 
@@ -1093,12 +1167,14 @@ function setupFormSubmissions() {
         sector,
         category,
         issue: category,
+        subtitle,
         title,
         relativeLabel,
         publishedAt,
         description: rawDesc,
         paragraphs,
-        photos
+        photos,
+        video: (vidPath || vidUrl) ? { videoPath: vidPath, videoUrl: vidUrl, caption: vidCaption, title } : null
       };
 
       if (btnSaveSector) btnSaveSector.disabled = true;
@@ -1124,6 +1200,295 @@ function setupFormSubmissions() {
       }
     });
   }
+
+  // Separate Standalone Showcase Page Managers (Constituency Initiatives Page & Corporation Initiatives Page)
+  function initStandaloneShowcaseManager(cfg) {
+    const { sectorKey, prefix, capPrefix, label, settingsKeys } = cfg;
+    const heroForm = document.getElementById(`${prefix}HeroForm`);
+    const heroStatusEl = document.getElementById(`${prefix}HeroStatusMsg`);
+    const topicForm = document.getElementById(`${prefix}TopicForm`);
+    const headingEl = document.getElementById(`${prefix}FormHeading`);
+    const submitBtn = document.getElementById(`btnSave${capPrefix}Item`);
+    const cancelBtn = document.getElementById(`btnCancel${capPrefix}Item`);
+    const resetBtn = document.getElementById(`btnReset${capPrefix}ToNew`);
+    const photoUploadIn = document.getElementById(`${prefix}PhotoUploadInput`);
+    const photoUrlIn = document.getElementById(`${prefix}PhotoUrlInput`);
+    const addPhotoUrlBtn = document.getElementById(`btnAdd${capPrefix}PhotoUrl`);
+    const photoStatusEl = document.getElementById(`${prefix}PhotoUploadStatus`);
+    const photosListEl = document.getElementById(`${prefix}PhotosList`);
+    const videoFileIn = document.getElementById(`${prefix}VideoFile`);
+    const videoPathIn = document.getElementById(`${prefix}VideoPath`);
+    const videoUrlIn = document.getElementById(`${prefix}VideoUrl`);
+    const videoCapIn = document.getElementById(`${prefix}VideoCaption`);
+    const videoPrevEl = document.getElementById(`${prefix}VideoPreview`);
+    const removeVideoBtn = document.getElementById(`btnRemove${capPrefix}Video`);
+    const videoStatusEl = document.getElementById(`${prefix}VideoUploadStatus`);
+    const errEl = document.getElementById(`${prefix}FormValidationError`);
+    const okEl = document.getElementById(`${prefix}FormSuccessMsg`);
+
+    function setFeedback(errMsg, okMsg) {
+      if (errEl) { errEl.style.display = errMsg ? 'block' : 'none'; errEl.innerText = errMsg || ''; }
+      if (okEl) { okEl.style.display = okMsg ? 'block' : 'none'; okEl.innerText = okMsg || ''; }
+    }
+
+    function renderPhotos() {
+      window.adminUI.renderPhotoListFor(`${prefix}PhotosList`, window.adminUI.sectionDraftPhotos[prefix] || []);
+    }
+
+    function resetForm() {
+      if (topicForm) topicForm.reset();
+      window.adminUI.setVal(`${prefix}ItemId`, '');
+      window.adminUI.setVal(`${prefix}ItemSubtitle`, '');
+      window.adminUI.setVal(`${prefix}ItemDate`, toDateInputValue(Date.now()));
+      window.adminUI.sectionDraftPhotos[prefix] = [];
+      renderPhotos();
+      if (photoUploadIn) photoUploadIn.value = '';
+      if (photoUrlIn) photoUrlIn.value = '';
+      window.adminUI.clearVideoFieldsFor(prefix);
+      if (headingEl) headingEl.innerText = `Add New ${label} Topic`;
+      if (submitBtn) submitBtn.innerText = 'Save Topic';
+      if (cancelBtn) cancelBtn.style.display = 'none';
+      setFeedback('', '');
+    }
+
+    window.adminUI.setVal(`${prefix}ItemDate`, toDateInputValue(Date.now()));
+    renderPhotos();
+
+    if (cancelBtn) cancelBtn.addEventListener('click', resetForm);
+    if (resetBtn) resetBtn.addEventListener('click', () => {
+      resetForm();
+      const t = document.getElementById(`${prefix}ItemTitle`);
+      if (t) t.focus();
+    });
+
+    if (heroForm) {
+      heroForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const heroTitle = window.adminUI.getVal(`${prefix}HeroTitleInput`);
+        const heroSubtitle = (window.adminUI.getVal(`${prefix}HeroSubtitleInput`) || sectorKey).toUpperCase();
+        const heroIntro = window.adminUI.getVal(`${prefix}HeroIntroInput`);
+        if (!heroTitle || !heroIntro) {
+          alert('Please enter both Hero Title and Hero Intro Paragraph.');
+          return;
+        }
+        const payload = {};
+        payload[settingsKeys.title] = heroTitle;
+        payload[settingsKeys.subtitle] = heroSubtitle;
+        payload[settingsKeys.intro] = heroIntro;
+
+        const res = await window.adminService.updateSettings(payload);
+        if (res && res.success) {
+          if (heroStatusEl) {
+            heroStatusEl.innerText = `${label} Hero Banner settings updated cleanly!`;
+            heroStatusEl.style.display = 'block';
+            setTimeout(() => { heroStatusEl.style.display = 'none'; }, 3500);
+          }
+          await refreshAdminData();
+        } else {
+          alert((res && res.message) || 'Error saving hero settings');
+        }
+      });
+    }
+
+    if (photoUploadIn) {
+      photoUploadIn.addEventListener('change', async (e) => {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+        setFeedback('', '');
+        const validImageRe = /\.(jpe?g|png|webp|gif)$/i;
+        const uploaded = [];
+        if (photoStatusEl) {
+          photoStatusEl.style.display = 'block';
+          photoStatusEl.innerText = `Uploading ${files.length} photo(s)...`;
+        }
+        for (const file of files) {
+          if (!validImageRe.test(file.name) && (!file.type || !file.type.startsWith('image/'))) {
+            setFeedback(`Skipped "${file.name}": only image files are allowed.`, '');
+            continue;
+          }
+          const uploadRes = await window.adminService.uploadFile(file, 'image');
+          if (uploadRes && uploadRes.success && uploadRes.data && uploadRes.data.url) {
+            window.adminUI.sectionDraftPhotos[prefix].push({ src: uploadRes.data.url, caption: '' });
+            uploaded.push(file.name);
+          } else {
+            setFeedback((uploadRes && uploadRes.message) || `Upload failed for "${file.name}".`, '');
+          }
+        }
+        if (photoStatusEl) photoStatusEl.style.display = 'none';
+        photoUploadIn.value = '';
+        renderPhotos();
+        if (uploaded.length) setFeedback('', `Uploaded ${uploaded.length} photo(s). Click "Save Topic" to publish.`);
+      });
+    }
+
+    if (addPhotoUrlBtn) {
+      addPhotoUrlBtn.addEventListener('click', () => {
+        const rawUrl = photoUrlIn ? photoUrlIn.value.trim() : '';
+        if (!rawUrl) {
+          setFeedback('Please paste an image path or URL to add.', '');
+          return;
+        }
+        setFeedback('', '');
+        window.adminUI.sectionDraftPhotos[prefix].push({ src: rawUrl, caption: '' });
+        if (photoUrlIn) photoUrlIn.value = '';
+        renderPhotos();
+      });
+    }
+
+    if (photosListEl) {
+      photosListEl.addEventListener('input', (e) => {
+        const capIn = e.target.closest('.sectorPhotoCaptionInput');
+        if (!capIn) return;
+        const idx = Number(capIn.getAttribute('data-photo-caption-idx'));
+        if (!isNaN(idx) && window.adminUI.sectionDraftPhotos[prefix][idx]) {
+          window.adminUI.sectionDraftPhotos[prefix][idx].caption = capIn.value;
+        }
+      });
+      photosListEl.addEventListener('click', (e) => {
+        const rm = e.target.closest('[data-photo-remove-idx]');
+        if (rm) {
+          const idx = Number(rm.getAttribute('data-photo-remove-idx'));
+          if (!isNaN(idx)) {
+            window.adminUI.sectionDraftPhotos[prefix].splice(idx, 1);
+            renderPhotos();
+          }
+          return;
+        }
+        const mv = e.target.closest('.sectorPhotoMoveBtn');
+        if (mv) {
+          const idx = Number(mv.getAttribute('data-photo-idx'));
+          const dir = Number(mv.getAttribute('data-dir')) || 1;
+          const targetIdx = idx + dir;
+          const arr = window.adminUI.sectionDraftPhotos[prefix];
+          if (!isNaN(idx) && targetIdx >= 0 && targetIdx < arr.length) {
+            const tmp = arr[idx];
+            arr[idx] = arr[targetIdx];
+            arr[targetIdx] = tmp;
+            renderPhotos();
+          }
+        }
+      });
+    }
+
+    if (removeVideoBtn) {
+      removeVideoBtn.addEventListener('click', () => {
+        if (videoFileIn) videoFileIn.value = '';
+        if (videoPathIn) videoPathIn.value = '';
+        if (videoPrevEl) { videoPrevEl.src = ''; videoPrevEl.style.display = 'none'; }
+        removeVideoBtn.style.display = 'none';
+        if (videoStatusEl) videoStatusEl.style.display = 'none';
+      });
+    }
+
+    if (videoFileIn) {
+      videoFileIn.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        setFeedback('', '');
+        const validVideoRe = /\.(mp4|webm|mov|ogg)$/i;
+        if (!validVideoRe.test(file.name) && (!file.type || !file.type.startsWith('video/'))) {
+          videoFileIn.value = '';
+          setFeedback('Invalid video format. Please upload .mp4, .webm, .mov, or .ogg.', '');
+          return;
+        }
+        if (videoStatusEl) {
+          videoStatusEl.style.display = 'block';
+          videoStatusEl.innerText = 'Uploading topic video...';
+        }
+        const uploadRes = await window.adminService.uploadFile(file, 'video');
+        if (uploadRes && uploadRes.success && uploadRes.data && uploadRes.data.url) {
+          if (videoPathIn) videoPathIn.value = uploadRes.data.url;
+          if (videoUrlIn) videoUrlIn.value = '';
+          if (videoPrevEl) {
+            videoPrevEl.src = window.adminUI.bustingUrl(uploadRes.data.url);
+            videoPrevEl.style.display = 'block';
+          }
+          if (removeVideoBtn) removeVideoBtn.style.display = 'inline-block';
+          if (videoStatusEl) videoStatusEl.innerText = 'Video uploaded. Click "Save Topic" to publish.';
+        } else {
+          if (videoStatusEl) videoStatusEl.style.display = 'none';
+          videoFileIn.value = '';
+          setFeedback((uploadRes && uploadRes.message) || 'Failed to upload video file.', '');
+        }
+      });
+    }
+
+    if (topicForm) {
+      topicForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        setFeedback('', '');
+        const id = window.adminUI.getVal(`${prefix}ItemId`);
+        const category = window.adminUI.getVal(`${prefix}ItemCategory`);
+        const title = window.adminUI.getVal(`${prefix}ItemTitle`);
+        const subtitle = window.adminUI.getVal(`${prefix}ItemSubtitle`);
+        const dateStr = window.adminUI.getVal(`${prefix}ItemDate`);
+        const rawDesc = document.getElementById(`${prefix}ItemDesc`) ? document.getElementById(`${prefix}ItemDesc`).value.trim() : '';
+        const vidPath = videoPathIn ? videoPathIn.value.trim() : '';
+        const vidUrl = videoUrlIn ? videoUrlIn.value.trim() : '';
+        const vidCaption = videoCapIn ? videoCapIn.value.trim() : '';
+
+        if (!title || !category || !rawDesc) {
+          setFeedback('Please fill in Sub-Category Tag, Topic Title, and Associated Content.', '');
+          return;
+        }
+        if (vidPath && vidUrl) {
+          setFeedback('Please provide either an uploaded video file OR a YouTube/video URL, not both.', '');
+          return;
+        }
+
+        const paragraphs = rawDesc.split(/\r?\n\s*\r?\n|\r?\n/).map(p => p.trim()).filter(Boolean);
+        const parsedDateMs = dateStr ? new Date(`${dateStr}T12:00:00`).getTime() : Date.now();
+        const publishedAt = !isNaN(parsedDateMs) ? parsedDateMs : Date.now();
+        const relativeLabel = computeRelativeLabel(publishedAt);
+        const photos = (window.adminUI.sectionDraftPhotos[prefix] || [])
+          .map(p => ({ src: String(p.src || '').trim(), caption: String(p.caption || '').trim() }))
+          .filter(p => p.src !== '');
+
+        const payload = {
+          id,
+          sector: sectorKey,
+          category,
+          issue: category,
+          subtitle,
+          title,
+          relativeLabel,
+          publishedAt,
+          description: rawDesc,
+          paragraphs,
+          photos,
+          video: (vidPath || vidUrl) ? { videoPath: vidPath, videoUrl: vidUrl, caption: vidCaption, title } : null
+        };
+
+        if (submitBtn) submitBtn.disabled = true;
+        const res = await window.adminService.saveSectorItem(payload);
+        if (submitBtn) submitBtn.disabled = false;
+
+        if (res && res.success) {
+          resetForm();
+          await refreshAdminData();
+          setFeedback('', `${id ? 'Updated' : 'Added'} ${label} topic cleanly!`);
+        } else {
+          setFeedback((res && res.message) || 'Error saving topic.', '');
+        }
+      });
+    }
+  }
+
+  initStandaloneShowcaseManager({
+    sectorKey: 'constituency',
+    prefix: 'const',
+    capPrefix: 'Const',
+    label: 'Constituency',
+    settingsKeys: { title: 'constituencyPageTitle', subtitle: 'constituencyPageSubtitle', intro: 'constituencyIntroText' }
+  });
+
+  initStandaloneShowcaseManager({
+    sectorKey: 'corporation',
+    prefix: 'corp',
+    capPrefix: 'Corp',
+    label: 'Corporation',
+    settingsKeys: { title: 'corporationPageTitle', subtitle: 'corporationPageSubtitle', intro: 'corporationIntroText' }
+  });
 
   // Report Card Form
   const reportCardForm = document.getElementById('reportCardForm');
@@ -1360,6 +1725,87 @@ function setupTableEventDelegation() {
       }
     }
 
+    // Delete Standalone Page Topic (Constituency / Corporation)
+    const standaloneDeleteBtn = e.target.closest('.standaloneDeleteTopicBtn');
+    if (standaloneDeleteBtn) {
+      e.preventDefault();
+      const id = standaloneDeleteBtn.getAttribute('data-id');
+      const pfx = standaloneDeleteBtn.getAttribute('data-prefix') || '';
+      if (!id || !pfx) return;
+      if (confirm(`Delete topic #${id}?`)) {
+        const res = await window.adminService.deleteSectorItem(id);
+        if (res && res.success) {
+          if (window.adminUI.getVal(`${pfx}ItemId`) === String(id)) {
+            const capPfx = pfx.charAt(0).toUpperCase() + pfx.slice(1);
+            const resetBtn = document.getElementById(`btnReset${capPfx}ToNew`);
+            if (resetBtn) resetBtn.click();
+          }
+          await refreshAdminData();
+        } else {
+          alert((res && res.message) || 'Error deleting topic');
+        }
+      }
+      return;
+    }
+
+    // Edit Standalone Page Topic (Constituency / Corporation)
+    const standaloneEditBtn = e.target.closest('.standaloneEditTopicBtn');
+    if (standaloneEditBtn) {
+      e.preventDefault();
+      const id = standaloneEditBtn.getAttribute('data-id');
+      const pfx = standaloneEditBtn.getAttribute('data-prefix') || '';
+      if (!id || !pfx) return;
+      let item = (window.adminUI.currentData && window.adminUI.currentData.sectorInitiatives || []).find(s => String(s.id) === String(id));
+      if (!item) {
+        const contentRes = await window.adminService.getContent();
+        if (contentRes && contentRes.success && contentRes.data) {
+          window.adminUI.currentData = contentRes.data;
+          item = (contentRes.data.sectorInitiatives || []).find(s => String(s.id) === String(id));
+        }
+      }
+      if (item) {
+        const capPfx = pfx.charAt(0).toUpperCase() + pfx.slice(1);
+        window.adminUI.setVal(`${pfx}ItemId`, item.id);
+        window.adminUI.setVal(`${pfx}ItemCategory`, item.category || item.issue || '');
+        window.adminUI.setVal(`${pfx}ItemTitle`, item.title || '');
+        window.adminUI.setVal(`${pfx}ItemSubtitle`, item.subtitle || '');
+        try {
+          const d = item.publishedAt ? new Date(Number(item.publishedAt)) : new Date();
+          window.adminUI.setVal(`${pfx}ItemDate`, isNaN(d.getTime()) ? new Date().toISOString().slice(0, 10) : d.toISOString().slice(0, 10));
+        } catch (err) {
+          window.adminUI.setVal(`${pfx}ItemDate`, new Date().toISOString().slice(0, 10));
+        }
+        const fullBody = (Array.isArray(item.paragraphs) && item.paragraphs.length)
+          ? item.paragraphs.join('\n\n')
+          : (item.description || '');
+        window.adminUI.setVal(`${pfx}ItemDesc`, fullBody);
+
+        window.adminUI.sectionDraftPhotos[pfx] = Array.isArray(item.photos)
+          ? item.photos.map(p => ({ src: p.src || '', caption: p.caption || '' })).filter(p => p.src)
+          : [];
+        window.adminUI.renderPhotoListFor(`${pfx}PhotosList`, window.adminUI.sectionDraftPhotos[pfx]);
+        window.adminUI.populateVideoFieldsFor(pfx, item.video);
+
+        const errBox = document.getElementById(`${pfx}FormValidationError`);
+        if (errBox) errBox.style.display = 'none';
+        const okBox = document.getElementById(`${pfx}FormSuccessMsg`);
+        if (okBox) okBox.style.display = 'none';
+
+        const headingEl = document.getElementById(`${pfx}FormHeading`);
+        if (headingEl) headingEl.innerText = `Editing Topic #${item.id}`;
+        const saveBtn = document.getElementById(`btnSave${capPfx}Item`);
+        if (saveBtn) saveBtn.innerText = 'Update Topic';
+        const cancelBtn = document.getElementById(`btnCancel${capPfx}Item`);
+        if (cancelBtn) cancelBtn.style.display = 'inline-block';
+
+        const form = document.getElementById(`${pfx}TopicForm`);
+        if (form) form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const titleIn = document.getElementById(`${pfx}ItemTitle`);
+        if (titleIn) titleIn.focus();
+      }
+      return;
+    }
+
     // Delete Sector Item
     const deleteSectorBtn = e.target.closest('.deleteSectorBtn');
     if (deleteSectorBtn) {
@@ -1371,10 +1817,12 @@ function setupTableEventDelegation() {
         if (res && res.success) {
           if (window.adminUI.getVal('sectorItemId') === String(id)) {
             window.adminUI.setVal('sectorItemId', '');
+            window.adminUI.setVal('sectorItemSubtitle', '');
             const sectorFormEl = document.getElementById('sectorInitiativeForm');
             if (sectorFormEl) sectorFormEl.reset();
             window.adminUI.sectorDraftPhotos = [];
             window.adminUI.renderSectorPhotosList();
+            window.adminUI.clearSectorVideoFields();
             const headingEl = document.getElementById('sectorFormHeading');
             if (headingEl) headingEl.innerText = 'Add New Category Topic';
             const btnSave = document.getElementById('btnSaveSectorItem');
@@ -1410,6 +1858,7 @@ function setupTableEventDelegation() {
         window.adminUI.setVal('sectorPageSelect', normSector);
         window.adminUI.setVal('sectorItemCategory', item.category || item.issue || '');
         window.adminUI.setVal('sectorItemTitle', item.title || '');
+        window.adminUI.setVal('sectorItemSubtitle', item.subtitle || '');
 
         const dateInputVal = (() => {
           try {
@@ -1430,6 +1879,8 @@ function setupTableEventDelegation() {
           ? item.photos.map(p => ({ src: p.src || '', caption: p.caption || '' })).filter(p => p.src)
           : [];
         window.adminUI.renderSectorPhotosList();
+
+        window.adminUI.populateSectorVideoFields(item.video);
 
         const errBox = document.getElementById('sectorFormValidationError');
         if (errBox) errBox.style.display = 'none';

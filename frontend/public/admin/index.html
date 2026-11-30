@@ -50,8 +50,8 @@
         <li><a href="#" class="navTab" data-tab="highlights">Key Highlights & Issues</a></li>
         <li><a href="#" class="navTab" data-tab="meet">Meet Kunal Biography</a></li>
         <li><a href="#" class="navTab" data-tab="initiatives">Constituency Initiatives</a></li>
-        <li><a href="#" class="navTab" data-tab="parliament">In Parliament Page</a></li>
-        <li><a href="#" class="navTab" data-tab="projects">Constituency Projects Page</a></li>
+        <li><a href="#" class="navTab" data-tab="constituency-page">Constituency Initiatives Page</a></li>
+        <li><a href="#" class="navTab" data-tab="corporation-page">Corporation Initiatives Page</a></li>
         <li><a href="#" class="navTab" data-tab="sectors">Blog Categories (6 Pages)</a></li>
 
         <li><a href="#" class="navTab" data-tab="org">BJYM & Organization</a></li>
@@ -834,128 +834,280 @@
         </section>
 
         
-        <!-- TAB 11: In Parliament Page -->
-        <section class="tabSection" id="tab-parliament">
-          <div class="cardBox">
-            <h3>In Parliament Page Settings & Stats</h3>
-            <form id="parliamentSettingsForm">
+        <!-- TAB 11: Corporation Initiatives Page (/policy-and-parliamentary-work/) -->
+        <section class="tabSection" id="tab-corporation-page">
+          <div class="cardBox" style="border-top: 4px solid #F4821E;">
+            <div class="sectorManagerHeader">
+              <div>
+                <h3 style="margin-bottom: 4px;">Corporation Initiatives Manager</h3>
+                <p style="color: #64748b; font-size: 14px; margin: 0;">
+                  Manage hero title, vertical subtitle, intro, topic articles, subtitles, multi-photo carousels, and videos for /policy-and-parliamentary-work/.
+                </p>
+              </div>
+              <a href="/policy-and-parliamentary-work/" target="_blank" class="sectorViewLiveBtn">View Live Corporation Page &rarr;</a>
+            </div>
+
+            <form id="corpHeroForm" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; margin-top: 14px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px;">
+                <strong style="font-size: 14px; color: #1e293b;">Corporation Initiatives — Hero Banner Settings</strong>
+                <button type="submit" class="btn-sm btn-outline" style="background: #fff7ed; color: #c2410c; border-color: #fdba74;">Save Hero Settings</button>
+              </div>
+              <div class="formGrid" style="margin-bottom: 10px;">
+                <div class="formGroup" style="margin-bottom: 0;">
+                  <label style="font-size: 12px; font-weight: 600; color: #334155;">Page Hero Title</label>
+                  <input type="text" id="corpHeroTitleInput" required placeholder="Corporation Initiatives" />
+                </div>
+                <div class="formGroup" style="margin-bottom: 0;">
+                  <label style="font-size: 12px; font-weight: 600; color: #334155;">Hero Vertical Subtitle / Label</label>
+                  <input type="text" id="corpHeroSubtitleInput" required placeholder="CORPORATION" />
+                </div>
+              </div>
+              <div class="formGroup" style="margin-bottom: 0;">
+                <label style="font-size: 12px; font-weight: 600; color: #334155;">Hero Banner Intro Paragraph</label>
+                <textarea id="corpHeroIntroInput" rows="2" required placeholder="Hero banner intro paragraph displayed below the title..."></textarea>
+              </div>
+              <div id="corpHeroStatusMsg" class="sectorInlineSuccess" style="display: none; margin-top: 10px;"></div>
+            </form>
+          </div>
+
+          <div class="cardBox" style="border-top: 4px solid #0f172a;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px;">
+              <h3 id="corpFormHeading" style="margin: 0;">Add New Corporation Topic</h3>
+              <button type="button" id="btnResetCorpToNew" class="btn-sm btn-outline">+ New Topic</button>
+            </div>
+
+            <form id="corpTopicForm" novalidate>
+              <input type="hidden" id="corpItemId" />
               <div class="formGrid">
+                <div class="formGroup">
+                  <label>Sub-Category / Topic Tag <span style="color: #ef4444;">*</span></label>
+                  <input type="text" id="corpItemCategory" required placeholder="e.g. PMC Budget &amp; Transparency, Zero-Waste &amp; Swachh Pune" />
+                </div>
+                <div class="formGroup">
+                  <label>Published Date</label>
+                  <input type="date" id="corpItemDate" />
+                </div>
+                <div class="formGroup">
+                  <label>Topic Title <span style="color: #ef4444;">*</span></label>
+                  <input type="text" id="corpItemTitle" required placeholder="e.g. Participatory Ward Budgeting &amp; Open Civic Work Dashboards" />
+                </div>
+                <div class="formGroup">
+                  <label>Topic Subtitle <span style="color: #64748b; font-weight: 400;">(Optional)</span></label>
+                  <input type="text" id="corpItemSubtitle" placeholder="e.g. Ward-Level Capital Allocation &amp; Accountability" />
+                </div>
                 <div class="formGroup fullWidth">
-                  <label>Page Header Title</label>
-                  <input type="text" id="parliamentPageTitleInput" required />
+                  <label>Associated Content (Paragraphs) <span style="color: #ef4444;">*</span></label>
+                  <textarea id="corpItemDesc" rows="7" required placeholder="Write the full article content here. Separate multiple paragraphs with a blank line..."></textarea>
                 </div>
+
+                <!-- Multi-Photo Carousel Manager -->
                 <div class="formGroup fullWidth">
-                  <label>Introductory Paragraph</label>
-                  <textarea id="parliamentIntroTextInput" required></textarea>
+                  <label>Topic Photos (Carousel Images &amp; Captions)</label>
+                  <div class="sectorPhotoToolbar">
+                    <div class="sectorPhotoUploadBtnWrap">
+                      <input type="file" id="corpPhotoUploadInput" accept="image/*" multiple />
+                      <small style="display: block; color: #64748b; font-size: 12px; margin-top: 4px;">Upload one or more photos (.jpg, .png, .webp, .gif). Multiple photos auto-rotate in the detail carousel.</small>
+                    </div>
+                    <div class="sectorPhotoUrlAdder">
+                      <input type="text" id="corpPhotoUrlInput" placeholder="Or paste image path/URL (e.g. /uploads/... or /_next/static/media/...)" />
+                      <button type="button" id="btnAddCorpPhotoUrl" class="btn-sm btn-outline">Add URL</button>
+                    </div>
+                  </div>
+                  <div id="corpPhotoUploadStatus" style="display: none; font-size: 13px; color: #0369a1; margin-top: 8px; font-weight: 600;"></div>
+                  <div id="corpPhotosList" class="sectorPhotosGrid"></div>
                 </div>
-                <div class="formGroup">
-                  <label>Attendance Stat (%)</label>
-                  <input type="text" id="parliamentAttendanceInput" placeholder="e.g. 92%" required />
-                </div>
-                <div class="formGroup">
-                  <label>Debates Participated</label>
-                  <input type="text" id="parliamentDebatesInput" placeholder="e.g. 35" required />
-                </div>
-                <div class="formGroup">
-                  <label>Questions Asked</label>
-                  <input type="text" id="parliamentQuestionsInput" placeholder="e.g. 290" required />
-                </div>
-                <div class="formGroup">
-                  <label>Zero Hour Mentions</label>
-                  <input type="text" id="parliamentZeroHourInput" placeholder="e.g. 12" required />
+
+                <!-- Topic Video Manager -->
+                <div class="formGroup fullWidth">
+                  <label>Topic Video <span style="color: #64748b; font-weight: 400;">(Optional — Upload Video File or Paste YouTube Link)</span></label>
+                  <div style="background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 8px; padding: 14px;">
+                    <div class="formGrid" style="gap: 12px;">
+                      <div class="formGroup" style="margin-bottom: 0;">
+                        <label style="font-size: 12px; font-weight: 600; color: #334155;">Option 1: Upload Video File (.mp4, .webm, .mov, .ogg)</label>
+                        <input type="file" id="corpVideoFile" accept=".mp4,.webm,.mov,.ogg,video/mp4,video/webm,video/quicktime,video/ogg" />
+                        <input type="hidden" id="corpVideoPath" />
+                        <div id="corpVideoUploadStatus" style="display: none; font-size: 12px; color: #0369a1; margin-top: 6px; font-weight: 600;"></div>
+                        <div style="margin-top: 8px;">
+                          <video id="corpVideoPreview" controls style="max-height: 130px; max-width: 100%; display: none; border-radius: 6px; margin-bottom: 6px;"></video>
+                          <button type="button" class="btnRemoveImg" id="btnRemoveCorpVideo" style="display: none;">Remove Video</button>
+                        </div>
+                      </div>
+                      <div class="formGroup" style="margin-bottom: 0;">
+                        <label style="font-size: 12px; font-weight: 600; color: #334155;">Option 2: Or Paste YouTube / Direct Video URL</label>
+                        <input type="url" id="corpVideoUrl" placeholder="https://www.youtube.com/watch?v=... or https://youtu.be/..." />
+                        <label style="font-size: 12px; font-weight: 600; color: #334155; margin-top: 8px;">Optional Video Caption</label>
+                        <input type="text" id="corpVideoCaption" placeholder="e.g. Site walkthrough &amp; citizen feedback video" />
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
-              <button type="submit" class="btnSubmit" style="margin-top: 15px;">Save Parliament Settings & Stats</button>
+
+              <div id="corpFormValidationError" class="sectorInlineError" style="display: none;"></div>
+              <div id="corpFormSuccessMsg" class="sectorInlineSuccess" style="display: none;"></div>
+
+              <div style="display: flex; align-items: center; gap: 10px; margin-top: 18px; flex-wrap: wrap;">
+                <button type="submit" class="btnSubmit" id="btnSaveCorpItem">Save Topic</button>
+                <button type="button" id="btnCancelCorpItem" class="btnCancel" style="display:none; padding: 10px 18px; background: #64748b; color:#fff; border:none; border-radius:8px; font-weight:600; cursor:pointer;">Cancel Edit</button>
+              </div>
             </form>
           </div>
 
           <div class="cardBox">
-            <h3>Add / Edit Parliamentary Work Item</h3>
-            <form id="parliamentItemForm">
-              <input type="hidden" id="parliamentItemId" />
-              <div class="formGroup">
-                <label>Item Title</label>
-                <input type="text" id="parliamentItemTitle" required />
-              </div>
-              <div class="formGroup">
-                <label>Item Description / Speech Summary</label>
-                <textarea id="parliamentItemDesc" required></textarea>
-              </div>
-              <button type="submit" class="btnSubmit">Save Parliamentary Item</button>
-            </form>
-          </div>
-
-          <div class="cardBox">
-            <h3>Existing Parliamentary Items</h3>
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;">
+              <h3 style="margin: 0;">Existing Corporation Initiatives Topics</h3>
+              <span id="corpTableCountBadge" style="font-size: 13px; color: #64748b; font-weight: 600;"></span>
+            </div>
             <table class="adminTable">
               <thead>
                 <tr>
-                  <th>Title</th>
-                  <th>Description</th>
-                  <th>Actions</th>
+                  <th>Tag &amp; Media</th>
+                  <th>Topic Title, Subtitle &amp; Preview</th>
+                  <th style="width: 140px;">Actions</th>
                 </tr>
               </thead>
-              <tbody id="parliamentTableBody"></tbody>
+              <tbody id="corpTopicsTableBody"></tbody>
             </table>
           </div>
         </section>
 
-        <!-- TAB 12: Constituency Projects Page -->
-        <section class="tabSection" id="tab-projects">
-          <div class="cardBox">
-            <h3>Constituency Projects Page Settings</h3>
-            <form id="projectsSettingsForm">
-              <div class="formGroup fullWidth">
-                <label>Page Header Title</label>
-                <input type="text" id="projectsPageTitleInput" required />
+        <!-- TAB 12: Constituency Initiatives Page (/constituency-projects/) -->
+        <section class="tabSection" id="tab-constituency-page">
+          <div class="cardBox" style="border-top: 4px solid #F4821E;">
+            <div class="sectorManagerHeader">
+              <div>
+                <h3 style="margin-bottom: 4px;">Constituency Initiatives Manager</h3>
+                <p style="color: #64748b; font-size: 14px; margin: 0;">
+                  Manage hero title, vertical subtitle, intro, topic articles, subtitles, multi-photo carousels, and videos for /constituency-projects/.
+                </p>
               </div>
-              <div class="formGroup fullWidth">
-                <label>Introductory Paragraph</label>
-                <textarea id="projectsIntroTextInput" required></textarea>
+              <a href="/constituency-projects/" target="_blank" class="sectorViewLiveBtn">View Live Constituency Page &rarr;</a>
+            </div>
+
+            <form id="constHeroForm" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; margin-top: 14px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px;">
+                <strong style="font-size: 14px; color: #1e293b;">Constituency Initiatives — Hero Banner Settings</strong>
+                <button type="submit" class="btn-sm btn-outline" style="background: #fff7ed; color: #c2410c; border-color: #fdba74;">Save Hero Settings</button>
               </div>
-              <button type="submit" class="btnSubmit" style="margin-top: 15px;">Save Projects Settings</button>
+              <div class="formGrid" style="margin-bottom: 10px;">
+                <div class="formGroup" style="margin-bottom: 0;">
+                  <label style="font-size: 12px; font-weight: 600; color: #334155;">Page Hero Title</label>
+                  <input type="text" id="constHeroTitleInput" required placeholder="Constituency Initiatives" />
+                </div>
+                <div class="formGroup" style="margin-bottom: 0;">
+                  <label style="font-size: 12px; font-weight: 600; color: #334155;">Hero Vertical Subtitle / Label</label>
+                  <input type="text" id="constHeroSubtitleInput" required placeholder="CONSTITUENCY" />
+                </div>
+              </div>
+              <div class="formGroup" style="margin-bottom: 0;">
+                <label style="font-size: 12px; font-weight: 600; color: #334155;">Hero Banner Intro Paragraph</label>
+                <textarea id="constHeroIntroInput" rows="2" required placeholder="Hero banner intro paragraph displayed below the title..."></textarea>
+              </div>
+              <div id="constHeroStatusMsg" class="sectorInlineSuccess" style="display: none; margin-top: 10px;"></div>
             </form>
           </div>
 
-          <div class="cardBox">
-            <h3>Add / Edit Constituency Project Item</h3>
-            <form id="constituencyProjectForm">
-              <input type="hidden" id="constituencyProjectId" />
+          <div class="cardBox" style="border-top: 4px solid #0f172a;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px;">
+              <h3 id="constFormHeading" style="margin: 0;">Add New Constituency Topic</h3>
+              <button type="button" id="btnResetConstToNew" class="btn-sm btn-outline">+ New Topic</button>
+            </div>
+
+            <form id="constTopicForm" novalidate>
+              <input type="hidden" id="constItemId" />
               <div class="formGrid">
                 <div class="formGroup">
-                  <label>Project Title</label>
-                  <input type="text" id="constituencyProjectTitle" required />
+                  <label>Sub-Category / Topic Tag <span style="color: #ef4444;">*</span></label>
+                  <input type="text" id="constItemCategory" required placeholder="e.g. Housing &amp; Urban Renewal, Barrier-Free Access" />
                 </div>
                 <div class="formGroup">
-                  <label>Category</label>
-                  <input type="text" id="constituencyProjectCategory" placeholder="Infrastructure / Education / Healthcare" required />
+                  <label>Published Date</label>
+                  <input type="date" id="constItemDate" />
+                </div>
+                <div class="formGroup">
+                  <label>Topic Title <span style="color: #ef4444;">*</span></label>
+                  <input type="text" id="constItemTitle" required placeholder="e.g. Stalled Housing Resolution &amp; Homebuyer Protection" />
+                </div>
+                <div class="formGroup">
+                  <label>Topic Subtitle <span style="color: #64748b; font-weight: 400;">(Optional)</span></label>
+                  <input type="text" id="constItemSubtitle" placeholder="e.g. SWAMIH Rescue &amp; Society Redevelopment Facilitation" />
                 </div>
                 <div class="formGroup fullWidth">
-                  <label>Project Description & Impact</label>
-                  <textarea id="constituencyProjectDesc" required></textarea>
+                  <label>Associated Content (Paragraphs) <span style="color: #ef4444;">*</span></label>
+                  <textarea id="constItemDesc" rows="7" required placeholder="Write the full article content here. Separate multiple paragraphs with a blank line..."></textarea>
+                </div>
+
+                <!-- Multi-Photo Carousel Manager -->
+                <div class="formGroup fullWidth">
+                  <label>Topic Photos (Carousel Images &amp; Captions)</label>
+                  <div class="sectorPhotoToolbar">
+                    <div class="sectorPhotoUploadBtnWrap">
+                      <input type="file" id="constPhotoUploadInput" accept="image/*" multiple />
+                      <small style="display: block; color: #64748b; font-size: 12px; margin-top: 4px;">Upload one or more photos (.jpg, .png, .webp, .gif). Multiple photos auto-rotate in the detail carousel.</small>
+                    </div>
+                    <div class="sectorPhotoUrlAdder">
+                      <input type="text" id="constPhotoUrlInput" placeholder="Or paste image path/URL (e.g. /uploads/... or /_next/static/media/...)" />
+                      <button type="button" id="btnAddConstPhotoUrl" class="btn-sm btn-outline">Add URL</button>
+                    </div>
+                  </div>
+                  <div id="constPhotoUploadStatus" style="display: none; font-size: 13px; color: #0369a1; margin-top: 8px; font-weight: 600;"></div>
+                  <div id="constPhotosList" class="sectorPhotosGrid"></div>
+                </div>
+
+                <!-- Topic Video Manager -->
+                <div class="formGroup fullWidth">
+                  <label>Topic Video <span style="color: #64748b; font-weight: 400;">(Optional — Upload Video File or Paste YouTube Link)</span></label>
+                  <div style="background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 8px; padding: 14px;">
+                    <div class="formGrid" style="gap: 12px;">
+                      <div class="formGroup" style="margin-bottom: 0;">
+                        <label style="font-size: 12px; font-weight: 600; color: #334155;">Option 1: Upload Video File (.mp4, .webm, .mov, .ogg)</label>
+                        <input type="file" id="constVideoFile" accept=".mp4,.webm,.mov,.ogg,video/mp4,video/webm,video/quicktime,video/ogg" />
+                        <input type="hidden" id="constVideoPath" />
+                        <div id="constVideoUploadStatus" style="display: none; font-size: 12px; color: #0369a1; margin-top: 6px; font-weight: 600;"></div>
+                        <div style="margin-top: 8px;">
+                          <video id="constVideoPreview" controls style="max-height: 130px; max-width: 100%; display: none; border-radius: 6px; margin-bottom: 6px;"></video>
+                          <button type="button" class="btnRemoveImg" id="btnRemoveConstVideo" style="display: none;">Remove Video</button>
+                        </div>
+                      </div>
+                      <div class="formGroup" style="margin-bottom: 0;">
+                        <label style="font-size: 12px; font-weight: 600; color: #334155;">Option 2: Or Paste YouTube / Direct Video URL</label>
+                        <input type="url" id="constVideoUrl" placeholder="https://www.youtube.com/watch?v=... or https://youtu.be/..." />
+                        <label style="font-size: 12px; font-weight: 600; color: #334155; margin-top: 8px;">Optional Video Caption</label>
+                        <input type="text" id="constVideoCaption" placeholder="e.g. Site walkthrough &amp; citizen feedback video" />
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
-              <button type="submit" class="btnSubmit">Save Constituency Project</button>
+
+              <div id="constFormValidationError" class="sectorInlineError" style="display: none;"></div>
+              <div id="constFormSuccessMsg" class="sectorInlineSuccess" style="display: none;"></div>
+
+              <div style="display: flex; align-items: center; gap: 10px; margin-top: 18px; flex-wrap: wrap;">
+                <button type="submit" class="btnSubmit" id="btnSaveConstItem">Save Topic</button>
+                <button type="button" id="btnCancelConstItem" class="btnCancel" style="display:none; padding: 10px 18px; background: #64748b; color:#fff; border:none; border-radius:8px; font-weight:600; cursor:pointer;">Cancel Edit</button>
+              </div>
             </form>
           </div>
 
           <div class="cardBox">
-            <h3>Existing Constituency Projects</h3>
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;">
+              <h3 style="margin: 0;">Existing Constituency Initiatives Topics</h3>
+              <span id="constTableCountBadge" style="font-size: 13px; color: #64748b; font-weight: 600;"></span>
+            </div>
             <table class="adminTable">
               <thead>
                 <tr>
-                  <th>Title</th>
-                  <th>Category</th>
-                  <th>Description</th>
-                  <th>Actions</th>
+                  <th>Tag &amp; Media</th>
+                  <th>Topic Title, Subtitle &amp; Preview</th>
+                  <th style="width: 140px;">Actions</th>
                 </tr>
               </thead>
-              <tbody id="constituencyProjectsTableBody"></tbody>
+              <tbody id="constTopicsTableBody"></tbody>
             </table>
           </div>
         </section>
 
-        
         <!-- TAB 13: Category Pages Manager (6 Categories) -->
         <section class="tabSection" id="tab-sectors">
           <div class="cardBox" style="border-top: 4px solid #F4821E;">
@@ -963,7 +1115,7 @@
               <div>
                 <h3 style="margin-bottom: 4px;">Blog Categories &amp; Content Manager</h3>
                 <p style="color: #64748b; font-size: 14px; margin: 0;">
-                  Manage topics, multi-photo carousels, and detailed articles for all 6 category pages (Education, Health, Sports, Leadership, Politics, and Initiatives).
+                  Manage topics, subtitles, multi-photo carousels, videos, and detailed articles for all 6 category pages (Education, Health, Sports, Leadership, Politics, and Initiatives).
                 </p>
               </div>
               <a href="/initiatives/education" target="_blank" id="btnViewLiveSectorPage" class="sectorViewLiveBtn">View Live Page &rarr;</a>
@@ -1010,11 +1162,15 @@
                 </div>
                 <div class="formGroup">
                   <label>Sub-Category / Topic Tag <span style="color: #ef4444;">*</span></label>
-                  <input type="text" id="sectorItemCategory" required placeholder="e.g. Scholarships, Affordable Medicines, Youth Governance" />
+                  <input type="text" id="sectorItemCategory" required placeholder="e.g. Scholarships, Housing, PMC Budget" />
                 </div>
                 <div class="formGroup">
                   <label>Topic Title <span style="color: #ef4444;">*</span></label>
                   <input type="text" id="sectorItemTitle" required placeholder="e.g. NaMo Vidyanidhi - Scholarships for Meritorious Students" />
+                </div>
+                <div class="formGroup">
+                  <label>Topic Subtitle <span style="color: #64748b; font-weight: 400;">(Optional)</span></label>
+                  <input type="text" id="sectorItemSubtitle" placeholder="e.g. SWAMIH Rescue &amp; Society Redevelopment Facilitation" />
                 </div>
                 <div class="formGroup">
                   <label>Published Date</label>
@@ -1040,6 +1196,31 @@
                   </div>
                   <div id="sectorPhotoUploadStatus" style="display: none; font-size: 13px; color: #0369a1; margin-top: 8px; font-weight: 600;"></div>
                   <div id="sectorPhotosList" class="sectorPhotosGrid"></div>
+                </div>
+
+                <!-- Topic Video Manager (Upload MP4/WebM/MOV/OGG or Paste YouTube URL) -->
+                <div class="formGroup fullWidth">
+                  <label>Topic Video <span style="color: #64748b; font-weight: 400;">(Optional — Upload Video File or Paste YouTube Link)</span></label>
+                  <div style="background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 8px; padding: 14px;">
+                    <div class="formGrid" style="gap: 12px;">
+                      <div class="formGroup" style="margin-bottom: 0;">
+                        <label style="font-size: 12px; font-weight: 600; color: #334155;">Option 1: Upload Video File (.mp4, .webm, .mov, .ogg)</label>
+                        <input type="file" id="sectorVideoFile" accept=".mp4,.webm,.mov,.ogg,video/mp4,video/webm,video/quicktime,video/ogg" />
+                        <input type="hidden" id="sectorVideoPath" />
+                        <div id="sectorVideoUploadStatus" style="display: none; font-size: 12px; color: #0369a1; margin-top: 6px; font-weight: 600;"></div>
+                        <div style="margin-top: 8px;">
+                          <video id="sectorVideoPreview" controls style="max-height: 130px; max-width: 100%; display: none; border-radius: 6px; margin-bottom: 6px;"></video>
+                          <button type="button" class="btnRemoveImg" id="btnRemoveSectorVideo" style="display: none;">Remove Video</button>
+                        </div>
+                      </div>
+                      <div class="formGroup" style="margin-bottom: 0;">
+                        <label style="font-size: 12px; font-weight: 600; color: #334155;">Option 2: Or Paste YouTube / Direct Video URL</label>
+                        <input type="url" id="sectorVideoUrl" placeholder="https://www.youtube.com/watch?v=... or https://youtu.be/..." />
+                        <label style="font-size: 12px; font-weight: 600; color: #334155; margin-top: 8px;">Optional Video Caption</label>
+                        <input type="text" id="sectorVideoCaption" placeholder="e.g. Ground inspection &amp; citizen walkthrough video" />
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
 
@@ -1239,8 +1420,8 @@
     </div>
   </div>
 
-  <script src="js/admin.service.js?v=20261126v7"></script>
-  <script src="js/admin.ui.js?v=20261126v7"></script>
-  <script src="js/admin.js?v=20261126v7"></script>
+  <script src="js/admin.service.js?v=20261130v1"></script>
+  <script src="js/admin.ui.js?v=20261130v1"></script>
+  <script src="js/admin.js?v=20261130v2"></script>
 </body>
 </html>

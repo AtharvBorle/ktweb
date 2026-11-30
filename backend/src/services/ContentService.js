@@ -177,6 +177,90 @@ class ContentService {
     return dataRepo.getSectorItems(sector);
   }
 
+  _extractYoutubeId(url) {
+    try {
+      const parsed = new URL(String(url || '').trim());
+      const host = parsed.hostname.toLowerCase().replace(/^www\./, '');
+      if (host === 'youtu.be') {
+        const id = parsed.pathname.split('/').filter(Boolean)[0] || '';
+        return /^[a-zA-Z0-9_-]{6,20}$/.test(id) ? id : '';
+      }
+      if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'youtube-nocookie.com') {
+        const vParam = parsed.searchParams.get('v');
+        if (vParam && /^[a-zA-Z0-9_-]{6,20}$/.test(vParam)) return vParam;
+        const parts = parsed.pathname.split('/').filter(Boolean);
+        if (parts.length >= 2 && (parts[0] === 'embed' || parts[0] === 'shorts' || parts[0] === 'live')) {
+          return /^[a-zA-Z0-9_-]{6,20}$/.test(parts[1]) ? parts[1] : '';
+        }
+      }
+    } catch (e) {}
+    return '';
+  }
+
+  _normalizeSectorVideo(sectorData) {
+    const rawVideo = (sectorData && sectorData.video && typeof sectorData.video === 'object') ? sectorData.video : {};
+    const videoPath = String(rawVideo.videoPath || sectorData.videoPath || '').trim();
+    const videoUrl = String(rawVideo.videoUrl || sectorData.videoUrl || '').trim();
+    const fallbackSrc = String(rawVideo.src || rawVideo.embedUrl || rawVideo.url || '').trim();
+    const caption = String(rawVideo.caption || sectorData.videoCaption || '').trim();
+    const title = String(rawVideo.title || sectorData.title || '').trim();
+
+    if (videoPath && videoUrl) {
+      throw new BadRequestError('Please provide either a topic video file upload OR a video URL, not both.');
+    }
+
+    const chosenUrl = videoPath || videoUrl || fallbackSrc;
+    if (!chosenUrl) return null;
+
+    if (chosenUrl.startsWith('/uploads') || chosenUrl.startsWith('uploads/')) {
+      const cleanPath = chosenUrl.split('?')[0].split('#')[0].toLowerCase();
+      if (!/\.(mp4|webm|mov|ogg)$/.test(cleanPath)) {
+        throw new BadRequestError('Invalid topic video format. Only .mp4, .webm, .mov, or .ogg video files are allowed.');
+      }
+      return {
+        type: 'file',
+        src: chosenUrl.startsWith('/') ? chosenUrl : '/' + chosenUrl,
+        embedUrl: '',
+        caption,
+        title
+      };
+    }
+
+    let parsed;
+    try {
+      parsed = new URL(chosenUrl);
+      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+        throw new Error('Invalid protocol');
+      }
+    } catch (e) {
+      throw new BadRequestError('Please enter a valid video URL starting with http:// or https://.');
+    }
+
+    const ytId = this._extractYoutubeId(chosenUrl);
+    if (ytId) {
+      return {
+        type: 'youtube',
+        src: chosenUrl,
+        embedUrl: `https://www.youtube.com/embed/${ytId}`,
+        caption,
+        title
+      };
+    }
+
+    const lowerPath = parsed.pathname.toLowerCase();
+    if (/\.(mp4|webm|mov|ogg)$/.test(lowerPath)) {
+      return {
+        type: 'file',
+        src: chosenUrl,
+        embedUrl: '',
+        caption,
+        title
+      };
+    }
+
+    throw new BadRequestError('Video URL must be a valid YouTube link or direct .mp4/.webm/.mov/.ogg video URL.');
+  }
+
   async saveSectorItem(sectorData) {
     if (!sectorData || !sectorData.title || !String(sectorData.title).trim() || !sectorData.sector || !String(sectorData.sector).trim()) {
       throw new BadRequestError('Category and topic title are required.');
@@ -185,10 +269,19 @@ class ContentService {
     let normalizedSector = String(sectorData.sector).trim().toLowerCase();
     if (normalizedSector === 'initiative') {
       normalizedSector = 'initiatives';
+    } else if (normalizedSector === 'constituency-projects' || normalizedSector === 'constituency initiatives') {
+      normalizedSector = 'constituency';
+    } else if (
+      normalizedSector === 'policy-and-parliamentary-work' ||
+      normalizedSector === 'corporation initiatives' ||
+      normalizedSector === 'in corporation'
+    ) {
+      normalizedSector = 'corporation';
     }
-    const allowedSectors = ['education', 'health', 'sports', 'leadership', 'politics', 'initiatives'];
+
+    const allowedSectors = ['education', 'health', 'sports', 'leadership', 'politics', 'initiatives', 'constituency', 'corporation'];
     if (!allowedSectors.includes(normalizedSector)) {
-      throw new BadRequestError('Invalid category selected. Please choose Education, Health, Sports, Leadership, Politics, or Initiatives.');
+      throw new BadRequestError('Invalid category selected. Please choose Education, Health, Sports, Leadership, Politics, Initiatives, Constituency, or Corporation.');
     }
 
     const rawDesc = typeof sectorData.description === 'string' ? sectorData.description.trim() : '';
@@ -215,7 +308,9 @@ class ContentService {
       }
     }
 
+    const normalizedVideo = this._normalizeSectorVideo(sectorData);
     const categoryBadge = String(sectorData.category || sectorData.issue || '').trim() || 'Initiative';
+    const subtitle = String(sectorData.subtitle || '').trim();
     const parsedPublishedAt = sectorData.publishedAt ? Number(sectorData.publishedAt) : NaN;
     const publishedAt = !isNaN(parsedPublishedAt) && parsedPublishedAt > 0 ? parsedPublishedAt : Date.now();
     const relativeLabel = String(sectorData.relativeLabel || '').trim() || 'Recently';
@@ -225,12 +320,14 @@ class ContentService {
       sector: normalizedSector,
       category: categoryBadge,
       issue: categoryBadge,
+      subtitle,
       title: String(sectorData.title).trim(),
       relativeLabel,
       publishedAt,
       description: rawDesc || paragraphs.join('\n\n'),
       paragraphs,
-      photos: normalizedPhotos
+      photos: normalizedPhotos,
+      video: normalizedVideo
     };
 
     const sanitized = sanitizer.sanitizeObject(cleanPayload);
