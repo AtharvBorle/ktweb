@@ -1758,15 +1758,6 @@ section.contactSection,
 #mobileDrawer.active .mobileDrawerNav li:nth-child(7) { transition-delay: 0.56s; }
 #mobileDrawer.open .mobileDrawerNav li:nth-child(8),
 #mobileDrawer.active .mobileDrawerNav li:nth-child(8) { transition-delay: 0.63s; }
-#mobileDrawer.open .mobileDrawerNav li:nth-child(9),
-#mobileDrawer.active .mobileDrawerNav li:nth-child(9) { transition-delay: 0.70s; }
-
-@media screen and (max-width: 768px) {
-  #mobileDrawer.open .mobileDrawerNav li:nth-child(9),
-  #mobileDrawer.active .mobileDrawerNav li:nth-child(9) {
-    transition-delay: 0.63s;
-  }
-}
 
 .mobileDrawerNav li a {
   font-family: "IBM Plex Sans", sans-serif;
