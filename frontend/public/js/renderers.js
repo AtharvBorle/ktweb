@@ -403,18 +403,29 @@ class UIRenderers {
       `;
     }
 
-    // 1E. Social Media URLs
+    // 1E. Social Media URLs (covers sidebar, footer & subpage hero .mediaSplit icons)
     const socialMappings = [
-      { sel: 'a[href*="instagram.com"]', url: s.instagramUrl },
-      { sel: 'a[href*="facebook.com"]', url: s.facebookUrl },
-      { sel: 'a[href*="youtube.com"]', url: s.youtubeUrl },
-      { sel: 'a[href*="linkedin.com"]', url: s.linkedinUrl }
+      { sel: 'a[href*="instagram.com"]', alt: 'Instagram', url: s.instagramUrl },
+      { sel: 'a[href*="facebook.com"]', alt: 'Facebook', url: s.facebookUrl },
+      { sel: 'a[href*="twitter.com"], a[href*="x.com"]', alt: 'Twitter', url: s.twitterUrl || 'https://x.com/kunalstilak' },
+      { sel: 'a[href*="youtube.com"]', alt: 'YouTube', url: s.youtubeUrl },
+      { sel: 'a[href*="linkedin.com"]', alt: 'LinkedIn', url: s.linkedinUrl }
     ];
     socialMappings.forEach(item => {
-      if (item.url) {
-        document.querySelectorAll(item.sel).forEach(a => {
-          a.href = item.url;
-          a.target = '_blank';
+      if (!item.url) return;
+      document.querySelectorAll(item.sel).forEach(a => {
+        a.href = item.url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+      });
+      if (item.alt) {
+        document.querySelectorAll(`.media a img[alt*="${item.alt}" i], .socialMedia a img[alt*="${item.alt}" i]`).forEach(img => {
+          const anchor = img.closest('a');
+          if (anchor) {
+            anchor.href = item.url;
+            anchor.target = '_blank';
+            anchor.rel = 'noopener noreferrer';
+          }
         });
       }
     });

@@ -2490,4 +2490,80 @@ header.cttLvF {
   }
 }
 
+/* 18. Contact Us Submit Button — Tactile 3D Press Animation (Black & White Theme) */
+.htpZlO .container .right .getInTouch .sc-bcPKhP.secondary,
+#contact-me .getInTouch .sc-bcPKhP.secondary {
+  position: relative !important;
+  display: block !important;
+  width: 100% !important;
+  margin-bottom: 15px !important;
+}
+
+.htpZlO .container .right .getInTouch .sc-bcPKhP.secondary::after,
+#contact-me .getInTouch .sc-bcPKhP.secondary::after {
+  content: "" !important;
+  height: 100% !important;
+  width: 100% !important;
+  padding: 4px !important;
+  position: absolute !important;
+  bottom: -15px !important;
+  left: -4px !important;
+  z-index: 0 !important;
+  background-color: #0d0d0d !important;
+  border-radius: 5px !important;
+  box-sizing: content-box !important;
+  pointer-events: none !important;
+}
+
+.htpZlO .container .right .getInTouch .sc-bcPKhP.secondary button,
+#contact-me .getInTouch .sc-bcPKhP.secondary button {
+  position: relative !important;
+  top: 0 !important;
+  z-index: 1 !important;
+  width: 100% !important;
+  padding: 13px 20px !important;
+  background-color: #ffffff !important;
+  background: #ffffff !important;
+  color: #111111 !important;
+  border: 0 !important;
+  border-radius: 5px !important;
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0) !important;
+  box-shadow: inset 0 1px 0 #ffffff, 0 10px 0 #7a7a7a !important;
+  transition: top 0.08s ease, background-color 0.15s ease, box-shadow 0.08s ease !important;
+}
+
+.htpZlO .container .right .getInTouch .sc-bcPKhP.secondary button span,
+#contact-me .getInTouch .sc-bcPKhP.secondary button span {
+  color: #111111 !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+}
+
+.htpZlO .container .right .getInTouch .sc-bcPKhP.secondary button:hover,
+.htpZlO .container .right .getInTouch .sc-bcPKhP.secondary button:focus-visible,
+#contact-me .getInTouch .sc-bcPKhP.secondary button:hover,
+#contact-me .getInTouch .sc-bcPKhP.secondary button:focus-visible {
+  opacity: 1 !important;
+  background-color: #f2f2f2 !important;
+  background: #f2f2f2 !important;
+  color: #000000 !important;
+  box-shadow: inset 0 1px 0 #ffffff, 0 10px 0 #5f5f5f !important;
+}
+
+.htpZlO .container .right .getInTouch .sc-bcPKhP.secondary button:hover span,
+.htpZlO .container .right .getInTouch .sc-bcPKhP.secondary button:focus-visible span,
+#contact-me .getInTouch .sc-bcPKhP.secondary button:hover span,
+#contact-me .getInTouch .sc-bcPKhP.secondary button:focus-visible span {
+  color: #000000 !important;
+}
+
+.htpZlO .container .right .getInTouch .sc-bcPKhP.secondary button:active,
+#contact-me .getInTouch .sc-bcPKhP.secondary button:active {
+  top: 10px !important;
+  opacity: 1 !important;
+  transform: none !important;
+  background-color: #e0e0e0 !important;
+  background: #e0e0e0 !important;
+  box-shadow: inset 0 1px 0 #ffffff, inset 0 -3px 0 #525252 !important;
+}
+
 
