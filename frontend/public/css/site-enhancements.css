@@ -2580,4 +2580,32 @@ header.cttLvF {
   opacity: 1 !important;
 }
 
+/* 19. Contact Form Inline Field Validation States */
+#contact-me .getInTouch .cMqNhI input.contactInputInvalid,
+.htpZlO .container .right .getInTouch .cMqNhI input.contactInputInvalid {
+  border-color: #ff6b6b !important;
+  box-shadow: 0 0 0 1px rgba(255, 107, 107, 0.4) !important;
+  margin-bottom: 6px !important;
+}
+
+#contact-me .getInTouch .cMqNhI input.contactInputValid,
+.htpZlO .container .right .getInTouch .cMqNhI input.contactInputValid {
+  border-color: #4ade80 !important;
+}
+
+.contactFieldError {
+  display: none;
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: #ff8080;
+  margin: 0 0 18px 2px;
+  text-align: left;
+}
+
+.contactFieldError.visible {
+  display: block;
+}
+
 
