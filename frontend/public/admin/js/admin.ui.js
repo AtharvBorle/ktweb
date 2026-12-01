@@ -407,7 +407,6 @@ class AdminUIManager {
   populateTables(data) {
     this.renderDashboardSectorSummary(data.sectorInitiatives || []);
     this.renderInitiativePillarsTable(data.initiativePillars || []);
-    this.renderInitiativesTable(data.initiatives || []);
     this.renderKeyHighlightsTable(data.keyHighlights || []);
     this.renderMeetKunalTable(data.meetKunal || []);
     this.renderSectorsTable(data.sectorInitiatives || []);
@@ -468,20 +467,6 @@ class AdminUIManager {
     `).join('');
   }
 
-  renderInitiativesTable(items) {
-    const tbody = document.getElementById('initiativesTableBody');
-    if (!tbody) return;
-    tbody.innerHTML = items.map(item => `
-      <tr>
-        <td>${item.image ? `<img src="${this.bustingUrl(item.image)}" style="width: 50px; height: 35px; object-fit: cover; border-radius: 4px;" onerror="this.style.display='none'"/>` : '<span style="color:#999;font-size:12px">No Image</span>'}</td>
-        <td><strong>${this.escapeHtml(item.title)}</strong></td>
-        <td>
-          <button class="btn btn-sm btn-outline editInitiativeBtn" data-id="${item.id}" type="button">Edit</button>
-          <button class="btn btn-sm btn-danger deleteInitiativeBtn" data-id="${item.id}" type="button">Delete</button>
-        </td>
-      </tr>
-    `).join('');
-  }
 
   renderKeyHighlightsTable(items) {
     const tbody = document.getElementById('highlightsTableBody');
@@ -1043,7 +1028,6 @@ class AdminUIManager {
       { file: 'reportCardPdfUploadFile', path: 'reportCardPdfUploadPath', preview: null, statusEl: 'reportCardFileStatus', nameEl: 'reportCardFileNameDisplay' },
       { file: 'hlSectionImgFile', path: 'hlSectionImgPath', preview: 'hlSectionImgPreview' },
       { file: 'meetLeaderImgFile', path: 'meetLeaderImgPath', preview: 'meetLeaderImgPreview' },
-      { file: 'initiativeImageFile', path: 'initiativeImagePath', preview: 'initiativeImagePreview' },
       { file: 'orgMainImgFile', path: 'orgMainImgPath', preview: 'orgMainImgPreview' },
       { file: 'blogImageFile', path: 'blogImagePath', preview: 'blogImagePreview' },
       { file: 'galleryImageFile', path: 'galleryImagePath', preview: 'galleryImagePreview' },
