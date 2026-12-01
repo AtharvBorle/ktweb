@@ -215,6 +215,15 @@
   margin: 0 0 8px 0 !important;
 }
 
+.eduSimpleDetailSubtitle {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: #475569;
+  margin: 0 0 8px 0;
+}
+
 .eduSimpleDetailMeta {
   font-size: 13px;
   color: #737373;

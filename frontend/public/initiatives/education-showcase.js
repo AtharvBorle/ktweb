@@ -16,13 +16,17 @@
     '/initiatives/leadership': 'leadership',
     '/initiatives/politics': 'politics',
     '/initiatives/initiative': 'initiatives',
-    '/initiatives/initiatives': 'initiatives'
+    '/initiatives/initiatives': 'initiatives',
+    '/constituency-projects': 'constituency',
+    '/policy-and-parliamentary-work': 'corporation'
   };
 
   var activeCategoryKey = ROUTE_MAP[rawPath];
   if (!activeCategoryKey) {
     return;
   }
+
+  var IS_STANDALONE_SECTION = activeCategoryKey === 'constituency' || activeCategoryKey === 'corporation';
 
   var HOUR_MS = 3600 * 1000;
   var DAY_MS = 24 * HOUR_MS;
@@ -670,6 +674,343 @@
           photos: []
         }
       ]
+    },
+
+    constituency: {
+      heading: 'Constituency Initiatives',
+      verticalLabel: 'CONSTITUENCY',
+      docTitle: 'Constituency Initiatives | Kunal Tilak',
+      heroIntro: 'Grounded in daily grassroots listening across Kasba Peth, Pune, Kunal Tilak’s Constituency Initiatives tackle core neighborhood priorities—from flood-resilient stormwater drains and equitable drinking water to barrier-free accessibility, heritage conservation, completed homes, and youth employment.',
+      items: [
+        {
+          id: 'con-1',
+          category: 'Housing & Urban Renewal',
+          title: 'Stalled Housing Resolution & Homebuyer Protection Across Kasba Peth',
+          publishedAt: NOW - 4 * HOUR_MS,
+          relativeLabel: 'Recently',
+          paragraphs: [
+            'Across Pune’s core residential belts and emerging apartment clusters, thousands of middle-class families faced acute stress from delayed redevelopment projects and stalled Occupation Certificates while paying both monthly EMIs and rent.',
+            'Building on the landmark rescue model demonstrated with the SWAMIH Special Window Investment Fund—which enabled 3,000+ families at Mantri Serenity to finally move into their homes—dedicated constituency facilitation desks now assist cooperative housing societies and wada residents with redevelopment legal clarity.',
+            'Weekly housing clinics coordinate directly with civic engineers, MahaRERA helpdesks, and financial institutions to resolve utility NOCs, structural audit approvals, and society conveyance deeds in a time-bound manner.',
+            'Senior citizens and long-time tenants in heritage wadas receive dedicated counselling on fair rehabilitation entitlements so urban renewal strengthens neighborhood fabric without displacing legacy families.'
+          ],
+          photos: [
+            {
+              src: '/_next/static/media/mantri-serenity.77390ddf.jpg',
+              caption: 'Homebuyer resolution and residential project completion support for middle-class families.'
+            },
+            {
+              src: '/_next/static/media/pic6.7491cb91.jpg',
+              caption: 'Interactive housing society consultations and citizen grievance redressal meets.'
+            }
+          ]
+        },
+        {
+          id: 'con-2',
+          category: 'Barrier-Free Access',
+          title: '100+ Accessible Public Ramps & Senior-Friendly Streets',
+          publishedAt: NOW - 3 * DAY_MS,
+          relativeLabel: '3 days ago',
+          paragraphs: [
+            'Inclusivity begins with everyday neighborhood mobility. In partnership with NGO RampMyCity, civic accessibility volunteers, and local traders, over 100 permanent wheelchair ramps and safe handrails have been built at pharmacies, banks, temples, post offices, and community clinics.',
+            'Focus corridors across Shaniwar Peth, Sadashiv Peth, Narayan Peth, and Kasba Peth were audited alongside senior citizens and persons with disabilities to identify high curbs, broken footpath ramps, and narrow pedestrian bottlenecks.',
+            'Alongside physical ramps, neighborhood diagnostic centres and public reading rooms were retrofitted with slip-resistant tiles and seating resting points for elderly residents.',
+            'The initiative continues with ongoing quarterly neighborhood audits so public spaces across Kasba Peth remain dignified and independently navigable for every citizen.'
+          ],
+          photos: [
+            {
+              src: '/_next/static/media/creating-accessible-public-places.2e160279.jpg',
+              caption: 'Universal wheelchair ramps installed across neighborhood clinics, banks, and public spaces.'
+            },
+            {
+              src: '/_next/static/media/pic4.4ced51df.jpg',
+              caption: 'Community engagement for barrier-free, senior-friendly footpaths and civic centres.'
+            }
+          ]
+        },
+        {
+          id: 'con-3',
+          category: 'Monsoon Resilience & Water',
+          title: 'Stormwater Drainage Upgrades, Mutha Riverfront Care & Clean Water Lines',
+          publishedAt: NOW - 8 * DAY_MS,
+          relativeLabel: '1 week ago',
+          paragraphs: [
+            'Dense historic lanes in central Pune have historically been vulnerable to intense monsoon cloudbursts and choked legacy stormwater lines. Through systematic pre-monsoon mapping with local engineers and resident associations, critical waterlogging blackspots were prioritized for box-culvert upgrades and silt-trap retrofits.',
+            'Clean drinking water pressure balancing across tail-end peth lanes has been strengthened by replacing corroded cast-iron feeder pipes, arresting contamination complaints and eliminating low-pressure summer supply gaps.',
+            'Complementing underground network repairs, community rainwater harvesting recharge pits and rooftop collection systems were facilitated across residential societies and municipal schools.',
+            'Citizen volunteer drives along the Mutha river ghats combine ecological cleanups, native sapling maintenance, and awareness campaigns to protect Pune’s urban watershed.'
+          ],
+          photos: [
+            {
+              src: '/_next/static/media/pic1.5b8a4db1.jpg',
+              caption: 'Urban greening, rainwater recharge, and constituency watershed conservation drives.'
+            },
+            {
+              src: '/_next/static/media/pic5.9509c23c.jpg',
+              caption: 'On-ground inspection and coordination with local civic volunteers and ward engineers.'
+            }
+          ]
+        },
+        {
+          id: 'con-4',
+          category: 'Heritage & Culture',
+          title: 'Preserving Kasba Peth’s Historic Peths, Temples & Artisan Corridors',
+          publishedAt: NOW - 16 * DAY_MS,
+          relativeLabel: '2 weeks ago',
+          paragraphs: [
+            'Kasba Peth is the cultural heartbeat of Pune—home to Kasba Ganpati, Lal Mahal precincts, centuries-old wadas, traditional brassware craftsmen, and vibrant Ganeshotsav mandals.',
+            'Constituency heritage walks, bilingual historical wayfinding plaques, and warm architectural facade lighting have been championed to showcase Maratha history while upgrading underground cabling and pedestrian safety around sacred temple approaches.',
+            'Dedicated festive coordination task forces work months ahead of Ganeshotsav and Palkhi processions to arrange medical booths, drinking water kiosks, women’s hygiene units, and smooth emergency lanes for lakhs of visiting devotees.',
+            'Local artisan clusters—including potters, weavers, and traditional musical instrument makers—receive market-linkage melas and digital payment onboarding.'
+          ],
+          photos: [
+            {
+              src: '/_next/static/media/pic2.5a946e85.jpg',
+              caption: 'Community celebrations and heritage preservation across Kasba Peth’s cultural corridors.'
+            },
+            {
+              src: '/_next/static/media/pic7.1e05b4cc.jpg',
+              caption: 'Interactive public gatherings celebrating local traditions and civic participation.'
+            }
+          ]
+        },
+        {
+          id: 'con-5',
+          category: 'Safety & Lighting',
+          title: 'Dark-Spot Elimination, Smart LED Bylanes & Ward CCTV Grid',
+          publishedAt: NOW - 32 * DAY_MS,
+          relativeLabel: '1 month ago',
+          paragraphs: [
+            'Women’s safety, student commuting after coaching hours, and secure evening walks for senior citizens are top constituency priorities across Kasba Peth’s educational hub.',
+            'Working alongside resident groups, college hostels, and beat police officers, poorly lit alleys, railway underpasses, and garden perimeters were mapped and fitted with high-efficiency smart LED fixtures.',
+            'Strategic junctions near markets, coaching centres, and bus stops have been integrated into a collaborative CCTV surveillance network with society-facing perimeter cameras to deter chain snatching and traffic violations.',
+            'Periodic joint safety reviews with Damini squads ensure rapid response and visible neighborhood reassurance.'
+          ],
+          photos: [
+            {
+              src: '/_next/static/media/pic3.f32ea54f.jpg',
+              caption: 'Public safety review and community policing coordination across constituency wards.'
+            },
+            {
+              src: '/_next/static/media/pic8.33ea3694.jpg',
+              caption: 'Direct interaction with residents and students on safer neighborhood streets.'
+            }
+          ]
+        },
+        {
+          id: 'con-6',
+          category: 'Youth & Livelihoods',
+          title: 'Kasba Rojgar Mela, Skill Labs & Women Self-Help Bazaars',
+          publishedAt: NOW - 60 * DAY_MS,
+          relativeLabel: '2 months ago',
+          paragraphs: [
+            'Connecting Kasba Peth’s educated youth and skilled technicians with dignified local careers sits at the centre of constituency outreach. Periodic Rojgar Melas bring over 60 IT, manufacturing, banking, hospitality, and healthcare recruiters directly to neighborhood venues.',
+            'Pre-fair resume workshops, mock interviews, and AI/digital productivity bootcamps prepare first-generation graduates and ITI certificate holders to succeed on interview day.',
+            'For micro-entrepreneurs and street vendors, dedicated PM SVANidhi and Mudra Yojana documentation camps enable collateral-free working capital directly through partner banks.',
+            'Women’s Bachat Gats receive curated festival exhibition stalls, FSSAI packaging guidance, and ONDC digital storefront training so home-based enterprises scale sustainably.'
+          ],
+          photos: [
+            {
+              src: '/_next/static/media/youth-can-lead.2458f56b.jpg',
+              caption: 'Youth leadership, career readiness, and constituency employment dialogues.'
+            },
+            {
+              src: '/_next/static/media/best.f65e5294.jpg',
+              caption: 'Skill development and young entrepreneur empowerment across Pune.'
+            }
+          ]
+        },
+        {
+          id: 'con-7',
+          category: 'Citizen Seva Kendras',
+          title: 'Doorstep Jan Sampark Camps & Instant Scheme Facilitation',
+          publishedAt: NOW - 95 * DAY_MS,
+          relativeLabel: 'This year',
+          paragraphs: [
+            'Navigating paperwork for senior citizen certificates, Ayushman Bharat health cards, e-Shram cards, widow pensions, or ration card updates should never require repeated visits to distant offices.',
+            'Through rotating neighborhood Jan Sampark Seva Kendras held in community halls and temple courtyards across Kasba Peth, trained volunteers verify documents, scan forms, and track application status to final delivery.',
+            'Over 8,500 residents have benefited from on-the-spot Aadhaar updates, Sukanya Samriddhi account openings, and health screening referrals during weekend camps.'
+          ],
+          photos: [
+            {
+              src: '/_next/static/media/namo-dialysis.4dc7c28a.jpg',
+              caption: 'Healthcare and citizen welfare camps bringing essential services to neighborhood doorsteps.'
+            },
+            {
+              src: '/_next/static/media/model-government-school.0512ceaa.jpg',
+              caption: 'Constituency educational and civic documentation outreach clinics.'
+            }
+          ]
+        }
+      ]
+    },
+
+    corporation: {
+      heading: 'Corporation Initiatives',
+      verticalLabel: 'CORPORATION',
+      docTitle: 'Corporation Initiatives | Kunal Tilak',
+      heroIntro: 'Inside the Pune Municipal Corporation (PMC), Kunal Tilak champions participatory ward budgeting, accountable civic engineering, zero-waste sanitation, stronger municipal dispensaries and schools, and seamless urban mobility for a cleaner, future-ready Pune.',
+      items: [
+        {
+          id: 'corp-1',
+          category: 'PMC Budget & Transparency',
+          title: 'Participatory Ward Budgeting & Open Civic Work Dashboards',
+          publishedAt: NOW - 6 * HOUR_MS,
+          relativeLabel: 'Recently',
+          paragraphs: [
+            'Municipal budgets deliver maximum value when neighborhood priorities drive capital allocation rather than top-down assumptions. Ahead of every Pune Municipal Corporation (PMC) budget cycle, structured stakeholder roundtables are held with resident welfare associations, shopkeepers, doctors, and civic engineers.',
+            'Ward-level citizen demands—covering footpath continuity, storm drains, garden upkeep, and senior citizen centres—are compiled into transparent priority matrices tabled for budget standing committee consideration.',
+            'Rigorous monitoring of road-reinstatement quality clauses prevents repeated digging by utility agencies, protecting taxpayer funds through mandatory coordination windows before new resurfacing.',
+            'Digital work-progress boards and geotagged photo audits help citizens verify contractor timelines and quality benchmarks in their own lanes.'
+          ],
+          photos: [
+            {
+              src: '/_next/static/media/pic6.7491cb91.jpg',
+              caption: 'Pre-budget citizen consultations and ward-level municipal priority planning.'
+            },
+            {
+              src: '/_next/static/media/best.f65e5294.jpg',
+              caption: 'Reviewing urban governance benchmarks and capital works accountability.'
+            }
+          ]
+        },
+        {
+          id: 'corp-2',
+          category: 'Zero-Waste & Swachh Pune',
+          title: 'Source Segregation, Decentralised Composting & Chronicle Feeder Cleanup',
+          publishedAt: NOW - 5 * DAY_MS,
+          relativeLabel: '5 days ago',
+          paragraphs: [
+            'To keep Pune among India’s cleanest metropolitan cities, Corporation-level interventions focus on eliminating open chronic garbage feeder points through strict scheduled door-to-door Swachh collection vans.',
+            'Housing societies and commercial complexes are supported with technical guidance and tax-rebate awareness for on-site wet-waste composting, Leaf Litter pits in municipal gardens, and dry-waste Material Recovery Facilities.',
+            'Commercial spines such as Laxmi Road, Bajirao Road, and Kumthekar Road benefit from night-time mechanised sweeping and separate dry-recyclable collection bins for shopkeepers.',
+            'Special health check-ups, reflective safety kits, and protective gear distribution drives ensure dignity and workplace safety for Safai Karmacharis who keep the city spotless.'
+          ],
+          photos: [
+            {
+              src: '/_next/static/media/pic1.5b8a4db1.jpg',
+              caption: 'Clean, green zero-waste ward initiatives and community composting drives.'
+            },
+            {
+              src: '/_next/static/media/pic4.4ced51df.jpg',
+              caption: 'Engaging residents and Safai warriors in Swachh Survekshan campaigns.'
+            }
+          ]
+        },
+        {
+          id: 'corp-3',
+          category: 'PMC Public Health & Clinics',
+          title: 'Modernising Municipal Dispensaries, Evening OPDs & Generic Pharmacies',
+          publishedAt: NOW - 13 * DAY_MS,
+          relativeLabel: '2 weeks ago',
+          paragraphs: [
+            'Accessible primary healthcare reduces catastrophic out-of-pocket medical spending for working families. Corporation advocacy focuses on upgrading PMC dispensaries and maternity homes with modern diagnostic equipment, automated blood-test panels, and digital patient queues.',
+            'Extended evening OPD timings help daily-wage earners, domestic workers, and students consult doctors after work without losing a day’s income.',
+            'Working alongside Janaushadhi Kendra networks and municipal pharmacies, essential diabetes, cardiac, and pediatric medicines are stocked reliably at affordable generic prices.',
+            'Rapid ward-level fogging, larvicide spraying, and clean-water chlorination drives ahead of monsoon spikes help curb dengue and seasonal vector-borne illnesses across dense core wards.'
+          ],
+          photos: [
+            {
+              src: '/_next/static/media/namo-dialysis.4dc7c28a.jpg',
+              caption: 'Strengthening municipal diagnostics, affordable medicines, and ward health centres.'
+            },
+            {
+              src: '/_next/static/media/pic5.9509c23c.jpg',
+              caption: 'Inspection of community health preparedness and patient welfare services.'
+            }
+          ]
+        },
+        {
+          id: 'corp-4',
+          category: 'PMC Schools & Smart Classrooms',
+          title: 'Upgrading Municipal Schools with Smart Classrooms & STEM Labs',
+          publishedAt: NOW - 21 * DAY_MS,
+          relativeLabel: '3 weeks ago',
+          paragraphs: [
+            'Children studying in Pune Municipal Corporation schools deserve the exact same digital tools and learning atmosphere as leading private institutions. Under school infrastructure modernization pushes, municipal classrooms are being equipped with interactive smart boards, audio-visual Marathi/English/Mathematics modules, and clean library corners.',
+            'Comprehensive physical audits target clean separate sanitation blocks for girls, filtered drinking water RO stations, safe playground surfacing, and ergonomic benches.',
+            'Teacher capacity-building workshops aligned with the National Education Policy equip municipal educators with activity-based pedagogy and early reading diagnostics.',
+            'Annual inter-school science exhibitions and kreeda mahotsavs encourage holistic confidence, sports talent, and healthy peer competition across wards.'
+          ],
+          photos: [
+            {
+              src: '/_next/static/media/model-government-school.0512ceaa.jpg',
+              caption: 'Smart classroom upgrades and modern learning infrastructure in municipal schools.'
+            },
+            {
+              src: '/_next/static/media/youth-can-lead.2458f56b.jpg',
+              caption: 'Student leadership, debates, and STEM learning initiatives.'
+            }
+          ]
+        },
+        {
+          id: 'corp-5',
+          category: 'Traffic & Urban Mobility',
+          title: 'Metro Last-Mile e-Bus Feeders, Pedestrian Plazas & Organized Parking',
+          publishedAt: NOW - 34 * DAY_MS,
+          relativeLabel: '1 month ago',
+          paragraphs: [
+            'Core Pune streets experience heavy congestion during peak commercial hours. Through coordinated municipal traffic engineering proposals, key intersections near Mandai, Budhwar Peth, and Shivaji Road are being streamlined with clear signal synchronization, junction redesigns, and dedicated pedestrian refuge islands.',
+            'As Pune Metro ridership grows around Kasba and Civil Court stations, last-mile PMPML electric mini-bus loops and shaded cycle/e-bike docks make public transit genuinely convenient from door to office.',
+            'Multi-level automated parking planning and demarcated Pay-and-Park pockets help pull haphazard roadside parking off narrow arteries, restoring lane width and emergency vehicle access.',
+            'Encroachment-free footpaths paired with designated, hygienic hawker vending zones protect both small vendors’ livelihoods and senior citizens’ right to safe walking.'
+          ],
+          photos: [
+            {
+              src: '/_next/static/media/pic2.5a946e85.jpg',
+              caption: 'Coordinated urban mobility, metro feeder integration, and cleaner pedestrian streets.'
+            },
+            {
+              src: '/_next/static/media/creating-accessible-public-places.2e160279.jpg',
+              caption: 'Barrier-free footpaths and pedestrian safety upgrades in core Pune.'
+            }
+          ]
+        },
+        {
+          id: 'corp-6',
+          category: '24x7 Water & STP Reforms',
+          title: 'Equitable Water Metering, Leak Reduction & River Pollution Control',
+          publishedAt: NOW - 58 * DAY_MS,
+          relativeLabel: '2 months ago',
+          paragraphs: [
+            'Ensuring reliable, contamination-free drinking water across both elevated and tail-end neighborhoods requires disciplined municipal hydraulic management. Active oversight of Pune’s 24x7 equitable water supply project prioritizes district-metered area completion and rapid restoration of dug roads once new distribution lines are tested.',
+            'Bulk flow sensors and acoustic leak-detection teams drastically lower non-revenue water losses so treated water reaches households rather than seeping underground.',
+            'Equally vital is protecting Mutha river ecology by accelerating missing sewer interceptor links and monitoring existing Sewage Treatment Plants (STPs) so untreated domestic sewage never enters natural nallahs.'
+          ],
+          photos: [
+            {
+              src: '/_next/static/media/pic3.f32ea54f.jpg',
+              caption: 'Reviewing municipal water network balancing and river conservation works.'
+            },
+            {
+              src: '/_next/static/media/mantri-serenity.77390ddf.jpg',
+              caption: 'Sustainable residential water infrastructure and utility planning.'
+            }
+          ]
+        },
+        {
+          id: 'corp-7',
+          category: 'E-Governance & Civic Rights',
+          title: 'Time-Bound PMC Care SLAs & Transparent Property Tax Relief',
+          publishedAt: NOW - 92 * DAY_MS,
+          relativeLabel: 'This year',
+          paragraphs: [
+            'A responsive municipal corporation answers citizens in days, not months. By championing strict service-level escalation inside the PMC Care grievance portal, complaints regarding potholes, fallen tree branches, choked drainage chambers, and defunct streetlights are tracked against transparent closure timelines.',
+            'Continuous representations advocate fair property tax assessment policies, 40% self-occupied residential rebate clarity, and streamlined online mutation/transfer workflows without middlemen.',
+            'Citizen-friendly e-governance portals for trade licenses, marriage certificates, and building occupancy approvals cut red tape and boost ease of living for every Punekar.'
+          ],
+          photos: [
+            {
+              src: '/_next/static/media/pic7.1e05b4cc.jpg',
+              caption: 'Digital citizen grievance redressal and responsive municipal governance.'
+            },
+            {
+              src: '/_next/static/media/pic8.33ea3694.jpg',
+              caption: 'Citizen charter feedback sessions and transparent civic administration.'
+            }
+          ]
+        }
+      ]
     }
   };
 
@@ -680,6 +1021,11 @@
     { key: 'leadership', label: 'Leadership', href: '/initiatives/leadership' },
     { key: 'politics', label: 'Politics', href: '/initiatives/politics' },
     { key: 'initiatives', label: 'Initiatives', href: '/initiatives/initiative' }
+  ];
+
+  var STANDALONE_CATEGORIES = [
+    { key: 'constituency', label: 'Constituency Initiatives', href: '/constituency-projects/' },
+    { key: 'corporation', label: 'Corporation Initiatives', href: '/policy-and-parliamentary-work/' }
   ];
 
   function getOtherCategories() {
@@ -712,12 +1058,29 @@
             href: p.link || '/index.html#myBlog'
           };
         });
-      if (mapped.length) return mapped;
+      if (mapped.length) {
+        if (IS_STANDALONE_SECTION) {
+          STANDALONE_CATEGORIES.forEach(function (sc) {
+            if (sc.key !== activeCategoryKey) {
+              mapped.unshift({ label: sc.label, href: sc.href });
+            }
+          });
+        }
+        return mapped;
+      }
     }
 
-    return ALL_CATEGORIES.filter(function (c) {
+    var fallbackList = ALL_CATEGORIES.filter(function (c) {
       return c.key !== activeCategoryKey;
     });
+    if (IS_STANDALONE_SECTION) {
+      STANDALONE_CATEGORIES.forEach(function (sc) {
+        if (sc.key !== activeCategoryKey) {
+          fallbackList.unshift({ label: sc.label, href: sc.href });
+        }
+      });
+    }
+    return fallbackList;
   }
 
   function getItemPhotos(item) {
@@ -747,7 +1110,7 @@
     if (!categoryConfig || isSyncingHero) return;
     isSyncingHero = true;
     try {
-      var verticalLabel = categoryConfig.heading.toUpperCase();
+      var verticalLabel = (categoryConfig.verticalLabel || categoryConfig.heading).toUpperCase();
       var featuredSpan = document.querySelector('.efEiml .featured span');
       if (featuredSpan && featuredSpan.textContent !== verticalLabel) {
         featuredSpan.textContent = verticalLabel;
@@ -763,7 +1126,7 @@
         introPara.textContent = categoryConfig.heroIntro;
       }
 
-      var targetDocTitle = categoryConfig.heading + ' | Kunal Tilak Initiatives';
+      var targetDocTitle = categoryConfig.docTitle || (categoryConfig.heading + ' | Kunal Tilak Initiatives');
       if (document.title !== targetDocTitle) {
         document.title = targetDocTitle;
       }
@@ -789,7 +1152,7 @@
 
     var existingCmsInit = window.uiRenderers && window.uiRenderers.state && window.uiRenderers.state.data;
     var hasCmsResolved = Boolean(existingCmsInit && Array.isArray(existingCmsInit.sectorInitiatives));
-    var items = hasCmsResolved ? [] : [];
+    var items = IS_STANDALONE_SECTION ? (categoryConfig.items || []).slice() : [];
     var lastCmsFingerprint = '';
 
     var state = {
@@ -814,7 +1177,24 @@
 
     function normalizeCmsSector(sector) {
       var s = String(sector || '').trim().toLowerCase();
-      return s === 'initiative' ? 'initiatives' : s;
+      if (s === 'initiative') return 'initiatives';
+      if (s === 'constituency-projects' || s === 'constituency initiatives') return 'constituency';
+      if (s === 'policy-and-parliamentary-work' || s === 'corporation initiatives' || s === 'in corporation') return 'corporation';
+      return s;
+    }
+
+    function normalizeCmsVideo(rawVideo) {
+      if (!rawVideo || typeof rawVideo !== 'object') return null;
+      var embedUrl = String(rawVideo.embedUrl || '').trim();
+      var src = resolvePhotoSrc(String(rawVideo.src || rawVideo.url || rawVideo.videoUrl || rawVideo.videoPath || '').trim());
+      if (!embedUrl && !src) return null;
+      return {
+        type: String(rawVideo.type || (embedUrl ? 'youtube' : 'file')).trim(),
+        src: src,
+        embedUrl: embedUrl,
+        caption: String(rawVideo.caption || '').trim(),
+        title: String(rawVideo.title || '').trim()
+      };
     }
 
     function mapCmsSectorItem(raw) {
@@ -836,11 +1216,13 @@
       return {
         id: String(raw.id),
         category: String(raw.category || raw.issue || 'Initiative').trim(),
+        subtitle: String(raw.subtitle || '').trim(),
         title: String(raw.title || '').trim(),
         publishedAt: raw.publishedAt ? Number(raw.publishedAt) : NOW,
         relativeLabel: String(raw.relativeLabel || 'Recently').trim(),
         paragraphs: paragraphs,
-        photos: photos
+        photos: photos,
+        video: normalizeCmsVideo(raw.video)
       };
     }
 
@@ -848,7 +1230,44 @@
       if (!cmsData || typeof cmsData !== 'object') return false;
       var changed = false;
 
-      if (Array.isArray(cmsData.initiativePillars)) {
+      if (IS_STANDALONE_SECTION && cmsData.settings && typeof cmsData.settings === 'object') {
+        var s = cmsData.settings;
+        var heroUpdated = false;
+        if (activeCategoryKey === 'constituency') {
+          if (s.constituencyPageTitle && String(s.constituencyPageTitle).trim() !== categoryConfig.heading) {
+            categoryConfig.heading = String(s.constituencyPageTitle).trim();
+            categoryConfig.docTitle = categoryConfig.heading + ' | Kunal Tilak';
+            heroUpdated = true;
+          }
+          if (s.constituencyPageSubtitle && String(s.constituencyPageSubtitle).trim() !== categoryConfig.verticalLabel) {
+            categoryConfig.verticalLabel = String(s.constituencyPageSubtitle).trim().toUpperCase();
+            heroUpdated = true;
+          }
+          if (s.constituencyIntroText && String(s.constituencyIntroText).trim() !== categoryConfig.heroIntro) {
+            categoryConfig.heroIntro = String(s.constituencyIntroText).trim();
+            heroUpdated = true;
+          }
+        } else if (activeCategoryKey === 'corporation') {
+          if (s.corporationPageTitle && String(s.corporationPageTitle).trim() !== categoryConfig.heading) {
+            categoryConfig.heading = String(s.corporationPageTitle).trim();
+            categoryConfig.docTitle = categoryConfig.heading + ' | Kunal Tilak';
+            heroUpdated = true;
+          }
+          if (s.corporationPageSubtitle && String(s.corporationPageSubtitle).trim() !== categoryConfig.verticalLabel) {
+            categoryConfig.verticalLabel = String(s.corporationPageSubtitle).trim().toUpperCase();
+            heroUpdated = true;
+          }
+          if (s.corporationIntroText && String(s.corporationIntroText).trim() !== categoryConfig.heroIntro) {
+            categoryConfig.heroIntro = String(s.corporationIntroText).trim();
+            heroUpdated = true;
+          }
+        }
+        if (heroUpdated) {
+          syncHeroBanner(categoryConfig);
+        }
+      }
+
+      if (!IS_STANDALONE_SECTION && Array.isArray(cmsData.initiativePillars)) {
         var matchedPillar = cmsData.initiativePillars.find(function (p) {
           var pk = normalizeCmsSector(p.key || '');
           var linkPath = String(p.link || '').toLowerCase().replace(/\/+$/, '').replace(/\/index\.html$/, '');
@@ -995,7 +1414,7 @@
               }).join('') + '</div>'
             : '';
 
-          mediaHtml =
+          mediaHtml +=
             '<div class="eduSimpleMediaWrap" id="eduMediaCarousel">' +
               '<div class="eduCarouselViewport">' +
                 '<img class="eduSimplePhoto" id="eduCarouselImg" src="' + escapeHtml(activePhoto.src) + '" alt="' + escapeHtml(activePhoto.caption || selected.title) + '" />' +
@@ -1006,13 +1425,17 @@
                 dotsHtml +
               '</div>' +
             '</div>';
-        } else if (selected.video && selected.video.embedUrl) {
-          mediaHtml =
-            '<div class="eduSimpleMediaWrap">' +
+        }
+        if (selected.video && (selected.video.embedUrl || selected.video.src)) {
+          var videoPlayerHtml = selected.video.embedUrl
+            ? '<iframe src="' + escapeHtml(selected.video.embedUrl) + '" title="' + escapeHtml(selected.video.title || selected.title) + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>'
+            : '<video src="' + escapeHtml(selected.video.src) + '" controls playsinline preload="metadata"></video>';
+          mediaHtml +=
+            '<div class="eduSimpleMediaWrap eduVideoMediaWrap">' +
               '<div class="eduSimpleVideoWrap">' +
-                '<iframe src="' + escapeHtml(selected.video.embedUrl) + '" title="' + escapeHtml(selected.video.title || selected.title) + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>' +
+                videoPlayerHtml +
               '</div>' +
-              (selected.video.caption ? '<div class="eduSimpleMediaCaption">' + escapeHtml(selected.video.caption) + '</div>' : '') +
+              (selected.video.caption ? '<div class="eduSimpleMediaCaption" style="margin-top:8px;">' + escapeHtml(selected.video.caption) + '</div>' : '') +
             '</div>';
         }
 
@@ -1020,12 +1443,17 @@
           return '<p>' + escapeHtml(p) + '</p>';
         }).join('');
 
+        var subtitleHtml = selected.subtitle
+          ? '<div class="eduSimpleDetailSubtitle">' + escapeHtml(selected.subtitle) + '</div>'
+          : '';
+
         rightDetailHtml =
           '<div class="eduSimpleDetail" id="eduSimpleDetail">' +
             '<div class="eduDetailHeader">' +
               '<span class="eduSimpleDetailCategory">' + escapeHtml(selected.category) + '</span>' +
               '<div class="eduSimpleDivider" style="margin-bottom:10px;"></div>' +
               '<h3 class="eduSimpleDetailHeading">' + escapeHtml(selected.title) + '</h3>' +
+              subtitleHtml +
               '<div class="eduSimpleDetailMeta">' + escapeHtml(selected.relativeLabel) + ' &bull; ' + escapeHtml(formatDate(selected.publishedAt)) + '</div>' +
             '</div>' +
             '<div class="eduDetailScrollBody" id="eduDetailScrollBody">' +

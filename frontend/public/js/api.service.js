@@ -16,12 +16,17 @@ class ApiService {
       const hostname = window.location.hostname;
       const port = window.location.port;
 
-      // 1. Localhost development
-      if (hostname === 'localhost' || hostname === '127.0.0.1') {
+      // 1. Localhost & Local Wi-Fi LAN development
+      const isLocalHost = hostname === 'localhost' || hostname === '127.0.0.1' ||
+        /^192\.168\.\d+\.\d+$/.test(hostname) ||
+        /^10\.\d+\.\d+\.\d+$/.test(hostname) ||
+        /^172\.(1[6-9]|2\d|3[01])\.\d+\.\d+$/.test(hostname);
+
+      if (isLocalHost) {
         if (port === '5000' || port === '5001') {
           return '/api'; // Same-origin Express server
         }
-        return 'http://localhost:5000/api'; // Decoupled frontend server (e.g. port 3000)
+        return `http://${hostname}:5000/api`; // Decoupled frontend server (e.g. port 3000)
       }
 
       // 2. Development CloudPanel / Nginx domain
@@ -55,12 +60,17 @@ class ApiService {
       const hostname = window.location.hostname;
       const port = window.location.port;
 
-      // 1. Localhost development
-      if (hostname === 'localhost' || hostname === '127.0.0.1') {
+      // 1. Localhost & Local Wi-Fi LAN development
+      const isLocalHost = hostname === 'localhost' || hostname === '127.0.0.1' ||
+        /^192\.168\.\d+\.\d+$/.test(hostname) ||
+        /^10\.\d+\.\d+\.\d+$/.test(hostname) ||
+        /^172\.(1[6-9]|2\d|3[01])\.\d+\.\d+$/.test(hostname);
+
+      if (isLocalHost) {
         if (port === '5000' || port === '5001') {
           return ''; // Same-origin
         }
-        return 'http://localhost:5000';
+        return `http://${hostname}:5000`;
       }
 
       // 2. Development CloudPanel / Nginx domain

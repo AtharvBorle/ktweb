@@ -16,10 +16,10 @@
     "officeAddress": "Office of Kunal Tilak, Kasba Peth, Pune, Maharashtra",
     "whatsappChannel": "https://whatsapp.com/channel/0029Va5tflV002TDPDgwyi3D",
     "whatsappQrCode": "/_next/static/media/url-qr-code.7bed1177.png",
-    "instagramUrl": "https://instagram.com",
-    "facebookUrl": "https://facebook.com",
-    "youtubeUrl": "https://youtube.com",
-    "linkedinUrl": "https://linkedin.com",
+    "instagramUrl": "https://www.instagram.com/kunalstilak/?hl=en",
+    "facebookUrl": "https://www.facebook.com/kunal.tilak",
+    "youtubeUrl": "https://www.youtube.com/@kunalstilak",
+    "linkedinUrl": "https://www.linkedin.com/in/kunal-tilak/",
     "twitterUrl": "",
     "subpageHeaderBanner": "/uploads/OIP__1__1787811613215_64219.webp",
     "parliamentPageTitle": "Policy & Parliamentary Work of Kunal Tilak",
@@ -58,7 +58,13 @@
       "reportCard": true,
       "contact": true,
       "footer": true
-    }
+    },
+    "constituencyPageTitle": "Constituency Initiatives",
+    "constituencyPageSubtitle": "CONSTITUENCY",
+    "constituencyIntroText": "Grounded in daily grassroots listening across Kasba Peth, Pune, Kunal Tilak’s Constituency Initiatives tackle core neighborhood priorities—from flood-resilient stormwater drains and equitable drinking water to barrier-free accessibility, heritage conservation, completed homes, and youth employment.",
+    "corporationPageTitle": "Corporation Initiatives",
+    "corporationPageSubtitle": "CORPORATION",
+    "corporationIntroText": "Inside the Pune Municipal Corporation (PMC), Kunal Tilak champions participatory ward budgeting, accountable civic engineering, zero-waste sanitation, stronger municipal dispensaries and schools, and seamless urban mobility for a cleaner, future-ready Pune."
   },
   "hero": {
     "id": 1,
@@ -854,6 +860,395 @@
         "Mobile and ward-level citizen facilitation camps bring Ayushman Bharat health cards, e-Shram registration, senior citizen IDs, and banking KYC support right to neighborhood doorsteps—saving citizens repeated trips to government offices."
       ],
       "photos": []
+    },
+    {
+      "id": 34,
+      "sector": "constituency",
+      "category": "Housing & Urban Renewal",
+      "issue": "Housing & Urban Renewal",
+      "subtitle": "SWAMIH Rescue & Society Redevelopment Facilitation",
+      "title": "Stalled Housing Resolution & Homebuyer Protection Across Kasba Peth",
+      "relativeLabel": "Recently",
+      "publishedAt": 1796023863972,
+      "paragraphs": [
+        "Across Pune’s core residential belts and emerging apartment clusters, thousands of middle-class families faced acute stress from delayed redevelopment projects and stalled Occupation Certificates while paying both monthly EMIs and rent.",
+        "Building on the landmark rescue model demonstrated with the SWAMIH Special Window Investment Fund—which enabled 3,000+ families at Mantri Serenity to finally move into their homes—dedicated constituency facilitation desks now assist cooperative housing societies and wada residents with redevelopment legal clarity.",
+        "Weekly housing clinics coordinate directly with civic engineers, MahaRERA helpdesks, and financial institutions to resolve utility NOCs, structural audit approvals, and society conveyance deeds in a time-bound manner.",
+        "Senior citizens and long-time tenants in heritage wadas receive dedicated counselling on fair rehabilitation entitlements so urban renewal strengthens neighborhood fabric without displacing legacy families."
+      ],
+      "photos": [
+        {
+          "src": "/_next/static/media/mantri-serenity.77390ddf.jpg",
+          "caption": "Homebuyer resolution and residential project completion support for middle-class families."
+        },
+        {
+          "src": "/_next/static/media/pic6.7491cb91.jpg",
+          "caption": "Interactive housing society consultations and citizen grievance redressal meets."
+        }
+      ],
+      "video": null,
+      "description": "Across Pune’s core residential belts and emerging apartment clusters, thousands of middle-class families faced acute stress from delayed redevelopment projects and stalled Occupation Certificates while paying both monthly EMIs and rent.\n\nBuilding on the landmark rescue model demonstrated with the SWAMIH Special Window Investment Fund—which enabled 3,000+ families at Mantri Serenity to finally move into their homes—dedicated constituency facilitation desks now assist cooperative housing societies and wada residents with redevelopment legal clarity.\n\nWeekly housing clinics coordinate directly with civic engineers, MahaRERA helpdesks, and financial institutions to resolve utility NOCs, structural audit approvals, and society conveyance deeds in a time-bound manner.\n\nSenior citizens and long-time tenants in heritage wadas receive dedicated counselling on fair rehabilitation entitlements so urban renewal strengthens neighborhood fabric without displacing legacy families."
+    },
+    {
+      "id": 35,
+      "sector": "constituency",
+      "category": "Barrier-Free Access",
+      "issue": "Barrier-Free Access",
+      "subtitle": "Universal Ramps & Senior-Friendly Streets",
+      "title": "100+ Accessible Public Ramps & Senior-Friendly Streets",
+      "relativeLabel": "3 days ago",
+      "publishedAt": 1795779063972,
+      "paragraphs": [
+        "Inclusivity begins with everyday neighborhood mobility. In partnership with NGO RampMyCity, civic accessibility volunteers, and local traders, over 100 permanent wheelchair ramps and safe handrails have been built at pharmacies, banks, temples, post offices, and community clinics.",
+        "Focus corridors across Shaniwar Peth, Sadashiv Peth, Narayan Peth, and Kasba Peth were audited alongside senior citizens and persons with disabilities to identify high curbs, broken footpath ramps, and narrow pedestrian bottlenecks.",
+        "Alongside physical ramps, neighborhood diagnostic centres and public reading rooms were retrofitted with slip-resistant tiles and seating resting points for elderly residents.",
+        "The initiative continues with ongoing quarterly neighborhood audits so public spaces across Kasba Peth remain dignified and independently navigable for every citizen."
+      ],
+      "photos": [
+        {
+          "src": "/_next/static/media/creating-accessible-public-places.2e160279.jpg",
+          "caption": "Universal wheelchair ramps installed across neighborhood clinics, banks, and public spaces."
+        },
+        {
+          "src": "/_next/static/media/pic4.4ced51df.jpg",
+          "caption": "Community engagement for barrier-free, senior-friendly footpaths and civic centres."
+        }
+      ],
+      "video": null,
+      "description": "Inclusivity begins with everyday neighborhood mobility. In partnership with NGO RampMyCity, civic accessibility volunteers, and local traders, over 100 permanent wheelchair ramps and safe handrails have been built at pharmacies, banks, temples, post offices, and community clinics.\n\nFocus corridors across Shaniwar Peth, Sadashiv Peth, Narayan Peth, and Kasba Peth were audited alongside senior citizens and persons with disabilities to identify high curbs, broken footpath ramps, and narrow pedestrian bottlenecks.\n\nAlongside physical ramps, neighborhood diagnostic centres and public reading rooms were retrofitted with slip-resistant tiles and seating resting points for elderly residents.\n\nThe initiative continues with ongoing quarterly neighborhood audits so public spaces across Kasba Peth remain dignified and independently navigable for every citizen."
+    },
+    {
+      "id": 36,
+      "sector": "constituency",
+      "category": "Monsoon Resilience & Water",
+      "issue": "Monsoon Resilience & Water",
+      "subtitle": "Flood Mitigation & 24x7 Feeder Upgrades",
+      "title": "Stormwater Drainage Upgrades, Mutha Riverfront Care & Clean Water Lines",
+      "relativeLabel": "1 week ago",
+      "publishedAt": 1795347063972,
+      "paragraphs": [
+        "Dense historic lanes in central Pune have historically been vulnerable to intense monsoon cloudbursts and choked legacy stormwater lines. Through systematic pre-monsoon mapping with local engineers and resident associations, critical waterlogging blackspots were prioritized for box-culvert upgrades and silt-trap retrofits.",
+        "Clean drinking water pressure balancing across tail-end peth lanes has been strengthened by replacing corroded cast-iron feeder pipes, arresting contamination complaints and eliminating low-pressure summer supply gaps.",
+        "Complementing underground network repairs, community rainwater harvesting recharge pits and rooftop collection systems were facilitated across residential societies and municipal schools.",
+        "Citizen volunteer drives along the Mutha river ghats combine ecological cleanups, native sapling maintenance, and awareness campaigns to protect Pune’s urban watershed."
+      ],
+      "photos": [
+        {
+          "src": "/_next/static/media/pic1.5b8a4db1.jpg",
+          "caption": "Urban greening, rainwater recharge, and constituency watershed conservation drives."
+        },
+        {
+          "src": "/_next/static/media/pic5.9509c23c.jpg",
+          "caption": "On-ground inspection and coordination with local civic volunteers and ward engineers."
+        }
+      ],
+      "video": null,
+      "description": "Dense historic lanes in central Pune have historically been vulnerable to intense monsoon cloudbursts and choked legacy stormwater lines. Through systematic pre-monsoon mapping with local engineers and resident associations, critical waterlogging blackspots were prioritized for box-culvert upgrades and silt-trap retrofits.\n\nClean drinking water pressure balancing across tail-end peth lanes has been strengthened by replacing corroded cast-iron feeder pipes, arresting contamination complaints and eliminating low-pressure summer supply gaps.\n\nComplementing underground network repairs, community rainwater harvesting recharge pits and rooftop collection systems were facilitated across residential societies and municipal schools.\n\nCitizen volunteer drives along the Mutha river ghats combine ecological cleanups, native sapling maintenance, and awareness campaigns to protect Pune’s urban watershed."
+    },
+    {
+      "id": 37,
+      "sector": "constituency",
+      "category": "Heritage & Culture",
+      "issue": "Heritage & Culture",
+      "subtitle": "Core Peth Precincts & Ganeshotsav Coordination",
+      "title": "Preserving Kasba Peth’s Historic Peths, Temples & Artisan Corridors",
+      "relativeLabel": "2 weeks ago",
+      "publishedAt": 1794655863972,
+      "paragraphs": [
+        "Kasba Peth is the cultural heartbeat of Pune—home to Kasba Ganpati, Lal Mahal precincts, centuries-old wadas, traditional brassware craftsmen, and vibrant Ganeshotsav mandals.",
+        "Constituency heritage walks, bilingual historical wayfinding plaques, and warm architectural facade lighting have been championed to showcase Maratha history while upgrading underground cabling and pedestrian safety around sacred temple approaches.",
+        "Dedicated festive coordination task forces work months ahead of Ganeshotsav and Palkhi processions to arrange medical booths, drinking water kiosks, women’s hygiene units, and smooth emergency lanes for lakhs of visiting devotees.",
+        "Local artisan clusters—including potters, weavers, and traditional musical instrument makers—receive market-linkage melas and digital payment onboarding."
+      ],
+      "photos": [
+        {
+          "src": "/_next/static/media/pic2.5a946e85.jpg",
+          "caption": "Community celebrations and heritage preservation across Kasba Peth’s cultural corridors."
+        },
+        {
+          "src": "/_next/static/media/pic7.1e05b4cc.jpg",
+          "caption": "Interactive public gatherings celebrating local traditions and civic participation."
+        }
+      ],
+      "video": null,
+      "description": "Kasba Peth is the cultural heartbeat of Pune—home to Kasba Ganpati, Lal Mahal precincts, centuries-old wadas, traditional brassware craftsmen, and vibrant Ganeshotsav mandals.\n\nConstituency heritage walks, bilingual historical wayfinding plaques, and warm architectural facade lighting have been championed to showcase Maratha history while upgrading underground cabling and pedestrian safety around sacred temple approaches.\n\nDedicated festive coordination task forces work months ahead of Ganeshotsav and Palkhi processions to arrange medical booths, drinking water kiosks, women’s hygiene units, and smooth emergency lanes for lakhs of visiting devotees.\n\nLocal artisan clusters—including potters, weavers, and traditional musical instrument makers—receive market-linkage melas and digital payment onboarding."
+    },
+    {
+      "id": 38,
+      "sector": "constituency",
+      "category": "Safety & Lighting",
+      "issue": "Safety & Lighting",
+      "subtitle": "Smart LED Illumination & Student Corridor Safety",
+      "title": "Dark-Spot Elimination, Smart LED Bylanes & Ward CCTV Grid",
+      "relativeLabel": "1 month ago",
+      "publishedAt": 1793273463972,
+      "paragraphs": [
+        "Women’s safety, student commuting after coaching hours, and secure evening walks for senior citizens are top constituency priorities across Kasba Peth’s educational hub.",
+        "Working alongside resident groups, college hostels, and beat police officers, poorly lit alleys, railway underpasses, and garden perimeters were mapped and fitted with high-efficiency smart LED fixtures.",
+        "Strategic junctions near markets, coaching centres, and bus stops have been integrated into a collaborative CCTV surveillance network with society-facing perimeter cameras to deter chain snatching and traffic violations.",
+        "Periodic joint safety reviews with Damini squads ensure rapid response and visible neighborhood reassurance."
+      ],
+      "photos": [
+        {
+          "src": "/_next/static/media/pic3.f32ea54f.jpg",
+          "caption": "Public safety review and community policing coordination across constituency wards."
+        },
+        {
+          "src": "/_next/static/media/pic8.33ea3694.jpg",
+          "caption": "Direct interaction with residents and students on safer neighborhood streets."
+        }
+      ],
+      "video": null,
+      "description": "Women’s safety, student commuting after coaching hours, and secure evening walks for senior citizens are top constituency priorities across Kasba Peth’s educational hub.\n\nWorking alongside resident groups, college hostels, and beat police officers, poorly lit alleys, railway underpasses, and garden perimeters were mapped and fitted with high-efficiency smart LED fixtures.\n\nStrategic junctions near markets, coaching centres, and bus stops have been integrated into a collaborative CCTV surveillance network with society-facing perimeter cameras to deter chain snatching and traffic violations.\n\nPeriodic joint safety reviews with Damini squads ensure rapid response and visible neighborhood reassurance."
+    },
+    {
+      "id": 39,
+      "sector": "constituency",
+      "category": "Youth & Livelihoods",
+      "issue": "Youth & Livelihoods",
+      "subtitle": "Career Placement Fairs & SHG Entrepreneurship",
+      "title": "Kasba Rojgar Mela, Skill Labs & Women Self-Help Bazaars",
+      "relativeLabel": "2 months ago",
+      "publishedAt": 1790854263972,
+      "paragraphs": [
+        "Connecting Kasba Peth’s educated youth and skilled technicians with dignified local careers sits at the centre of constituency outreach. Periodic Rojgar Melas bring over 60 IT, manufacturing, banking, hospitality, and healthcare recruiters directly to neighborhood venues.",
+        "Pre-fair resume workshops, mock interviews, and AI/digital productivity bootcamps prepare first-generation graduates and ITI certificate holders to succeed on interview day.",
+        "For micro-entrepreneurs and street vendors, dedicated PM SVANidhi and Mudra Yojana documentation camps enable collateral-free working capital directly through partner banks.",
+        "Women’s Bachat Gats receive curated festival exhibition stalls, FSSAI packaging guidance, and ONDC digital storefront training so home-based enterprises scale sustainably."
+      ],
+      "photos": [
+        {
+          "src": "/_next/static/media/youth-can-lead.2458f56b.jpg",
+          "caption": "Youth leadership, career readiness, and constituency employment dialogues."
+        },
+        {
+          "src": "/_next/static/media/best.f65e5294.jpg",
+          "caption": "Skill development and young entrepreneur empowerment across Pune."
+        }
+      ],
+      "video": null,
+      "description": "Connecting Kasba Peth’s educated youth and skilled technicians with dignified local careers sits at the centre of constituency outreach. Periodic Rojgar Melas bring over 60 IT, manufacturing, banking, hospitality, and healthcare recruiters directly to neighborhood venues.\n\nPre-fair resume workshops, mock interviews, and AI/digital productivity bootcamps prepare first-generation graduates and ITI certificate holders to succeed on interview day.\n\nFor micro-entrepreneurs and street vendors, dedicated PM SVANidhi and Mudra Yojana documentation camps enable collateral-free working capital directly through partner banks.\n\nWomen’s Bachat Gats receive curated festival exhibition stalls, FSSAI packaging guidance, and ONDC digital storefront training so home-based enterprises scale sustainably."
+    },
+    {
+      "id": 40,
+      "sector": "constituency",
+      "category": "Citizen Seva Kendras",
+      "issue": "Citizen Seva Kendras",
+      "subtitle": "Doorstep Scheme & Pension Assistance",
+      "title": "Doorstep Jan Sampark Camps & Instant Scheme Facilitation",
+      "relativeLabel": "This year",
+      "publishedAt": 1787830263972,
+      "paragraphs": [
+        "Navigating paperwork for senior citizen certificates, Ayushman Bharat health cards, e-Shram cards, widow pensions, or ration card updates should never require repeated visits to distant offices.",
+        "Through rotating neighborhood Jan Sampark Seva Kendras held in community halls and temple courtyards across Kasba Peth, trained volunteers verify documents, scan forms, and track application status to final delivery.",
+        "Over 8,500 residents have benefited from on-the-spot Aadhaar updates, Sukanya Samriddhi account openings, and health screening referrals during weekend camps."
+      ],
+      "photos": [
+        {
+          "src": "/_next/static/media/namo-dialysis.4dc7c28a.jpg",
+          "caption": "Healthcare and citizen welfare camps bringing essential services to neighborhood doorsteps."
+        },
+        {
+          "src": "/_next/static/media/model-government-school.0512ceaa.jpg",
+          "caption": "Constituency educational and civic documentation outreach clinics."
+        }
+      ],
+      "video": null,
+      "description": "Navigating paperwork for senior citizen certificates, Ayushman Bharat health cards, e-Shram cards, widow pensions, or ration card updates should never require repeated visits to distant offices.\n\nThrough rotating neighborhood Jan Sampark Seva Kendras held in community halls and temple courtyards across Kasba Peth, trained volunteers verify documents, scan forms, and track application status to final delivery.\n\nOver 8,500 residents have benefited from on-the-spot Aadhaar updates, Sukanya Samriddhi account openings, and health screening referrals during weekend camps."
+    },
+    {
+      "id": 41,
+      "sector": "corporation",
+      "category": "PMC Budget & Transparency",
+      "issue": "PMC Budget & Transparency",
+      "subtitle": "Ward-Level Capital Allocation & Accountability",
+      "title": "Participatory Ward Budgeting & Open Civic Work Dashboards",
+      "relativeLabel": "Recently",
+      "publishedAt": 1796016663972,
+      "paragraphs": [
+        "Municipal budgets deliver maximum value when neighborhood priorities drive capital allocation rather than top-down assumptions. Ahead of every Pune Municipal Corporation (PMC) budget cycle, structured stakeholder roundtables are held with resident welfare associations, shopkeepers, doctors, and civic engineers.",
+        "Ward-level citizen demands—covering footpath continuity, storm drains, garden upkeep, and senior citizen centres—are compiled into transparent priority matrices tabled for budget standing committee consideration.",
+        "Rigorous monitoring of road-reinstatement quality clauses prevents repeated digging by utility agencies, protecting taxpayer funds through mandatory coordination windows before new resurfacing.",
+        "Digital work-progress boards and geotagged photo audits help citizens verify contractor timelines and quality benchmarks in their own lanes."
+      ],
+      "photos": [
+        {
+          "src": "/_next/static/media/pic6.7491cb91.jpg",
+          "caption": "Pre-budget citizen consultations and ward-level municipal priority planning."
+        },
+        {
+          "src": "/_next/static/media/best.f65e5294.jpg",
+          "caption": "Reviewing urban governance benchmarks and capital works accountability."
+        }
+      ],
+      "video": null,
+      "description": "Municipal budgets deliver maximum value when neighborhood priorities drive capital allocation rather than top-down assumptions. Ahead of every Pune Municipal Corporation (PMC) budget cycle, structured stakeholder roundtables are held with resident welfare associations, shopkeepers, doctors, and civic engineers.\n\nWard-level citizen demands—covering footpath continuity, storm drains, garden upkeep, and senior citizen centres—are compiled into transparent priority matrices tabled for budget standing committee consideration.\n\nRigorous monitoring of road-reinstatement quality clauses prevents repeated digging by utility agencies, protecting taxpayer funds through mandatory coordination windows before new resurfacing.\n\nDigital work-progress boards and geotagged photo audits help citizens verify contractor timelines and quality benchmarks in their own lanes."
+    },
+    {
+      "id": 42,
+      "sector": "corporation",
+      "category": "Zero-Waste & Swachh Pune",
+      "issue": "Zero-Waste & Swachh Pune",
+      "subtitle": "Wet-Waste Processing & Safai Karmachari Welfare",
+      "title": "Source Segregation, Decentralised Composting & Chronicle Feeder Cleanup",
+      "relativeLabel": "5 days ago",
+      "publishedAt": 1795606263972,
+      "paragraphs": [
+        "To keep Pune among India’s cleanest metropolitan cities, Corporation-level interventions focus on eliminating open chronic garbage feeder points through strict scheduled door-to-door Swachh collection vans.",
+        "Housing societies and commercial complexes are supported with technical guidance and tax-rebate awareness for on-site wet-waste composting, Leaf Litter pits in municipal gardens, and dry-waste Material Recovery Facilities.",
+        "Commercial spines such as Laxmi Road, Bajirao Road, and Kumthekar Road benefit from night-time mechanised sweeping and separate dry-recyclable collection bins for shopkeepers.",
+        "Special health check-ups, reflective safety kits, and protective gear distribution drives ensure dignity and workplace safety for Safai Karmacharis who keep the city spotless."
+      ],
+      "photos": [
+        {
+          "src": "/_next/static/media/pic1.5b8a4db1.jpg",
+          "caption": "Clean, green zero-waste ward initiatives and community composting drives."
+        },
+        {
+          "src": "/_next/static/media/pic4.4ced51df.jpg",
+          "caption": "Engaging residents and Safai warriors in Swachh Survekshan campaigns."
+        }
+      ],
+      "video": null,
+      "description": "To keep Pune among India’s cleanest metropolitan cities, Corporation-level interventions focus on eliminating open chronic garbage feeder points through strict scheduled door-to-door Swachh collection vans.\n\nHousing societies and commercial complexes are supported with technical guidance and tax-rebate awareness for on-site wet-waste composting, Leaf Litter pits in municipal gardens, and dry-waste Material Recovery Facilities.\n\nCommercial spines such as Laxmi Road, Bajirao Road, and Kumthekar Road benefit from night-time mechanised sweeping and separate dry-recyclable collection bins for shopkeepers.\n\nSpecial health check-ups, reflective safety kits, and protective gear distribution drives ensure dignity and workplace safety for Safai Karmacharis who keep the city spotless."
+    },
+    {
+      "id": 43,
+      "sector": "corporation",
+      "category": "PMC Public Health & Clinics",
+      "issue": "PMC Public Health & Clinics",
+      "subtitle": "Extended Evening OPDs & Affordable Generics",
+      "title": "Modernising Municipal Dispensaries, Evening OPDs & Generic Pharmacies",
+      "relativeLabel": "2 weeks ago",
+      "publishedAt": 1794915063972,
+      "paragraphs": [
+        "Accessible primary healthcare reduces catastrophic out-of-pocket medical spending for working families. Corporation advocacy focuses on upgrading PMC dispensaries and maternity homes with modern diagnostic equipment, automated blood-test panels, and digital patient queues.",
+        "Extended evening OPD timings help daily-wage earners, domestic workers, and students consult doctors after work without losing a day’s income.",
+        "Working alongside Janaushadhi Kendra networks and municipal pharmacies, essential diabetes, cardiac, and pediatric medicines are stocked reliably at affordable generic prices.",
+        "Rapid ward-level fogging, larvicide spraying, and clean-water chlorination drives ahead of monsoon spikes help curb dengue and seasonal vector-borne illnesses across dense core wards."
+      ],
+      "photos": [
+        {
+          "src": "/_next/static/media/namo-dialysis.4dc7c28a.jpg",
+          "caption": "Strengthening municipal diagnostics, affordable medicines, and ward health centres."
+        },
+        {
+          "src": "/_next/static/media/pic5.9509c23c.jpg",
+          "caption": "Inspection of community health preparedness and patient welfare services."
+        }
+      ],
+      "video": null,
+      "description": "Accessible primary healthcare reduces catastrophic out-of-pocket medical spending for working families. Corporation advocacy focuses on upgrading PMC dispensaries and maternity homes with modern diagnostic equipment, automated blood-test panels, and digital patient queues.\n\nExtended evening OPD timings help daily-wage earners, domestic workers, and students consult doctors after work without losing a day’s income.\n\nWorking alongside Janaushadhi Kendra networks and municipal pharmacies, essential diabetes, cardiac, and pediatric medicines are stocked reliably at affordable generic prices.\n\nRapid ward-level fogging, larvicide spraying, and clean-water chlorination drives ahead of monsoon spikes help curb dengue and seasonal vector-borne illnesses across dense core wards."
+    },
+    {
+      "id": 44,
+      "sector": "corporation",
+      "category": "PMC Schools & Smart Classrooms",
+      "issue": "PMC Schools & Smart Classrooms",
+      "subtitle": "Digital Boards, Clean Sanitation & NEP Pedagogy",
+      "title": "Upgrading Municipal Schools with Smart Classrooms & STEM Labs",
+      "relativeLabel": "3 weeks ago",
+      "publishedAt": 1794223863972,
+      "paragraphs": [
+        "Children studying in Pune Municipal Corporation schools deserve the exact same digital tools and learning atmosphere as leading private institutions. Under school infrastructure modernization pushes, municipal classrooms are being equipped with interactive smart boards, audio-visual Marathi/English/Mathematics modules, and clean library corners.",
+        "Comprehensive physical audits target clean separate sanitation blocks for girls, filtered drinking water RO stations, safe playground surfacing, and ergonomic benches.",
+        "Teacher capacity-building workshops aligned with the National Education Policy equip municipal educators with activity-based pedagogy and early reading diagnostics.",
+        "Annual inter-school science exhibitions and kreeda mahotsavs encourage holistic confidence, sports talent, and healthy peer competition across wards."
+      ],
+      "photos": [
+        {
+          "src": "/_next/static/media/model-government-school.0512ceaa.jpg",
+          "caption": "Smart classroom upgrades and modern learning infrastructure in municipal schools."
+        },
+        {
+          "src": "/_next/static/media/youth-can-lead.2458f56b.jpg",
+          "caption": "Student leadership, debates, and STEM learning initiatives."
+        }
+      ],
+      "video": null,
+      "description": "Children studying in Pune Municipal Corporation schools deserve the exact same digital tools and learning atmosphere as leading private institutions. Under school infrastructure modernization pushes, municipal classrooms are being equipped with interactive smart boards, audio-visual Marathi/English/Mathematics modules, and clean library corners.\n\nComprehensive physical audits target clean separate sanitation blocks for girls, filtered drinking water RO stations, safe playground surfacing, and ergonomic benches.\n\nTeacher capacity-building workshops aligned with the National Education Policy equip municipal educators with activity-based pedagogy and early reading diagnostics.\n\nAnnual inter-school science exhibitions and kreeda mahotsavs encourage holistic confidence, sports talent, and healthy peer competition across wards."
+    },
+    {
+      "id": 45,
+      "sector": "corporation",
+      "category": "Traffic & Urban Mobility",
+      "issue": "Traffic & Urban Mobility",
+      "subtitle": "Last-Mile EV Transit & Pedestrian Reclamation",
+      "title": "Metro Last-Mile e-Bus Feeders, Pedestrian Plazas & Organized Parking",
+      "relativeLabel": "1 month ago",
+      "publishedAt": 1793100663972,
+      "paragraphs": [
+        "Core Pune streets experience heavy congestion during peak commercial hours. Through coordinated municipal traffic engineering proposals, key intersections near Mandai, Budhwar Peth, and Shivaji Road are being streamlined with clear signal synchronization, junction redesigns, and dedicated pedestrian refuge islands.",
+        "As Pune Metro ridership grows around Kasba and Civil Court stations, last-mile PMPML electric mini-bus loops and shaded cycle/e-bike docks make public transit genuinely convenient from door to office.",
+        "Multi-level automated parking planning and demarcated Pay-and-Park pockets help pull haphazard roadside parking off narrow arteries, restoring lane width and emergency vehicle access.",
+        "Encroachment-free footpaths paired with designated, hygienic hawker vending zones protect both small vendors’ livelihoods and senior citizens’ right to safe walking."
+      ],
+      "photos": [
+        {
+          "src": "/_next/static/media/pic2.5a946e85.jpg",
+          "caption": "Coordinated urban mobility, metro feeder integration, and cleaner pedestrian streets."
+        },
+        {
+          "src": "/_next/static/media/creating-accessible-public-places.2e160279.jpg",
+          "caption": "Barrier-free footpaths and pedestrian safety upgrades in core Pune."
+        }
+      ],
+      "video": null,
+      "description": "Core Pune streets experience heavy congestion during peak commercial hours. Through coordinated municipal traffic engineering proposals, key intersections near Mandai, Budhwar Peth, and Shivaji Road are being streamlined with clear signal synchronization, junction redesigns, and dedicated pedestrian refuge islands.\n\nAs Pune Metro ridership grows around Kasba and Civil Court stations, last-mile PMPML electric mini-bus loops and shaded cycle/e-bike docks make public transit genuinely convenient from door to office.\n\nMulti-level automated parking planning and demarcated Pay-and-Park pockets help pull haphazard roadside parking off narrow arteries, restoring lane width and emergency vehicle access.\n\nEncroachment-free footpaths paired with designated, hygienic hawker vending zones protect both small vendors’ livelihoods and senior citizens’ right to safe walking."
+    },
+    {
+      "id": 46,
+      "sector": "corporation",
+      "category": "24x7 Water & STP Reforms",
+      "issue": "24x7 Water & STP Reforms",
+      "subtitle": "District Metered Zones & River Ecology",
+      "title": "Equitable Water Metering, Leak Reduction & River Pollution Control",
+      "relativeLabel": "2 months ago",
+      "publishedAt": 1791027063972,
+      "paragraphs": [
+        "Ensuring reliable, contamination-free drinking water across both elevated and tail-end neighborhoods requires disciplined municipal hydraulic management. Active oversight of Pune’s 24x7 equitable water supply project prioritizes district-metered area completion and rapid restoration of dug roads once new distribution lines are tested.",
+        "Bulk flow sensors and acoustic leak-detection teams drastically lower non-revenue water losses so treated water reaches households rather than seeping underground.",
+        "Equally vital is protecting Mutha river ecology by accelerating missing sewer interceptor links and monitoring existing Sewage Treatment Plants (STPs) so untreated domestic sewage never enters natural nallahs."
+      ],
+      "photos": [
+        {
+          "src": "/_next/static/media/pic3.f32ea54f.jpg",
+          "caption": "Reviewing municipal water network balancing and river conservation works."
+        },
+        {
+          "src": "/_next/static/media/mantri-serenity.77390ddf.jpg",
+          "caption": "Sustainable residential water infrastructure and utility planning."
+        }
+      ],
+      "video": null,
+      "description": "Ensuring reliable, contamination-free drinking water across both elevated and tail-end neighborhoods requires disciplined municipal hydraulic management. Active oversight of Pune’s 24x7 equitable water supply project prioritizes district-metered area completion and rapid restoration of dug roads once new distribution lines are tested.\n\nBulk flow sensors and acoustic leak-detection teams drastically lower non-revenue water losses so treated water reaches households rather than seeping underground.\n\nEqually vital is protecting Mutha river ecology by accelerating missing sewer interceptor links and monitoring existing Sewage Treatment Plants (STPs) so untreated domestic sewage never enters natural nallahs."
+    },
+    {
+      "id": 47,
+      "sector": "corporation",
+      "category": "E-Governance & Civic Rights",
+      "issue": "E-Governance & Civic Rights",
+      "subtitle": "PMC Care 7-Day SLA & Property Tax Fairness",
+      "title": "Time-Bound PMC Care SLAs & Transparent Property Tax Relief",
+      "relativeLabel": "This year",
+      "publishedAt": 1788089463972,
+      "paragraphs": [
+        "A responsive municipal corporation answers citizens in days, not months. By championing strict service-level escalation inside the PMC Care grievance portal, complaints regarding potholes, fallen tree branches, choked drainage chambers, and defunct streetlights are tracked against transparent closure timelines.",
+        "Continuous representations advocate fair property tax assessment policies, 40% self-occupied residential rebate clarity, and streamlined online mutation/transfer workflows without middlemen.",
+        "Citizen-friendly e-governance portals for trade licenses, marriage certificates, and building occupancy approvals cut red tape and boost ease of living for every Punekar."
+      ],
+      "photos": [
+        {
+          "src": "/_next/static/media/pic7.1e05b4cc.jpg",
+          "caption": "Digital citizen grievance redressal and responsive municipal governance."
+        },
+        {
+          "src": "/_next/static/media/pic8.33ea3694.jpg",
+          "caption": "Citizen charter feedback sessions and transparent civic administration."
+        }
+      ],
+      "video": null,
+      "description": "A responsive municipal corporation answers citizens in days, not months. By championing strict service-level escalation inside the PMC Care grievance portal, complaints regarding potholes, fallen tree branches, choked drainage chambers, and defunct streetlights are tracked against transparent closure timelines.\n\nContinuous representations advocate fair property tax assessment policies, 40% self-occupied residential rebate clarity, and streamlined online mutation/transfer workflows without middlemen.\n\nCitizen-friendly e-governance portals for trade licenses, marriage certificates, and building occupancy approvals cut red tape and boost ease of living for every Punekar."
     }
   ],
   "constituencyProjects": [

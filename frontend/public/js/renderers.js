@@ -582,6 +582,15 @@ class UIRenderers {
 
     const track = document.querySelector('.sc-hOayVG .slick-track, .keyHighlightsSection .slick-track');
     if (track) {
+      if (!document.getElementById('blobGooSvgFilter')) {
+        const svgFilter = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svgFilter.id = 'blobGooSvgFilter';
+        svgFilter.setAttribute('aria-hidden', 'true');
+        svgFilter.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;';
+        svgFilter.innerHTML = '<defs><filter id="goo"><feGaussianBlur in="SourceGraphic" result="blur" stdDeviation="10"></feGaussianBlur><feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 21 -7" result="goo"></feColorMatrix><feBlend in2="goo" in="SourceGraphic" result="mix"></feBlend></filter></defs>';
+        document.body.appendChild(svgFilter);
+      }
+
       const count = keyHighlights.length;
       track.style.width = `${count * 100}%`;
       track.style.display = 'flex';
@@ -597,7 +606,7 @@ class UIRenderers {
               <b>${this.escapeHtml(item.title)}</b>
               ${cleanIssue ? `<p>Issue: ${this.escapeHtml(cleanIssue)}</p>` : ''}
               <p>${this.escapeHtml(item.description || '')}</p>
-              ${item.donateUrl ? `<a href="${this.bustingUrl(item.donateUrl)}" target="_blank" style="padding:6px 16px; background:#f4821e; color:#fff; border-radius:20px; display:inline-block; margin-top:10px; font-weight:bold; text-decoration:none;">Support Now</a>` : ''}
+              ${item.donateUrl ? `<a href="${this.bustingUrl(item.donateUrl)}" target="_blank" class="blob-btn supportNowBlobBtn"><span class="blob-btn__label">Support Now</span><span class="blob-btn__inner" aria-hidden="true"><span class="blob-btn__blobs"><span class="blob-btn__blob"></span><span class="blob-btn__blob"></span><span class="blob-btn__blob"></span><span class="blob-btn__blob"></span></span></span></a>` : ''}
             </div>
           </div>
         </div>
@@ -1191,11 +1200,18 @@ class UIRenderers {
    * 8. Report Cards Section
    */
   renderReportCards(reportCards, hero) {
+    const borderSvgMarkup = `
+      <svg viewBox="0 0 190 66" preserveAspectRatio="none" class="reportBorderSvg" aria-hidden="true">
+        <rect x="1" y="1" width="188" height="64" rx="5" ry="5" class="bg-line" />
+        <rect x="1" y="1" width="188" height="64" rx="5" ry="5" class="hl-line" />
+      </svg>
+    `;
     const wrappers = document.querySelectorAll('.reportCardWrapper, #reportCardId .reportCardWrapper');
     wrappers.forEach(wrapper => {
       if (reportCards && reportCards.length > 0) {
         wrapper.innerHTML = reportCards.map(c => `
           <a href="${this.bustingUrl(c.pdfUrl)}" class="last reportCardInteractiveBtn" download="" target="_blank">
+            ${borderSvgMarkup}
             <span class="reportBtnLabel">${this.escapeHtml(c.title)}</span>
             <span class="reportBtnIcon" aria-hidden="true">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -1206,6 +1222,12 @@ class UIRenderers {
             </span>
           </a>
         `).join('');
+      } else {
+        wrapper.querySelectorAll('a.last').forEach(btn => {
+          if (!btn.querySelector('.reportBorderSvg')) {
+            btn.insertAdjacentHTML('afterbegin', borderSvgMarkup);
+          }
+        });
       }
     });
 
@@ -1781,6 +1803,13 @@ class UIRenderers {
       if (typeof e.stopPropagation === 'function') e.stopPropagation();
     }
 
+    // Ensure mobile navigation drawer & overlay close when navigating to Contact
+    const mobileDrawer = document.getElementById('mobileDrawer');
+    const mobileOverlay = document.getElementById('mobileDrawerOverlay');
+    if (mobileDrawer) mobileDrawer.classList.remove('open', 'active');
+    if (mobileOverlay) mobileOverlay.classList.remove('open', 'active');
+    document.body.style.overflow = '';
+
     const target = document.getElementById('contact-me') || 
                    document.querySelector('section.contactSection, .sc-fwdjSP, .sc-iUeHef, #contact');
 
@@ -1805,8 +1834,12 @@ class UIRenderers {
         document.body.scrollTo({ top: targetPos, behavior: 'smooth' });
       } catch (err) {}
 
-      // Trigger subtle zero-shift backdrop highlight behind the form on arrival
-      setTimeout(() => {
+      // Trigger subtle zero-shift backdrop highlight behind the form right on arrival
+      let arrivalTriggered = false;
+      const triggerArrivalHighlight = () => {
+        if (arrivalTriggered) return;
+        arrivalTriggered = true;
+
         const formBox = target.querySelector('.getInTouch, form');
         if (formBox) {
           formBox.classList.remove('running-contact-glow');
@@ -1815,10 +1848,9 @@ class UIRenderers {
 
           setTimeout(() => {
             formBox.classList.remove('running-contact-glow');
-          }, 2600);
+          }, 3000);
         }
 
-        // Focus first input field safely AFTER scrolling is fully complete WITHOUT jumping
         const firstInput = target.querySelector('input');
         if (firstInput) {
           try {
@@ -1827,9 +1859,25 @@ class UIRenderers {
             firstInput.focus();
           }
           firstInput.classList.add('running-input-glow');
-          setTimeout(() => firstInput.classList.remove('running-input-glow'), 2000);
+          setTimeout(() => firstInput.classList.remove('running-input-glow'), 2600);
         }
-      }, 750);
+      };
+
+      if (typeof IntersectionObserver !== 'undefined') {
+        const observer = new IntersectionObserver((entries) => {
+          if (entries.some(entry => entry.isIntersecting)) {
+            observer.disconnect();
+            setTimeout(triggerArrivalHighlight, 250);
+          }
+        }, { threshold: 0.25 });
+        observer.observe(target);
+        setTimeout(() => {
+          observer.disconnect();
+          triggerArrivalHighlight();
+        }, 2000);
+      } else {
+        setTimeout(triggerArrivalHighlight, 1600);
+      }
     } else {
       // Fallback for subpages without a local contact section
       window.location.href = '/index.html#contact-me';
@@ -2050,7 +2098,6 @@ class UIRenderers {
           <li><a href="/index.html#bjym">BJYM Youth Wing</a></li>
           <li><a href="/initiatives/initiative/">Blog & Press</a></li>
           <li><a href="/index.html#videos">Gallery</a></li>
-          <li class="mobileDrawerAdminItem"><a href="/admin/" style="color:#F4821E; font-weight:600;">Admin CMS &rarr;</a></li>
           <li><a href="#contact-me" style="color:#F4821E; font-weight:600;">Contact Me &rarr;</a></li>
         </ul>
       `;
@@ -2080,25 +2127,14 @@ class UIRenderers {
         });
       });
 
-      // Ensure Admin CMS link exists for desktop drawer and is tagged for responsive hiding
-      let existingAdmin = drawerNav.querySelector('a[href*="/admin"]');
+      // Remove Admin CMS link from sidebar drawer
+      drawerNav.querySelectorAll('a[href*="/admin"]').forEach(a => {
+        const li = a.closest('li');
+        if (li) li.remove();
+        else a.remove();
+      });
+
       const existingContact = drawerNav.querySelector('a[href*="#contact-me"]');
-      if (existingAdmin) {
-        existingAdmin.setAttribute('href', '/admin/');
-        existingAdmin.innerHTML = 'Admin CMS &rarr;';
-        const adminLi = existingAdmin.closest('li');
-        if (adminLi) adminLi.classList.add('mobileDrawerAdminItem');
-      } else {
-        const adminLi = document.createElement('li');
-        adminLi.className = 'mobileDrawerAdminItem';
-        adminLi.innerHTML = '<a href="/admin/" style="color:#F4821E; font-weight:600;">Admin CMS &rarr;</a>';
-        const contactLi = existingContact ? existingContact.closest('li') : null;
-        if (contactLi && contactLi.parentNode === drawerNav) {
-          drawerNav.insertBefore(adminLi, contactLi);
-        } else {
-          drawerNav.appendChild(adminLi);
-        }
-      }
 
       // Normalize Contact Kunal -> Contact Me and ensure it exists
       if (existingContact) {
@@ -2120,6 +2156,8 @@ class UIRenderers {
     // 4. Open / Close Controllers
     const openDrawer = (e) => {
       if (e) e.preventDefault();
+      drawer.classList.remove('open', 'active');
+      void drawer.offsetWidth;
       drawer.classList.add('open');
       drawer.classList.add('active');
       overlay.classList.add('open');
@@ -2188,6 +2226,93 @@ class UIRenderers {
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') closeDrawer();
     });
+
+    // 9. Tablet & Mobile Back-to-Top Floating Button
+    this.setupScrollToTop();
+
+    // 10. Right Sidebar Social Icons Brand-Color Hover Reveal
+    this.setupSocialBrandHover();
+  }
+
+  /**
+   * 16. Right Sidebar Social Icons Brand-Color Hover Reveal
+   */
+  setupSocialBrandHover() {
+    const brandSvgs = {
+      instagram: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>',
+      facebook: '<svg viewBox="0 0 24 24" width="16" height="16" fill="#ffffff"><path d="M15.12 5.32H17V2.14A26.11 26.11 0 0 0 14.26 2c-2.72 0-4.58 1.66-4.58 4.7v2.62H6.61v3.56h3.07V22h3.68v-9.12h3.06l.46-3.56h-3.52V7.05c0-1.05.29-1.73 1.76-1.73z"/></svg>',
+      youtube: '<svg viewBox="0 0 24 24" width="16" height="16" fill="#ffffff"><path d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.5A3.02 3.02 0 0 0 .5 6.19C0 8.07 0 12 0 12s0 3.93.5 5.81a3.02 3.02 0 0 0 2.12 2.14c1.88.5 9.38.5 9.38.5s7.5 0 9.38-.5a3.02 3.02 0 0 0 2.12-2.14C24 15.93 24 12 24 12s0-3.93-.5-5.81zM9.6 15.62V8.38L15.88 12 9.6 15.62z"/></svg>',
+      linkedin: '<svg viewBox="0 0 24 24" width="15" height="15" fill="#ffffff"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>'
+    };
+
+    document.querySelectorAll('.sNxBf .socialMedia a').forEach(link => {
+      const href = (link.getAttribute('href') || '').toLowerCase();
+      const alt = (link.querySelector('img')?.getAttribute('alt') || '').toLowerCase();
+      let platform = '';
+      if (href.includes('instagram') || alt.includes('instagram')) platform = 'instagram';
+      else if (href.includes('facebook') || alt.includes('facebook')) platform = 'facebook';
+      else if (href.includes('youtube') || alt.includes('youtube')) platform = 'youtube';
+      else if (href.includes('linkedin') || alt.includes('linkedin')) platform = 'linkedin';
+
+      if (!platform || !brandSvgs[platform]) return;
+      link.classList.add('socialColorLink', `social-${platform}`);
+
+      if (!link.querySelector('.socialBrandOverlay')) {
+        const badge = document.createElement('span');
+        badge.className = 'socialBrandOverlay';
+        badge.setAttribute('aria-hidden', 'true');
+        badge.innerHTML = brandSvgs[platform];
+        link.appendChild(badge);
+      }
+    });
+  }
+
+  /**
+   * 15. Back-to-Top Floating Button for Tablet & Mobile Viewports
+   */
+  setupScrollToTop() {
+    let btn = document.getElementById('scrollToTopBtn');
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'scrollToTopBtn';
+      btn.className = 'scrollToTopBtn';
+      btn.setAttribute('aria-label', 'Scroll back to top');
+      btn.setAttribute('title', 'Back to top');
+      btn.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"></path><polyline points="5 12 12 5 19 12"></polyline></svg>';
+      document.body.appendChild(btn);
+    }
+
+    const updateVisibility = () => {
+      const scrollTop = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
+      if (scrollTop > 280) {
+        btn.classList.add('is-visible');
+      } else {
+        btn.classList.remove('is-visible');
+      }
+    };
+
+    if (!this._scrollToTopBound) {
+      this._scrollToTopBound = true;
+      window.addEventListener('scroll', updateVisibility, { passive: true });
+      document.addEventListener('scroll', updateVisibility, { passive: true, capture: true });
+      btn.addEventListener('click', () => {
+        try {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } catch (err) {
+          window.scrollTo(0, 0);
+        }
+        try {
+          document.documentElement.scrollTo({ top: 0, behavior: 'smooth' });
+        } catch (err) {}
+        try {
+          document.body.scrollTo({ top: 0, behavior: 'smooth' });
+        } catch (err) {}
+        btn.blur();
+      });
+    }
+
+    updateVisibility();
   }
 }
 

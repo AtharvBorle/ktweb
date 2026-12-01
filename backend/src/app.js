@@ -93,12 +93,6 @@ const legacyInitiativeRedirects = {
   '/sports': '/initiatives/sports',
   '/sports/': '/initiatives/sports',
   '/sports/index.html': '/initiatives/sports',
-  '/policy-and-parliamentary-work': '/initiatives/policy-and-parliamentary-work',
-  '/policy-and-parliamentary-work/': '/initiatives/policy-and-parliamentary-work',
-  '/policy-and-parliamentary-work/index.html': '/initiatives/policy-and-parliamentary-work',
-  '/constituency-projects': '/initiatives/constituency-projects',
-  '/constituency-projects/': '/initiatives/constituency-projects',
-  '/constituency-projects/index.html': '/initiatives/constituency-projects',
   '/security': '/initiatives/security',
   '/security/': '/initiatives/security',
   '/security/index.html': '/initiatives/security',
@@ -141,6 +135,16 @@ app.get('*', (req, res, next) => {
     const publicAdminPath = path.join(config.paths.frontendPublic, 'admin', 'index.html');
     if (fs.existsSync(adminPath)) return res.sendFile(adminPath);
     if (fs.existsSync(publicAdminPath)) return res.sendFile(publicAdminPath);
+  }
+
+  // Explicit directory routes for Constituency Initiatives & Corporation Initiatives (since staticOptions sets index: false)
+  if (req.path === '/constituency-projects' || req.path === '/constituency-projects/') {
+    const constituencyPath = path.join(config.paths.frontendPublic, 'constituency-projects', 'index.html');
+    if (fs.existsSync(constituencyPath)) return res.sendFile(constituencyPath);
+  }
+  if (req.path === '/policy-and-parliamentary-work' || req.path === '/policy-and-parliamentary-work/') {
+    const corporationPath = path.join(config.paths.frontendPublic, 'policy-and-parliamentary-work', 'index.html');
+    if (fs.existsSync(corporationPath)) return res.sendFile(corporationPath);
   }
 
   // Handle all /initiatives/:slug dynamic routes

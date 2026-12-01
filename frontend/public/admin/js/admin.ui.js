@@ -8,6 +8,7 @@ class AdminUIManager {
     this.currentData = null;
     this.activeSectorFilter = 'all';
     this.sectorDraftPhotos = [];
+    this.sectionDraftPhotos = { const: [], corp: [] };
   }
 
   bustingUrl(url) {
@@ -106,6 +107,7 @@ class AdminUIManager {
         if (target === 'gallery') {
           this.syncGalleryTypeUI();
         }
+
       });
     });
 
@@ -373,6 +375,17 @@ class AdminUIManager {
       this.setPreview('heroBgPreview', h.heroBackground || '');
     }
 
+    // 2.5 Standalone Constituency & Corporation Hero Forms
+    if (data.settings) {
+      const s = data.settings;
+      this.setVal('constHeroTitleInput', s.constituencyPageTitle || 'Constituency Initiatives');
+      this.setVal('constHeroSubtitleInput', s.constituencyPageSubtitle || 'CONSTITUENCY');
+      this.setVal('constHeroIntroInput', s.constituencyIntroText || '');
+      this.setVal('corpHeroTitleInput', s.corporationPageTitle || 'Corporation Initiatives');
+      this.setVal('corpHeroSubtitleInput', s.corporationPageSubtitle || 'CORPORATION');
+      this.setVal('corpHeroIntroInput', s.corporationIntroText || '');
+    }
+
     // 3. Organization Form
     if (data.organization || data.settings) {
       const org = data.organization || {};
@@ -398,6 +411,8 @@ class AdminUIManager {
     this.renderKeyHighlightsTable(data.keyHighlights || []);
     this.renderMeetKunalTable(data.meetKunal || []);
     this.renderSectorsTable(data.sectorInitiatives || []);
+    this.renderStandaloneTopicsTable('constituency', 'const', data.sectorInitiatives || []);
+    this.renderStandaloneTopicsTable('corporation', 'corp', data.sectorInitiatives || []);
     this.renderParliamentTable(data.parliamentItems || []);
     this.renderProjectsTable(data.constituencyProjects || []);
     this.renderBlogsTable(data.blogs || []);
@@ -501,7 +516,10 @@ class AdminUIManager {
 
   normalizeSectorKey(sector) {
     const s = String(sector || '').trim().toLowerCase();
-    return s === 'initiative' ? 'initiatives' : s;
+    if (s === 'initiative') return 'initiatives';
+    if (s === 'constituency-projects' || s === 'constituency initiatives') return 'constituency';
+    if (s === 'policy-and-parliamentary-work' || s === 'corporation initiatives' || s === 'in corporation') return 'corporation';
+    return s;
   }
 
   getSectorMeta(sectorKey) {
@@ -512,12 +530,181 @@ class AdminUIManager {
       sports: { label: 'Sports', href: '/initiatives/sports' },
       leadership: { label: 'Leadership', href: '/initiatives/leadership' },
       politics: { label: 'Politics', href: '/initiatives/politics' },
-      initiatives: { label: 'Initiatives', href: '/initiatives/initiative' }
+      initiatives: { label: 'Initiatives', href: '/initiatives/initiative' },
+      constituency: { label: 'Constituency Initiatives', href: '/constituency-projects/' },
+      corporation: { label: 'Corporation Initiatives', href: '/policy-and-parliamentary-work/' }
     };
     return map[key] || { label: sectorKey || 'Category', href: '/initiatives/education' };
   }
 
+  renderPhotoListFor(containerId, photosArray) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    const arr = Array.isArray(photosArray) ? photosArray : [];
+    if (!arr.length) {
+      container.innerHTML = '<div style="grid-column: 1 / -1; color: #64748b; font-size: 13px; font-style: italic;">No photos added yet. Upload images or paste a URL above.</div>';
+      return;
+    }
+    container.innerHTML = arr.map((photo, idx) => `
+      <div class="sectorPhotoCard" data-photo-idx="${idx}">
+        <div class="sectorPhotoCardTop">
+          <img src="${this.escapeHtml(this.bustingUrl(photo.src))}" alt="Photo ${idx + 1}" />
+          <span class="sectorPhotoOrderBadge">#${idx + 1}</span>
+        </div>
+        <input
+          type="text"
+          class="sectorPhotoCaptionInput"
+          data-photo-caption-idx="${idx}"
+          value="${this.escapeHtml(photo.caption || '')}"
+          placeholder="Optional photo caption..."
+        />
+        <div class="sectorPhotoCardActions">
+          <div class="sectorPhotoMoveGroup">
+            <button type="button" class="sectorPhotoMiniBtn sectorPhotoMoveBtn" data-photo-idx="${idx}" data-dir="-1" ${idx === 0 ? 'disabled' : ''} title="Move earlier">&larr;</button>
+            <button type="button" class="sectorPhotoMiniBtn sectorPhotoMoveBtn" data-photo-idx="${idx}" data-dir="1" ${idx === arr.length - 1 ? 'disabled' : ''} title="Move later">&rarr;</button>
+          </div>
+          <button type="button" class="sectorPhotoRemoveBtn" data-photo-remove-idx="${idx}">Remove</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  clearVideoFieldsFor(prefix) {
+    const capPfx = prefix.charAt(0).toUpperCase() + prefix.slice(1);
+    const fileIn = document.getElementById(`${prefix}VideoFile`);
+    const pathIn = document.getElementById(`${prefix}VideoPath`);
+    const urlIn = document.getElementById(`${prefix}VideoUrl`);
+    const capIn = document.getElementById(`${prefix}VideoCaption`);
+    const prev = document.getElementById(`${prefix}VideoPreview`);
+    const rmBtn = document.getElementById(`btnRemove${capPfx}Video`);
+    const status = document.getElementById(`${prefix}VideoUploadStatus`);
+    if (fileIn) fileIn.value = '';
+    if (pathIn) pathIn.value = '';
+    if (urlIn) urlIn.value = '';
+    if (capIn) capIn.value = '';
+    if (prev) {
+      prev.src = '';
+      prev.style.display = 'none';
+    }
+    if (rmBtn) rmBtn.style.display = 'none';
+    if (status) status.style.display = 'none';
+  }
+
+  populateVideoFieldsFor(prefix, video) {
+    this.clearVideoFieldsFor(prefix);
+    if (!video || typeof video !== 'object') return;
+    const capPfx = prefix.charAt(0).toUpperCase() + prefix.slice(1);
+    const pathIn = document.getElementById(`${prefix}VideoPath`);
+    const urlIn = document.getElementById(`${prefix}VideoUrl`);
+    const capIn = document.getElementById(`${prefix}VideoCaption`);
+    const prev = document.getElementById(`${prefix}VideoPreview`);
+    const rmBtn = document.getElementById(`btnRemove${capPfx}Video`);
+    if (capIn) capIn.value = video.caption || '';
+    const vSrc = String(video.src || '').trim();
+    if (video.type === 'file' || vSrc.startsWith('/uploads') || vSrc.startsWith('uploads/')) {
+      if (pathIn) pathIn.value = vSrc;
+      if (prev && vSrc) {
+        prev.src = this.bustingUrl(vSrc);
+        prev.style.display = 'block';
+      }
+      if (rmBtn && vSrc) rmBtn.style.display = 'inline-block';
+    } else if (vSrc || video.embedUrl) {
+      if (urlIn) urlIn.value = vSrc || video.embedUrl || '';
+    }
+  }
+
+  renderStandaloneTopicsTable(sectorKey, prefix, items) {
+    const tbody = document.getElementById(`${prefix}TopicsTableBody`);
+    const badgeEl = document.getElementById(`${prefix}TableCountBadge`);
+    const filtered = (Array.isArray(items) ? items : []).filter(it => this.normalizeSectorKey(it.sector) === sectorKey);
+    if (badgeEl) {
+      badgeEl.innerText = `${filtered.length} topic${filtered.length === 1 ? '' : 's'}`;
+    }
+    if (!tbody) return;
+    if (!filtered.length) {
+      tbody.innerHTML = '<tr><td colspan="3" style="text-align: center; color: #64748b; padding: 26px;">No topics published yet. Use the form above to add one!</td></tr>';
+      return;
+    }
+    tbody.innerHTML = filtered.map(item => {
+      const photos = Array.isArray(item.photos) ? item.photos : [];
+      const firstPhoto = photos.length && photos[0].src ? photos[0].src : '';
+      const hasVideo = Boolean(item.video && (item.video.embedUrl || item.video.src));
+      const subTag = item.category || item.issue || '';
+      const subtitleText = item.subtitle ? String(item.subtitle).trim() : '';
+      const previewText = (Array.isArray(item.paragraphs) && item.paragraphs.length)
+        ? item.paragraphs[0]
+        : (item.description || '');
+      const dateStr = item.publishedAt ? new Date(Number(item.publishedAt)).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+      return `
+        <tr>
+          <td>
+            <div style="margin-bottom:6px;"><span class="badge" style="background:#fff0e6; color:#ff6b00; padding:3px 8px; border-radius:4px; font-weight:700; text-transform:uppercase;">${this.escapeHtml(subTag)}</span></div>
+            <div class="sectorTablePhotoCell">
+              ${firstPhoto ? `<img class="sectorTableThumb" src="${this.escapeHtml(this.bustingUrl(firstPhoto))}" alt="" onerror="this.style.display='none'" />` : ''}
+              <span class="sectorPhotoCountBadge">${photos.length} photo${photos.length === 1 ? '' : 's'}</span>
+              ${hasVideo ? `<span class="sectorPhotoCountBadge" style="background:#fff7ed; color:#c2410c; border-color:#fdba74;">${item.video.embedUrl ? 'YouTube Video' : 'Video File'}</span>` : ''}
+            </div>
+          </td>
+          <td>
+            <div style="margin-bottom: 3px;"><strong>${this.escapeHtml(item.title)}</strong></div>
+            ${subtitleText ? `<div style="font-size: 12.5px; color: #334155; font-weight: 500; margin-bottom: 3px;">${this.escapeHtml(subtitleText)}</div>` : ''}
+            ${dateStr ? `<div style="font-size: 12px; color:#64748b; margin-bottom: 4px;">${this.escapeHtml(dateStr)}</div>` : ''}
+            <div style="font-size: 12.5px; color: #475569; line-height: 1.4;">${this.escapeHtml(previewText).substring(0, 120)}${previewText.length > 120 ? '...' : ''}</div>
+          </td>
+          <td>
+            <button class="btn btn-sm btn-outline standaloneEditTopicBtn" data-prefix="${prefix}" data-id="${item.id}" type="button">Edit</button>
+            <button class="btn btn-sm btn-danger standaloneDeleteTopicBtn" data-prefix="${prefix}" data-sector="${sectorKey}" data-id="${item.id}" type="button">Delete</button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  clearSectorVideoFields() {
+    const fileIn = document.getElementById('sectorVideoFile');
+    const pathIn = document.getElementById('sectorVideoPath');
+    const urlIn = document.getElementById('sectorVideoUrl');
+    const capIn = document.getElementById('sectorVideoCaption');
+    const prev = document.getElementById('sectorVideoPreview');
+    const rmBtn = document.getElementById('btnRemoveSectorVideo');
+    const status = document.getElementById('sectorVideoUploadStatus');
+    if (fileIn) fileIn.value = '';
+    if (pathIn) pathIn.value = '';
+    if (urlIn) urlIn.value = '';
+    if (capIn) capIn.value = '';
+    if (prev) {
+      prev.src = '';
+      prev.style.display = 'none';
+    }
+    if (rmBtn) rmBtn.style.display = 'none';
+    if (status) status.style.display = 'none';
+  }
+
+  populateSectorVideoFields(video) {
+    this.clearSectorVideoFields();
+    if (!video || typeof video !== 'object') return;
+    const pathIn = document.getElementById('sectorVideoPath');
+    const urlIn = document.getElementById('sectorVideoUrl');
+    const capIn = document.getElementById('sectorVideoCaption');
+    const prev = document.getElementById('sectorVideoPreview');
+    const rmBtn = document.getElementById('btnRemoveSectorVideo');
+    if (capIn) capIn.value = video.caption || '';
+    const vSrc = String(video.src || '').trim();
+    if (video.type === 'file' || vSrc.startsWith('/uploads') || vSrc.startsWith('uploads/')) {
+      if (pathIn) pathIn.value = vSrc;
+      if (prev && vSrc) {
+        prev.src = this.bustingUrl(vSrc);
+        prev.style.display = 'block';
+      }
+      if (rmBtn && vSrc) rmBtn.style.display = 'inline-block';
+    } else if (vSrc || video.embedUrl) {
+      if (urlIn) urlIn.value = vSrc || video.embedUrl || '';
+    }
+  }
+
   renderSectorPhotosList() {
+    this.renderPhotoListFor('sectorPhotosList', this.sectorDraftPhotos);
+    return;
     const container = document.getElementById('sectorPhotosList');
     if (!container) return;
 
@@ -551,8 +738,10 @@ class AdminUIManager {
   }
 
   updateSectorFilterCounts(allItems) {
+    const blogKeys = new Set(['education', 'health', 'sports', 'leadership', 'politics', 'initiatives']);
+    const blogOnlyItems = allItems.filter(it => blogKeys.has(this.normalizeSectorKey(it.sector)));
     const counts = {
-      all: allItems.length,
+      all: blogOnlyItems.length,
       education: 0,
       health: 0,
       sports: 0,
@@ -612,9 +801,11 @@ class AdminUIManager {
     this.syncSectorCategoryIntroBox();
 
     const activeFilter = this.activeSectorFilter || 'all';
+    const blogKeysSet = new Set(['education', 'health', 'sports', 'leadership', 'politics', 'initiatives']);
+    const blogItems = allItems.filter(item => blogKeysSet.has(this.normalizeSectorKey(item.sector)));
     const filtered = activeFilter === 'all'
-      ? allItems
-      : allItems.filter(item => this.normalizeSectorKey(item.sector) === activeFilter);
+      ? blogItems
+      : blogItems.filter(item => this.normalizeSectorKey(item.sector) === activeFilter);
 
     const titleEl = document.getElementById('sectorTableTitle');
     const badgeEl = document.getElementById('sectorTableCountBadge');
@@ -637,7 +828,9 @@ class AdminUIManager {
       const meta = this.getSectorMeta(item.sector);
       const photos = Array.isArray(item.photos) ? item.photos : [];
       const firstPhoto = photos.length && photos[0].src ? photos[0].src : '';
+      const hasVideo = Boolean(item.video && (item.video.embedUrl || item.video.src));
       const subTag = item.category || item.issue || '';
+      const subtitleText = item.subtitle ? String(item.subtitle).trim() : '';
       const previewText = (Array.isArray(item.paragraphs) && item.paragraphs.length)
         ? item.paragraphs[0]
         : (item.description || '');
@@ -650,10 +843,12 @@ class AdminUIManager {
             <div class="sectorTablePhotoCell">
               ${firstPhoto ? `<img class="sectorTableThumb" src="${this.escapeHtml(this.bustingUrl(firstPhoto))}" alt="" onerror="this.style.display='none'" />` : ''}
               <span class="sectorPhotoCountBadge">${photos.length} photo${photos.length === 1 ? '' : 's'}</span>
+              ${hasVideo ? `<span class="sectorPhotoCountBadge" style="background:#fff7ed; color:#c2410c; border-color:#fdba74;">${item.video.embedUrl ? 'YouTube Video' : 'Video File'}</span>` : ''}
             </div>
           </td>
           <td>
             <div style="margin-bottom: 3px;"><strong>${this.escapeHtml(item.title)}</strong></div>
+            ${subtitleText ? `<div style="font-size: 12.5px; color: #334155; font-weight: 500; margin-bottom: 3px;">${this.escapeHtml(subtitleText)}</div>` : ''}
             <div style="font-size: 12px; color: #fd5330; font-weight: 600; margin-bottom: 3px;">
               ${this.escapeHtml(subTag)}${dateStr ? ` &bull; <span style="color:#64748b; font-weight:400;">${this.escapeHtml(dateStr)}</span>` : ''}
             </div>
