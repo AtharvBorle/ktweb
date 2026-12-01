@@ -403,18 +403,29 @@ class UIRenderers {
       `;
     }
 
-    // 1E. Social Media URLs
+    // 1E. Social Media URLs (covers sidebar, footer & subpage hero .mediaSplit icons)
     const socialMappings = [
-      { sel: 'a[href*="instagram.com"]', url: s.instagramUrl },
-      { sel: 'a[href*="facebook.com"]', url: s.facebookUrl },
-      { sel: 'a[href*="youtube.com"]', url: s.youtubeUrl },
-      { sel: 'a[href*="linkedin.com"]', url: s.linkedinUrl }
+      { sel: 'a[href*="instagram.com"]', alt: 'Instagram', url: s.instagramUrl },
+      { sel: 'a[href*="facebook.com"]', alt: 'Facebook', url: s.facebookUrl },
+      { sel: 'a[href*="twitter.com"], a[href*="x.com"]', alt: 'Twitter', url: s.twitterUrl || 'https://x.com/kunalstilak' },
+      { sel: 'a[href*="youtube.com"]', alt: 'YouTube', url: s.youtubeUrl },
+      { sel: 'a[href*="linkedin.com"]', alt: 'LinkedIn', url: s.linkedinUrl }
     ];
     socialMappings.forEach(item => {
-      if (item.url) {
-        document.querySelectorAll(item.sel).forEach(a => {
-          a.href = item.url;
-          a.target = '_blank';
+      if (!item.url) return;
+      document.querySelectorAll(item.sel).forEach(a => {
+        a.href = item.url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+      });
+      if (item.alt) {
+        document.querySelectorAll(`.media a img[alt*="${item.alt}" i], .socialMedia a img[alt*="${item.alt}" i]`).forEach(img => {
+          const anchor = img.closest('a');
+          if (anchor) {
+            anchor.href = item.url;
+            anchor.target = '_blank';
+            anchor.rel = 'noopener noreferrer';
+          }
         });
       }
     });
@@ -1952,6 +1963,195 @@ class UIRenderers {
         }
       }
 
+      const fieldEntries = [];
+
+      const classifyContactField = (input) => {
+        const type = input.type ? input.type.toLowerCase() : '';
+        const ph = (input.placeholder || '').toLowerCase();
+        if (type === 'email' || ph.includes('email')) return 'email';
+        if (type === 'number' || type === 'tel' || ph.includes('mobile') || ph.includes('phone')) return 'phone';
+        if (ph.includes('name')) return 'name';
+        if (ph.includes('city')) return 'city';
+        if (ph.includes('address')) return 'address';
+        return 'message';
+      };
+
+      const isLikelyGibberish = (val) => {
+        const text = String(val || '').trim();
+        if (!text) return false;
+        if (/(.)\1{3,}/.test(text)) return true;
+        if (/[bcdfghjklmnpqrstvwxyz]{5,}/i.test(text)) return true;
+        if (/(qwer|wert|erty|asdf|sdfg|dfgh|zxcv|xcvb|qazwsx|poiuy|lkjhg|mnbvc)/i.test(text)) return true;
+        if (/\S{21,}/.test(text)) return true;
+        return false;
+      };
+
+      const validateContactField = (key, rawVal) => {
+        const val = String(rawVal || '').trim();
+
+        if (key === 'name') {
+          if (!val) return 'Please enter your full name (letters only, 2–60 characters).';
+          if (val.length < 2 || val.length > 60) return 'Name must be between 2 and 60 characters.';
+          if (!/^[A-Za-z\u0900-\u097F][A-Za-z\u0900-\u097F\s.'-]{1,59}$/.test(val)) {
+            return 'Name can only contain letters, spaces, dots, hyphens, or apostrophes (no numbers or symbols).';
+          }
+          if (isLikelyGibberish(val) || val.split(/\s+/).filter(Boolean).length > 5) {
+            return 'Please enter your real full name (no random character strings).';
+          }
+          return '';
+        }
+
+        if (key === 'phone') {
+          const digits = val.replace(/\D/g, '');
+          if (!digits) return 'Please enter your 10-digit mobile number.';
+          if (!/^[6-9]\d{9}$/.test(digits) || /^(\d)\1{9}$/.test(digits)) {
+            return 'Enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9.';
+          }
+          return '';
+        }
+
+        if (key === 'email') {
+          if (!val) return 'Please enter your email address (e.g. name@example.com).';
+          const emailRe = /^[a-zA-Z0-9](?:[a-zA-Z0-9._%+-]{0,62}[a-zA-Z0-9])?@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*\.[a-zA-Z]{2,12}$/;
+          if (val.length > 100 || !emailRe.test(val) || val.includes('..')) {
+            return 'Please enter a valid email address (e.g. name@example.com, no spaces).';
+          }
+          const domainPart = val.split('@')[1] || '';
+          if (/(.)\1{4,}/.test(val) || /[bcdfghjklmnpqrstvwxyz]{5,}/i.test(domainPart) || /(qwer|wert|asdf|sdfg|zxcv|ertqwe)/i.test(val)) {
+            return 'Please enter an authentic email address (avoid random characters).';
+          }
+          return '';
+        }
+
+        if (key === 'city') {
+          if (!val) return 'Please enter your city name (letters only, 2–50 characters).';
+          if (val.length < 2 || val.length > 50) return 'City name must be between 2 and 50 characters.';
+          if (!/^[A-Za-z\u0900-\u097F][A-Za-z\u0900-\u097F\s.-]{1,49}$/.test(val)) {
+            return 'City name must contain valid letters only (no digits or special symbols).';
+          }
+          if (isLikelyGibberish(val)) {
+            return 'Please enter a valid city name (e.g. Pune, Mumbai, Nashik).';
+          }
+          return '';
+        }
+
+        if (key === 'address') {
+          if (!val) return 'Please enter your street / area address (6–200 characters).';
+          if (val.length < 6 || val.length > 200) return 'Address must be between 6 and 200 characters.';
+          if (!/[A-Za-z\u0900-\u097F]{2,}/.test(val) || val.split(/\s+/).filter(Boolean).length < 2) {
+            return 'Please enter a complete address with street/area and locality (at least two words).';
+          }
+          if (/(.)\1{4,}/.test(val) || /[bcdfghjklmnpqrstvwxyz]{5,}/i.test(val) || /(qwer|wert|asdf|sdfg|zxcv)/i.test(val) || /\S{21,}/.test(val)) {
+            return 'Please enter a real residential or office address (no random character strings).';
+          }
+          return '';
+        }
+
+        return '';
+      };
+
+      const ensureFieldErrorEl = (input) => {
+        const wrapper = input.closest('.cMqNhI') || input.parentElement;
+        if (!wrapper) return null;
+        let errEl = wrapper.querySelector('.contactFieldError');
+        if (!errEl) {
+          errEl = document.createElement('div');
+          errEl.className = 'contactFieldError';
+          errEl.setAttribute('role', 'alert');
+          wrapper.appendChild(errEl);
+        }
+        return errEl;
+      };
+
+      const showFieldState = (entry, msg, markValid = true) => {
+        const { input, errorEl } = entry;
+        if (msg) {
+          input.classList.add('contactInputInvalid');
+          input.classList.remove('contactInputValid');
+          input.setAttribute('aria-invalid', 'true');
+          if (errorEl) {
+            errorEl.textContent = msg;
+            errorEl.classList.add('visible');
+          }
+        } else {
+          input.classList.remove('contactInputInvalid');
+          input.removeAttribute('aria-invalid');
+          if (markValid && input.value.trim() !== '') {
+            input.classList.add('contactInputValid');
+          } else {
+            input.classList.remove('contactInputValid');
+          }
+          if (errorEl) {
+            errorEl.textContent = '';
+            errorEl.classList.remove('visible');
+          }
+        }
+      };
+
+      form.querySelectorAll('input, textarea').forEach(input => {
+        const key = classifyContactField(input);
+        const errorEl = ensureFieldErrorEl(input);
+        const entry = { key, input, errorEl, touched: false };
+        fieldEntries.push(entry);
+
+        if (key === 'name') {
+          input.maxLength = 60;
+          input.autocomplete = 'name';
+        } else if (key === 'phone') {
+          input.type = 'tel';
+          input.setAttribute('inputmode', 'numeric');
+          input.maxLength = 10;
+          input.autocomplete = 'tel';
+          input.addEventListener('keydown', (ev) => {
+            if (['e', 'E', '+', '-', '.'].includes(ev.key)) ev.preventDefault();
+          });
+        } else if (key === 'email') {
+          input.maxLength = 100;
+          input.setAttribute('inputmode', 'email');
+          input.autocomplete = 'email';
+        } else if (key === 'city') {
+          input.maxLength = 50;
+          input.autocomplete = 'address-level2';
+        } else if (key === 'address') {
+          input.maxLength = 200;
+          input.autocomplete = 'street-address';
+        }
+
+        input.addEventListener('input', () => {
+          let v = input.value;
+          if (key === 'name') {
+            v = v.replace(/[^A-Za-z\u0900-\u097F\s.'-]/g, '').slice(0, 60);
+          } else if (key === 'phone') {
+            let digits = v.replace(/\D/g, '');
+            if (digits.length === 12 && digits.startsWith('91') && /^[6-9]/.test(digits.slice(2))) {
+              digits = digits.slice(2);
+            } else if (digits.length === 11 && digits.startsWith('0') && /^[6-9]/.test(digits.slice(1))) {
+              digits = digits.slice(1);
+            }
+            v = digits.slice(0, 10);
+          } else if (key === 'email') {
+            v = v.replace(/\s+/g, '').slice(0, 100);
+          } else if (key === 'city') {
+            v = v.replace(/[^A-Za-z\u0900-\u097F\s.-]/g, '').slice(0, 50);
+          } else if (key === 'address') {
+            v = v.replace(/[<>]/g, '').slice(0, 200);
+          }
+          if (input.value !== v) {
+            input.value = v;
+          }
+
+          if (entry.touched || input.classList.contains('contactInputInvalid')) {
+            showFieldState(entry, validateContactField(key, input.value), true);
+          }
+        });
+
+        input.addEventListener('blur', () => {
+          entry.touched = true;
+          input.value = input.value.trim();
+          showFieldState(entry, validateContactField(key, input.value), true);
+        });
+      });
+
       const doSubmit = async (e) => {
         if (e) {
           e.preventDefault();
@@ -1962,70 +2162,46 @@ class UIRenderers {
         if (form._isSubmitting) return;
         form._isSubmitting = true;
 
-        const inputs = form.querySelectorAll('input, textarea');
         const formData = {
           name: '',
           phone: '',
           email: '',
+          city: '',
+          address: '',
           subject: 'Website Inquiry',
           message: ''
         };
 
-        inputs.forEach(input => {
-          const type = input.type ? input.type.toLowerCase() : '';
-          const placeholder = (input.placeholder || '').toLowerCase();
-          const val = input.value.trim();
+        let firstInvalidEntry = null;
+        let firstErrorMsg = '';
 
-          if (type === 'email' || placeholder.includes('email')) {
-            formData.email = val;
-          } else if (type === 'number' || type === 'tel' || placeholder.includes('mobile') || placeholder.includes('phone')) {
-            formData.phone = val;
-          } else if (placeholder.includes('name')) {
-            formData.name = val;
-          } else if (placeholder.includes('city') || placeholder.includes('address')) {
-            if (val) {
-              formData.message += (formData.message ? ', ' : '') + `${input.placeholder}: ${val}`;
-            }
-          } else if (input.tagName.toLowerCase() === 'textarea') {
-            formData.message = val;
+        fieldEntries.forEach(entry => {
+          entry.touched = true;
+          const cleanVal = entry.input.value.trim();
+          entry.input.value = cleanVal;
+          const err = validateContactField(entry.key, cleanVal);
+          showFieldState(entry, err, true);
+          if (err && !firstInvalidEntry) {
+            firstInvalidEntry = entry;
+            firstErrorMsg = err;
           }
+          if (entry.key === 'name') formData.name = cleanVal;
+          else if (entry.key === 'phone') formData.phone = cleanVal;
+          else if (entry.key === 'email') formData.email = cleanVal;
+          else if (entry.key === 'city') formData.city = cleanVal;
+          else if (entry.key === 'address') formData.address = cleanVal;
+          else if (entry.input.tagName.toLowerCase() === 'textarea') formData.message = cleanVal;
         });
 
-        // Form Validations
-        if (!formData.name) {
+        if (firstInvalidEntry) {
           form._isSubmitting = false;
-          this.showToast('Please enter your name.', 'error');
-          const nameInput = form.querySelector('input[placeholder*="Name"], input[type="text"]');
-          if (nameInput) nameInput.focus();
-          return;
-        }
-
-        if (!formData.phone && !formData.email) {
-          form._isSubmitting = false;
-          this.showToast('Please provide your mobile number or email address.', 'error');
-          const contactInput = form.querySelector('input[placeholder*="Mobile"], input[type="number"], input[type="email"]');
-          if (contactInput) contactInput.focus();
-          return;
-        }
-
-        if (formData.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-          form._isSubmitting = false;
-          this.showToast('Please enter a valid email address.', 'error');
-          const emailInput = form.querySelector('input[type="email"]');
-          if (emailInput) emailInput.focus();
-          return;
-        }
-
-        if (formData.phone && formData.phone.replace(/\D/g, '').length < 7) {
-          form._isSubmitting = false;
-          this.showToast('Please enter a valid mobile number.', 'error');
-          const phoneInput = form.querySelector('input[placeholder*="Mobile"], input[type="number"]');
-          if (phoneInput) phoneInput.focus();
+          this.showToast(firstErrorMsg, 'error');
+          firstInvalidEntry.input.focus();
           return;
         }
 
         if (!formData.message) {
-          formData.message = `Inquiry submitted by ${formData.name}`;
+          formData.message = `City: ${formData.city}, Address: ${formData.address}`;
         }
 
         // Visual loading state: get pristine original HTML to restore afterwards
@@ -2045,6 +2221,10 @@ class UIRenderers {
           if (result && result.success) {
             this.showToast('Thank you! Your message has been sent successfully.', 'success');
             form.reset();
+            fieldEntries.forEach(entry => {
+              entry.touched = false;
+              showFieldState(entry, '', false);
+            });
           } else {
             this.showToast((result && result.message) || 'Could not send message. Please try again.', 'error');
           }

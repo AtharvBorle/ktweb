@@ -57,7 +57,7 @@ async function refreshAdminData() {
     const blogSectorSet = new Set(['education', 'health', 'sports', 'leadership', 'politics', 'initiatives']);
     const blogTopicsCount = (res.data.sectorInitiatives || []).filter(s => blogSectorSet.has(window.adminUI.normalizeSectorKey(s.sector))).length;
     setStat('statSectorTopics', blogTopicsCount);
-    setStat('statInitiatives', res.data.initiatives ? res.data.initiatives.length : 0);
+    setStat('statInitiatives', res.data.initiativePillars ? res.data.initiativePillars.length : 0);
     setStat('statBlogs', res.data.blogs ? res.data.blogs.length : 0);
     setStat('statGallery', res.data.gallery ? res.data.gallery.length : 0);
   }
@@ -380,30 +380,6 @@ function setupFormSubmissions() {
     });
   }
 
-  // Initiative Card Form
-  const initForm = document.getElementById('initiativeForm');
-  if (initForm) {
-    initForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const payload = {
-        id: window.adminUI.getVal('initiativeId'),
-        title: window.adminUI.getVal('initiativeTitle'),
-        shortDesc: window.adminUI.getVal('initiativeShortDesc'),
-        fullDesc: window.adminUI.getVal('initiativeFullDesc'),
-        image: window.adminUI.getVal('initiativeImagePath')
-      };
-      const res = await window.adminService.saveInitiative(payload);
-      if (res.success) {
-        alert('Initiative card saved!');
-        initForm.reset();
-        window.adminUI.setVal('initiativeId', '');
-        window.removeUploadedImage('initiativeImagePath', 'initiativeImagePreview', 'initiativeImageFile');
-        await refreshAdminData();
-      } else {
-        alert(res.message || 'Error saving initiative card');
-      }
-    });
-  }
 
   // URL helper: auto-generates clean /initiatives/:slug route from Title every time
   function computePillarUrl(title) {
@@ -1650,30 +1626,6 @@ function setupTableEventDelegation() {
       }
     }
 
-    // Delete Initiative
-    if (target.classList.contains('deleteInitiativeBtn')) {
-      const id = target.getAttribute('data-id');
-      if (confirm(`Delete initiative #${id}?`)) {
-        await window.adminService.deleteInitiative(id);
-        await refreshAdminData();
-      }
-    }
-
-    // Edit Initiative
-    if (target.classList.contains('editInitiativeBtn')) {
-      const id = target.getAttribute('data-id');
-      const item = (window.adminUI.currentData.initiatives || []).find(i => String(i.id) === String(id));
-      if (item) {
-        window.adminUI.setVal('initiativeId', item.id);
-        window.adminUI.setVal('initiativeTitle', item.title);
-        window.adminUI.setVal('initiativeShortDesc', item.shortDesc);
-        window.adminUI.setVal('initiativeFullDesc', item.fullDesc);
-        window.adminUI.setVal('initiativeImagePath', item.image);
-        window.adminUI.setPreview('initiativeImagePreview', item.image);
-        const form = document.getElementById('initiativeForm');
-        if (form) form.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
-    }
 
     // Delete Highlight
     if (target.classList.contains('deleteHighlightBtn')) {

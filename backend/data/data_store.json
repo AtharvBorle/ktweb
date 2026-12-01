@@ -20,7 +20,7 @@
     "facebookUrl": "https://www.facebook.com/kunal.tilak",
     "youtubeUrl": "https://www.youtube.com/@kunalstilak",
     "linkedinUrl": "https://www.linkedin.com/in/kunal-tilak/",
-    "twitterUrl": "",
+    "twitterUrl": "https://x.com/kunalstilak",
     "subpageHeaderBanner": "/uploads/OIP__1__1787811613215_64219.webp",
     "parliamentPageTitle": "Policy & Parliamentary Work of Kunal Tilak",
     "parliamentIntroText": "Kunal Tilak has been a proactive and dedicated representative in the Assembly:",
@@ -131,39 +131,7 @@
       "orderIndex": 3
     }
   ],
-  "initiatives": [
-    {
-      "id": 4,
-      "createdAt": "2026-09-02T12:43:09.136Z",
-      "title": "yova",
-      "category": "Education",
-      "shortDesc": "efs",
-      "fullDesc": "sfe",
-      "image": "/uploads/insurance_sample_1788352987990_750367.png"
-    },
-    {
-      "id": 2,
-      "createdAt": "2026-09-03T07:14:57.379Z",
-      "title": "Security Test Initiative",
-      "shortDesc": "Normal description",
-      "fullDesc": "Testing <img src=\"x\">  Clean Text"
-    },
-    {
-      "id": 3,
-      "createdAt": "2026-09-03T07:15:23.688Z",
-      "title": "Security Test Initiative",
-      "shortDesc": "Normal description",
-      "fullDesc": "Testing <img src=\"x\">  Clean Text"
-    },
-    {
-      "id": 5,
-      "createdAt": "2026-09-03T09:16:22.620Z",
-      "title": "Health",
-      "shortDesc": "health is welth",
-      "fullDesc": "dfsfsfsfwefsdfsdafssdfasfdsfsdfsdf",
-      "image": "/uploads/pic_sample_1788426978905_298385.png"
-    }
-  ],
+  "initiatives": [],
   "parliamentItems": [
     {
       "id": 1,

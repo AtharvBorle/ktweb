@@ -588,8 +588,8 @@
           </div>
 
           <div class="cardBox">
-            <h3>Constituency Initiatives Carousel Cards (Homepage Slider)</h3>
-            <form id="initiativesSectionForm" style="margin-bottom: 25px; padding-bottom: 20px; border-bottom: 1px solid #eee;">
+            <h3>Homepage Initiatives Section Header</h3>
+            <form id="initiativesSectionForm">
               <div class="formGroup">
                 <label>Section Main Title</label>
                 <input type="text" id="initSectionTitleInput" required />
@@ -600,49 +600,6 @@
               </div>
               <button type="submit" class="btnSubmit">Save Section Header</button>
             </form>
-
-            <h3>Add / Edit Initiative Card</h3>
-            <form id="initiativeForm">
-              <input type="hidden" id="initiativeId" />
-              <div class="formGrid">
-                <div class="formGroup fullWidth">
-                  <label>Initiative Title</label>
-                  <input type="text" id="initiativeTitle" placeholder="Enter initiative title..." required />
-                </div>
-                <div class="formGroup fullWidth">
-                  <label>Short Description (Card View)</label>
-                  <input type="text" id="initiativeShortDesc" required />
-                </div>
-                <div class="formGroup fullWidth">
-                  <label>Full Description (Modal Popup)</label>
-                  <textarea id="initiativeFullDesc" required></textarea>
-                </div>
-                <div class="formGroup fullWidth">
-                  <label>Upload Initiative Image</label>
-                  <input type="file" id="initiativeImageFile" accept="image/*" />
-                  <input type="hidden" id="initiativeImagePath" />
-                  <div>
-                    <img id="initiativeImagePreview" class="imagePreview" src="" />
-                    <button type="button" class="btnRemoveImg" onclick="removeUploadedImage('initiativeImagePath', 'initiativeImagePreview', 'initiativeImageFile')">Remove Image</button>
-                  </div>
-                </div>
-              </div>
-              <button type="submit" class="btnSubmit">Save Initiative Card</button>
-            </form>
-          </div>
-
-          <div class="cardBox">
-            <h3>Existing Initiatives</h3>
-            <table class="adminTable">
-              <thead>
-                <tr>
-                  <th style="width: 15%;">Image</th>
-                  <th style="width: 65%;">Title</th>
-                  <th style="width: 20%;">Actions</th>
-                </tr>
-              </thead>
-              <tbody id="initiativesTableBody"></tbody>
-            </table>
           </div>
         </section>
 
@@ -1422,6 +1379,6 @@
 
   <script src="js/admin.service.js?v=20261130v1"></script>
   <script src="js/admin.ui.js?v=20261130v1"></script>
-  <script src="js/admin.js?v=20261130v2"></script>
+  <script src="js/admin.js?v=20261201v1"></script>
 </body>
 </html>

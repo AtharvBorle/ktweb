@@ -429,12 +429,67 @@ class ContentService {
   }
 
   // --- Contact Inquiries ---
-  async submitContactMessage(contactData) {
-    const { name, email, phone, subject, message } = contactData;
-    if (!name || (!email && !phone) || !message) {
-      throw new BadRequestError('Please provide your name, a contact method (email or phone), and a message.');
+  _isLikelyGibberish(text) {
+    const val = String(text || '').trim();
+    if (!val) return false;
+    if (/(.)\1{4,}/.test(val)) return true;
+    if (/[bcdfghjklmnpqrstvwxyz]{5,}/i.test(val)) return true;
+    if (/(qwer|wert|erty|asdf|sdfg|dfgh|zxcv|xcvb|qazwsx|poiuy|lkjhg|mnbvc)/i.test(val)) return true;
+    return false;
+  }
+
+  _validateContactPayload(contactData) {
+    const name = String(contactData.name || '').trim();
+    const phone = String(contactData.phone || '').replace(/\D/g, '');
+    const email = String(contactData.email || '').trim();
+    const city = contactData.city !== undefined ? String(contactData.city || '').trim() : null;
+    const address = contactData.address !== undefined ? String(contactData.address || '').trim() : null;
+    const message = String(contactData.message || '').trim();
+
+    if (!name || name.length < 2 || name.length > 60) {
+      throw new BadRequestError('Please enter a valid full name (2 to 60 characters).');
     }
-    const sanitized = sanitizer.sanitizeObject({ name, email, phone, subject, message });
+    if (!/^[A-Za-z\u0900-\u097F][A-Za-z\u0900-\u097F\s.'-]{1,59}$/.test(name) || this._isLikelyGibberish(name)) {
+      throw new BadRequestError('Name must contain valid letters only (no numbers, symbols, or random characters).');
+    }
+
+    if (!phone && !email) {
+      throw new BadRequestError('Please enter both a valid 10-digit mobile number and email address.');
+    }
+    if (phone !== undefined && phone !== '') {
+      if (!/^[6-9]\d{9}$/.test(phone) || /^(\d)\1{9}$/.test(phone)) {
+        throw new BadRequestError('Please enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9.');
+      }
+    }
+    if (email !== undefined && email !== '') {
+      const emailRe = /^[a-zA-Z0-9](?:[a-zA-Z0-9._%+-]{0,62}[a-zA-Z0-9])?@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*\.[a-zA-Z]{2,12}$/;
+      if (email.length > 100 || !emailRe.test(email) || email.includes('..') || this._isLikelyGibberish(email.split('@')[1])) {
+        throw new BadRequestError('Please enter a valid, active email address (e.g. name@example.com).');
+      }
+    }
+
+    if (city !== null) {
+      if (city.length < 2 || city.length > 50 || !/^[A-Za-z\u0900-\u097F][A-Za-z\u0900-\u097F\s.-]{1,49}$/.test(city) || this._isLikelyGibberish(city)) {
+        throw new BadRequestError('Please enter a valid city name (2 to 50 letters, no numbers or random text).');
+      }
+    }
+
+    if (address !== null) {
+      if (address.length < 6 || address.length > 200 || !/[A-Za-z\u0900-\u097F]{2,}/.test(address) || address.split(/\s+/).filter(Boolean).length < 2 || this._isLikelyGibberish(address)) {
+        throw new BadRequestError('Please enter a complete street/area address (6 to 200 characters with at least two words).');
+      }
+    }
+
+    if (!message) {
+      throw new BadRequestError('Please provide inquiry details.');
+    }
+
+    return { name, phone, email, city: city || '', address: address || '', subject: String(contactData.subject || 'Website Inquiry').trim(), message };
+  }
+
+  async submitContactMessage(contactData) {
+    const validated = this._validateContactPayload(contactData || {});
+    const sanitized = sanitizer.sanitizeObject(validated);
     const saved = dataRepo.saveContactMessage(sanitized);
 
     // Asynchronously send email notification via SMTP
