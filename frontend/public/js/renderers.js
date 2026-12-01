@@ -37,7 +37,7 @@ class UIRenderers {
   /**
    * Universal Interactive Detail Modal for "Read More" & Video Playback
    */
-  showDetailModal(title, image, content, link, mediaType) {
+  showDetailModal(title, image, content, link, mediaType, galleryOptions = null) {
     let modal = document.getElementById('universalDetailModal');
     if (!modal) {
       modal = document.createElement('div');
@@ -55,29 +55,106 @@ class UIRenderers {
         backdrop-filter: blur(6px);
       `;
       modal.innerHTML = `
+        <button type="button" id="galleryLightboxPrev" class="galleryLightboxNavBtn prev" aria-label="Previous gallery item" style="display: none;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
         <div id="universalDetailCard" style="background: #ffffff; max-width: 680px; width: 100%; max-height: 90vh; overflow-y: auto; border-radius: 14px; padding: 28px; position: relative; box-shadow: 0 20px 40px rgba(0,0,0,0.3); box-sizing: border-box;">
           <button type="button" id="closeDetailModal" aria-label="Close" style="position: absolute; top: 18px; right: 18px; background: #f0f0f0; border: none; font-size: 22px; font-weight: bold; width: 38px; height: 38px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #333; z-index: 10;">&times;</button>
           <div id="detailModalBody"></div>
         </div>
+        <button type="button" id="galleryLightboxNext" class="galleryLightboxNavBtn next" aria-label="Next gallery item" style="display: none;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+        <div id="galleryLightboxCounter" class="galleryLightboxCounter" style="display: none;"></div>
       `;
       document.body.appendChild(modal);
 
       const closeModal = () => {
         modal.style.display = 'none';
+        modal._galleryItems = null;
+        modal._galleryIndex = 0;
         const b = modal.querySelector('#detailModalBody');
         if (b) b.innerHTML = '';
+        const pBtn = modal.querySelector('#galleryLightboxPrev');
+        const nBtn = modal.querySelector('#galleryLightboxNext');
+        const cEl = modal.querySelector('#galleryLightboxCounter');
+        if (pBtn) pBtn.style.display = 'none';
+        if (nBtn) nBtn.style.display = 'none';
+        if (cEl) cEl.style.display = 'none';
       };
 
+      const stepGallery = (delta) => {
+        const items = modal._galleryItems;
+        if (!Array.isArray(items) || items.length <= 1) return;
+        const len = items.length;
+        const nextIdx = (((modal._galleryIndex || 0) + delta) % len + len) % len;
+        const nextItem = items[nextIdx];
+        if (nextItem) {
+          this.showDetailModal('', nextItem.url, '', '', nextItem.type, { items, index: nextIdx });
+        }
+      };
+
+      const prevNavBtn = modal.querySelector('#galleryLightboxPrev');
+      const nextNavBtn = modal.querySelector('#galleryLightboxNext');
+      if (prevNavBtn) {
+        prevNavBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          stepGallery(-1);
+        });
+      }
+      if (nextNavBtn) {
+        nextNavBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          stepGallery(1);
+        });
+      }
+
       modal.addEventListener('click', (e) => {
+        if (e.target.closest('.galleryLightboxNavBtn')) return;
         if (e.target.id === 'universalDetailModal' || e.target.closest('#closeDetailModal')) {
           closeModal();
         }
       });
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && modal.style.display !== 'none') {
+        if (modal.style.display === 'none') return;
+        if (e.key === 'Escape') {
           closeModal();
+        } else if (e.key === 'ArrowLeft' && Array.isArray(modal._galleryItems) && modal._galleryItems.length > 1) {
+          e.preventDefault();
+          stepGallery(-1);
+        } else if (e.key === 'ArrowRight' && Array.isArray(modal._galleryItems) && modal._galleryItems.length > 1) {
+          e.preventDefault();
+          stepGallery(1);
         }
       });
+    }
+
+    const prevBtn = modal.querySelector('#galleryLightboxPrev');
+    const nextBtn = modal.querySelector('#galleryLightboxNext');
+    const counterEl = modal.querySelector('#galleryLightboxCounter');
+    const hasGalleryNav = Boolean(galleryOptions && Array.isArray(galleryOptions.items) && galleryOptions.items.length > 1);
+    if (hasGalleryNav) {
+      const len = galleryOptions.items.length;
+      const safeIdx = Math.max(0, Math.min(Number(galleryOptions.index) || 0, len - 1));
+      modal._galleryItems = galleryOptions.items;
+      modal._galleryIndex = safeIdx;
+      const currentItem = galleryOptions.items[safeIdx];
+      if (prevBtn) prevBtn.style.display = 'flex';
+      if (nextBtn) nextBtn.style.display = 'flex';
+      if (counterEl) {
+        const typeSuffix = currentItem && currentItem.type === 'video' ? 'Video' : 'Photo';
+        const itemLabel = currentItem && currentItem.title ? currentItem.title : typeSuffix;
+        counterEl.textContent = `${safeIdx + 1} / ${len} \u2022 ${itemLabel}`;
+        counterEl.style.display = 'block';
+      }
+    } else {
+      modal._galleryItems = null;
+      modal._galleryIndex = 0;
+      if (prevBtn) prevBtn.style.display = 'none';
+      if (nextBtn) nextBtn.style.display = 'none';
+      if (counterEl) counterEl.style.display = 'none';
     }
 
     const card = modal.querySelector('#universalDetailCard');
@@ -1163,7 +1240,11 @@ class UIRenderers {
             row1Track.innerHTML = renderItems(fullRow1);
             row1Track.querySelectorAll('.slideItem').forEach((el, idx) => {
               const itm = fullRow1[idx];
-              el.onclick = () => this.showDetailModal('', itm.url, '', '', itm.type);
+              const galleryIdx = validItems.indexOf(itm);
+              el.onclick = () => this.showDetailModal('', itm.url, '', '', itm.type, {
+                items: validItems,
+                index: galleryIdx >= 0 ? galleryIdx : (idx % validItems.length)
+              });
             });
           }
 
@@ -1171,7 +1252,11 @@ class UIRenderers {
             row2Track.innerHTML = renderItems(fullRow2);
             row2Track.querySelectorAll('.slideItem').forEach((el, idx) => {
               const itm = fullRow2[idx];
-              el.onclick = () => this.showDetailModal('', itm.url, '', '', itm.type);
+              const galleryIdx = validItems.indexOf(itm);
+              el.onclick = () => this.showDetailModal('', itm.url, '', '', itm.type, {
+                items: validItems,
+                index: galleryIdx >= 0 ? galleryIdx : 0
+              });
             });
           }
           return;
