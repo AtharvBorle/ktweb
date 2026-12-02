@@ -1712,12 +1712,13 @@ section.contactSection,
   color: #475569 !important;
   cursor: pointer;
   line-height: 1;
-  transition: color 0.2s;
+  transition: color 0.22s ease;
   user-select: none;
 }
 
-.mobileDrawerClose:hover {
-  color: #111827 !important;
+.mobileDrawerClose:hover,
+.mobileDrawerClose:focus-visible {
+  color: #dc2626 !important;
 }
 
 .mobileDrawerNav {
