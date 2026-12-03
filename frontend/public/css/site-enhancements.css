@@ -1004,6 +1004,15 @@ header .linkWrap img,
 }
 
 @media screen and (max-width: 768px) {
+  .jHGDop .cttLvF,
+  .dyPwnr .menuWrap > .cttLvF {
+    margin-bottom: 16px !important;
+  }
+
+  .jHGDop .dIzsqs .left {
+    margin-top: 18px !important;
+  }
+
   .dIzsqs .left .leaderWrap h1 {
     margin-bottom: 52px !important;
   }
@@ -1144,6 +1153,31 @@ a.reportButton .textWrapper .btn-text {
   white-space: nowrap !important;
 }
 
+/* 10.4. Desktop Hero Top Gap Adjustment (Comfortable Breathing Room + Full Viewport Hero Scale) */
+@media screen and (min-width: 1201px) {
+  .jHGDop .cttLvF,
+  .dyPwnr .menuWrap > .cttLvF {
+    margin-bottom: 18px !important;
+  }
+
+  .jHGDop .dIzsqs {
+    padding-bottom: 84px !important;
+  }
+
+  .jHGDop .dIzsqs .left {
+    margin-top: 18px !important;
+  }
+
+  .jHGDop .dIzsqs .right.desktop {
+    min-height: 590px !important;
+  }
+
+  .jHGDop .dIzsqs .right.desktop .imgWrap > img:first-child {
+    top: 15px !important;
+    margin-bottom: 58px !important;
+  }
+}
+
 /* 10.5. Tablet / iPad Viewports (769px–1200px): Preserve Desktop 3-Column Hero Alignment */
 @media screen and (min-width: 769px) and (max-width: 1200px) {
   .dyPwnr.pageCenter,
@@ -1170,7 +1204,7 @@ a.reportButton .textWrapper .btn-text {
     display: flex !important;
     justify-content: space-between !important;
     align-items: center !important;
-    margin-bottom: 16px !important;
+    margin-bottom: 14px !important;
   }
 
   .dIzsqs {
@@ -1193,7 +1227,7 @@ a.reportButton .textWrapper .btn-text {
     flex: 1 1 0% !important;
     min-width: 0 !important;
     width: auto !important;
-    margin-top: 24px !important;
+    margin-top: 16px !important;
     margin-bottom: 0 !important;
   }
 
