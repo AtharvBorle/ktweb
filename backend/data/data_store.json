@@ -1217,6 +1217,23 @@
       ],
       "video": null,
       "description": "A responsive municipal corporation answers citizens in days, not months. By championing strict service-level escalation inside the PMC Care grievance portal, complaints regarding potholes, fallen tree branches, choked drainage chambers, and defunct streetlights are tracked against transparent closure timelines.\n\nContinuous representations advocate fair property tax assessment policies, 40% self-occupied residential rebate clarity, and streamlined online mutation/transfer workflows without middlemen.\n\nCitizen-friendly e-governance portals for trade licenses, marriage certificates, and building occupancy approvals cut red tape and boost ease of living for every Punekar."
+    },
+    {
+      "sector": "education",
+      "category": "Digital Literacy & Coding Labs",
+      "issue": "Digital Literacy & Coding Labs",
+      "subtitle": "Hands-On Computer Labs & Career Mentorship in Rajarampuri",
+      "title": "Free Coding & AI Skill Bootcamps for Municipal School Students.",
+      "relativeLabel": "Recently",
+      "publishedAt": 1796279400000,
+      "description": "Access to modern digital tools and practical programming skills is vital for preparing students for future careers. Through this initiative, municipal schools across Rajarampuri are being equipped with upgraded computer labs and weekend coding workshops led by industry volunteers.\n\nOver 500 students from grades 8 to 12 have already enrolled in beginner modules covering web development, logical problem-solving, and safe internet practices.",
+      "paragraphs": [
+        "Access to modern digital tools and practical programming skills is vital for preparing students for future careers. Through this initiative, municipal schools across Rajarampuri are being equipped with upgraded computer labs and weekend coding workshops led by industry volunteers.",
+        "Over 500 students from grades 8 to 12 have already enrolled in beginner modules covering web development, logical problem-solving, and safe internet practices."
+      ],
+      "photos": [],
+      "video": null,
+      "id": 48
     }
   ],
   "constituencyProjects": [
@@ -1247,14 +1264,26 @@
     "mainHeadline": "Voice of Youth across Maharashtra & Bharat",
     "mainDesc": "Kunal Tilak actively organizes youth welfare programs, employment drives, and leadership training camps to groom the next generation of public leaders.",
     "mainImage": "/uploads/ChatGPT_Image_Aug_11__2026__06_15_00_PM_1787811868405_851644.png",
-    "card1Title": "Youth Leadership Summits",
+    "card1Title": "Youth Leadership summits",
     "card1Desc": "Organizing state-level youth conferences promoting entrepreneurship, public service, and civil service awareness.",
     "card2Title": "Citizen Assistance Helpline",
     "card2Desc": "Setting up citizen assistance helplines providing free medical and social support during critical times.",
     "card3Title": "Karyakarta Skill Training",
     "card3Desc": "Developing skill development workshops and digital learning modules for grassroots volunteers."
   },
-  "blogs": [],
+  "blogs": [
+    {
+      "slug": "yash",
+      "isPublished": true,
+      "publishedAt": "2026-12-03T10:49:53.658Z",
+      "title": "yash",
+      "category": "Health",
+      "excerpt": "yash",
+      "content": "yash",
+      "image": "/uploads/Adobe_Express_-_file_1796294992921_769346.jpg",
+      "id": 1
+    }
+  ],
   "gallery": [
     {
       "title": "Meet Kunal Tilak",
@@ -1288,6 +1317,24 @@
     }
   ],
   "messages": [
+    {
+      "id": 8,
+      "name": "Pratik",
+      "email": "pratikghodake03@gmail.com",
+      "phone": "9762878326",
+      "subject": "Website Inquiry",
+      "message": "City: Pune, Address: Dhankavdi, Swargate, Pune",
+      "createdAt": "2026-12-03T11:53:19.251Z"
+    },
+    {
+      "id": 7,
+      "name": "Yash Sangram Bandgar",
+      "email": "yashbandgar5560@gmail.com",
+      "phone": "8432725050",
+      "subject": "Website Inquiry",
+      "message": "City: Pune, Address: Hinjawadi, Narayan peth, Pune",
+      "createdAt": "2026-12-03T11:40:47.073Z"
+    },
     {
       "id": 6,
       "name": "Test Constituent",
@@ -1409,6 +1456,10 @@
     {
       "id": 9,
       "name": "Press Coverage"
+    },
+    {
+      "name": "GYM",
+      "id": 10
     }
   ],
   "initiativePillars": [
@@ -1453,36 +1504,6 @@
       "title": "Initiatives",
       "link": "/initiatives/initiative",
       "intro": "Bringing together citizen welfare, housing, digital public services, women-led enterprise, and urban sustainability, these flagship initiatives drive inclusive and measurable development across Kasba Peth, Pune."
-    },
-    {
-      "title": "Environment & Sustainability",
-      "link": "/initiatives/environment-sustainability",
-      "intro": "Committed to preserving Kolhapur's green cover and water bodies, Rohan Deshmukh leads community tree-plantation drives, lake conservation efforts, and ward-level waste segregation programs to build a cleaner, greener neighborhood for future generations.",
-      "id": 7
-    },
-    {
-      "title": "Women Empowerment",
-      "link": "/initiatives/women-empowerment",
-      "intro": "Dedicated to fostering financial independence and leadership among women in Rajarampuri, Rohan Deshmukh supports self-help group micro-financing, vocational skill workshops, and local entrepreneurship fairs.",
-      "id": 8
-    },
-    {
-      "title": "Urban Infrastructure",
-      "link": "/initiatives/infrastructure-transport-mobility",
-      "intro": "Focused on modernizing neighborhood mobility and civic amenities across Kolhapur, Rohan Deshmukh champions concrete road resurfacing, smart LED street lighting, and flood-resilient stormwater drainage systems.",
-      "id": 9
-    },
-    {
-      "title": "Digital Governance",
-      "link": "/initiatives/digital-governance",
-      "intro": "Bridging the gap between citizens and municipal services, Rohan Deshmukh has introduced 24/7 digital grievance redressal desks and transparent ward-level tracking for everyday public works.\n\n4. Youth Skill Development",
-      "id": 10
-    },
-    {
-      "title": "Youth Skill Development",
-      "link": "/initiatives/youth-skill-development",
-      "intro": "Youth Skill Development",
-      "id": 11
     }
   ]
 }
