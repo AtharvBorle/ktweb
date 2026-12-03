@@ -2753,25 +2753,30 @@ class UIRenderers {
 
     // 10. Right Sidebar Social Icons Brand-Color Hover Reveal
     this.setupSocialBrandHover();
+
+    // 11. Silky YouTube-style Inertial Page Scrolling
+    this.setupSmoothPageScroll();
   }
 
   /**
-   * 16. Right Sidebar Social Icons Brand-Color Hover Reveal
+   * 16. Right Sidebar & Subpage Hero Social Icons Brand-Color Hover Reveal
    */
   setupSocialBrandHover() {
     const brandSvgs = {
       instagram: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>',
       facebook: '<svg viewBox="0 0 24 24" width="16" height="16" fill="#ffffff"><path d="M15.12 5.32H17V2.14A26.11 26.11 0 0 0 14.26 2c-2.72 0-4.58 1.66-4.58 4.7v2.62H6.61v3.56h3.07V22h3.68v-9.12h3.06l.46-3.56h-3.52V7.05c0-1.05.29-1.73 1.76-1.73z"/></svg>',
+      twitter: '<svg viewBox="0 0 24 24" width="16" height="16" fill="#ffffff"><path d="M22.46 6c-.77.35-1.6.58-2.46.69a4.3 4.3 0 0 0 1.88-2.38 8.59 8.59 0 0 1-2.72 1.04 4.28 4.28 0 0 0-7.3 3.9A12.14 12.14 0 0 1 3.16 4.8a4.28 4.28 0 0 0 1.32 5.71 4.25 4.25 0 0 1-1.94-.54v.05a4.28 4.28 0 0 0 3.43 4.2 4.3 4.3 0 0 1-1.93.07 4.28 4.28 0 0 0 4 2.97A8.59 8.59 0 0 1 2 19.54 12.11 12.11 0 0 0 8.56 21.5c7.88 0 12.2-6.53 12.2-12.2 0-.19 0-.37-.01-.56A8.72 8.72 0 0 0 22.46 6z"/></svg>',
       youtube: '<svg viewBox="0 0 24 24" width="16" height="16" fill="#ffffff"><path d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.5A3.02 3.02 0 0 0 .5 6.19C0 8.07 0 12 0 12s0 3.93.5 5.81a3.02 3.02 0 0 0 2.12 2.14c1.88.5 9.38.5 9.38.5s7.5 0 9.38-.5a3.02 3.02 0 0 0 2.12-2.14C24 15.93 24 12 24 12s0-3.93-.5-5.81zM9.6 15.62V8.38L15.88 12 9.6 15.62z"/></svg>',
       linkedin: '<svg viewBox="0 0 24 24" width="15" height="15" fill="#ffffff"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>'
     };
 
-    document.querySelectorAll('.sNxBf .socialMedia a').forEach(link => {
+    document.querySelectorAll('.sNxBf .socialMedia a, .mediaSplit .media a').forEach(link => {
       const href = (link.getAttribute('href') || '').toLowerCase();
       const alt = (link.querySelector('img')?.getAttribute('alt') || '').toLowerCase();
       let platform = '';
       if (href.includes('instagram') || alt.includes('instagram')) platform = 'instagram';
       else if (href.includes('facebook') || alt.includes('facebook')) platform = 'facebook';
+      else if (href.includes('twitter') || href.includes('x.com') || alt.includes('twitter')) platform = 'twitter';
       else if (href.includes('youtube') || alt.includes('youtube')) platform = 'youtube';
       else if (href.includes('linkedin') || alt.includes('linkedin')) platform = 'linkedin';
 
@@ -2834,6 +2839,120 @@ class UIRenderers {
     }
 
     updateVisibility();
+  }
+
+  /**
+   * 17. Silky Inertial Page Scrolling (fixes stuck scroll & adds subtle brisk glide)
+   */
+  setupSmoothPageScroll() {
+    if (this._smoothScrollBound) return;
+    if (window.location.pathname.toLowerCase().includes('/admin')) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    this._smoothScrollBound = true;
+
+    const getScrollY = () => window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+    const getMaxScroll = () => Math.max(0, (document.documentElement.scrollHeight || document.body.scrollHeight) - window.innerHeight);
+
+    let currentY = getScrollY();
+    let targetY = currentY;
+    let rafId = null;
+    let lastTime = 0;
+    let isStepping = false;
+
+    const hasInnerScrollableAncestor = (el, deltaY) => {
+      let node = el;
+      while (node && node !== document.body && node !== document.documentElement) {
+        if (node.nodeType === 1) {
+          const tag = node.tagName;
+          if (tag === 'TEXTAREA' || tag === 'SELECT') return true;
+          const style = window.getComputedStyle(node);
+          const overflowY = style.overflowY;
+          if ((overflowY === 'auto' || overflowY === 'scroll') && node.scrollHeight > node.clientHeight + 2) {
+            const atBottom = deltaY > 0 && node.scrollTop + node.clientHeight >= node.scrollHeight - 2;
+            const atTop = deltaY < 0 && node.scrollTop <= 2;
+            if (!atBottom && !atTop) return true;
+          }
+        }
+        node = node.parentElement;
+      }
+      return false;
+    };
+
+    const tick = (now) => {
+      if (!lastTime) lastTime = now;
+      const dt = Math.min(0.05, Math.max(0.004, (now - lastTime) / 1000));
+      lastTime = now;
+
+      const diff = targetY - currentY;
+      if (Math.abs(diff) < 0.45) {
+        isStepping = true;
+        window.scrollTo({ top: Math.round(targetY), behavior: 'instant' });
+        isStepping = false;
+        currentY = targetY;
+        rafId = null;
+        lastTime = 0;
+        return;
+      }
+
+      // Exponential smoothing (~12.5 rad/s): responsive start with silky deceleration
+      const factor = 1 - Math.exp(-12.5 * dt);
+      currentY += diff * factor;
+      isStepping = true;
+      window.scrollTo({ top: currentY, behavior: 'instant' });
+      isStepping = false;
+      rafId = requestAnimationFrame(tick);
+    };
+
+    window.addEventListener('wheel', (e) => {
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey) return;
+      if (document.body.style.overflow === 'hidden') return;
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+
+      const maxScroll = getMaxScroll();
+      if (maxScroll <= 0) return;
+
+      if (hasInnerScrollableAncestor(e.target, e.deltaY)) return;
+
+      let pixelDelta = e.deltaY;
+      if (e.deltaMode === 1) pixelDelta *= 34;
+      else if (e.deltaMode === 2) pixelDelta *= window.innerHeight * 0.85;
+
+      // Slight responsive speed boost without feeling jumpy
+      const speedGain = Math.abs(pixelDelta) >= 35 ? 1.22 : 1.08;
+      pixelDelta *= speedGain;
+
+      const liveY = getScrollY();
+      if (!rafId) {
+        currentY = liveY;
+        targetY = liveY;
+      }
+
+      // Let bounds settle cleanly
+      const nextTarget = Math.max(0, Math.min(maxScroll, targetY + pixelDelta));
+      if (nextTarget === targetY && (liveY <= 0 || liveY >= maxScroll - 1)) return;
+
+      e.preventDefault();
+      targetY = nextTarget;
+      if (!rafId) {
+        lastTime = 0;
+        rafId = requestAnimationFrame(tick);
+      }
+    }, { passive: false });
+
+    // Sync immediately if scrollbar drag, anchor scroll, or keyboard navigation changes scrollY
+    window.addEventListener('scroll', () => {
+      if (isStepping) return;
+      const liveY = getScrollY();
+      if (rafId && Math.abs(liveY - currentY) > 12) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+        lastTime = 0;
+      }
+      if (!rafId) {
+        currentY = liveY;
+        targetY = liveY;
+      }
+    }, { passive: true });
   }
 }
 
