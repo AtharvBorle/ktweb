@@ -1459,6 +1459,30 @@
       "link": "/initiatives/environment-sustainability",
       "intro": "Committed to preserving Kolhapur's green cover and water bodies, Rohan Deshmukh leads community tree-plantation drives, lake conservation efforts, and ward-level waste segregation programs to build a cleaner, greener neighborhood for future generations.",
       "id": 7
+    },
+    {
+      "title": "Women Empowerment",
+      "link": "/initiatives/women-empowerment",
+      "intro": "Dedicated to fostering financial independence and leadership among women in Rajarampuri, Rohan Deshmukh supports self-help group micro-financing, vocational skill workshops, and local entrepreneurship fairs.",
+      "id": 8
+    },
+    {
+      "title": "Urban Infrastructure",
+      "link": "/initiatives/infrastructure-transport-mobility",
+      "intro": "Focused on modernizing neighborhood mobility and civic amenities across Kolhapur, Rohan Deshmukh champions concrete road resurfacing, smart LED street lighting, and flood-resilient stormwater drainage systems.",
+      "id": 9
+    },
+    {
+      "title": "Digital Governance",
+      "link": "/initiatives/digital-governance",
+      "intro": "Bridging the gap between citizens and municipal services, Rohan Deshmukh has introduced 24/7 digital grievance redressal desks and transparent ward-level tracking for everyday public works.\n\n4. Youth Skill Development",
+      "id": 10
+    },
+    {
+      "title": "Youth Skill Development",
+      "link": "/initiatives/youth-skill-development",
+      "intro": "Youth Skill Development",
+      "id": 11
     }
   ]
 }

@@ -1603,7 +1603,206 @@ class UIRenderers {
     if (!isShowcaseRoute) {
       const sectorKey = (pillar && pillar.key) ? pillar.key : slug;
       this.renderSectorSubpage(sectorKey, data.sectorInitiatives, data.settings);
+
+      // Remove legacy hardcoded "Recently Posted" fallback block on dynamic initiative pages
+      const contentContainer = document.querySelector('.sc-jdkVqZ .container, .sectorInitiativesList');
+      if (contentContainer) {
+        contentContainer.querySelectorAll('.sc-jSwlEQ, .bottomWrap, .eduOtherTopicsSection').forEach(el => el.remove());
+
+        // Render "Other Categories" bar below, excluding the currently open page
+        const currentPath = window.location.pathname.toLowerCase().replace(/\/+$/, '').replace(/\/index\.html$/, '');
+        const currentTitleKey = (pillar && pillar.title ? pillar.title : '').trim().toLowerCase();
+        const otherCategories = pillars
+          .filter(p => {
+            const pLink = (p.link || '').toLowerCase().replace(/\/+$/, '').replace(/\/index\.html$/, '');
+            const pKey = (p.key || '').toLowerCase();
+            const pTitle = (p.title || '').trim().toLowerCase();
+            if (pLink && pLink === currentPath) return false;
+            if (pKey && (pKey === s || (pillar && pillar.key && pKey === String(pillar.key).toLowerCase()))) return false;
+            if (currentTitleKey && pTitle === currentTitleKey) return false;
+            return pTitle !== s;
+          })
+          .map(p => {
+            const rawTitle = (p.title || '').trim();
+            const label = rawTitle.toLowerCase() === 'initiative'
+              ? 'Initiatives'
+              : (rawTitle ? rawTitle.charAt(0).toUpperCase() + rawTitle.slice(1) : 'Initiative');
+            return {
+              label,
+              href: p.link || '/index.html#myBlog'
+            };
+          });
+
+        if (otherCategories.length) {
+          const otherSection = document.createElement('div');
+          otherSection.className = 'eduOtherTopicsSection';
+          otherSection.innerHTML = `
+            <h3 class="eduOtherTopicsLabel">Other Categories</h3>
+            <div class="eduOtherTopicsViewport">
+              <div class="eduOtherTopicsRow">
+                ${otherCategories.map(c => `<a href="${this.escapeHtml(c.href)}" class="eduOtherTopicLink">${this.escapeHtml(c.label)}</a>`).join('')}
+              </div>
+            </div>
+          `;
+          contentContainer.appendChild(otherSection);
+          this.bindOtherCategoriesHorizontalScroll(otherSection.querySelector('.eduOtherTopicsRow'));
+        }
+      }
     }
+  }
+
+  /**
+   * 10.45. Smooth Horizontal Trackpad / Wheel / Drag Scroller for "Other Categories"
+   */
+  bindOtherCategoriesHorizontalScroll(row) {
+    if (!row || row.dataset.hScrollBound === '1') return;
+    row.dataset.hScrollBound = '1';
+
+    const viewport = row.closest('.eduOtherTopicsViewport');
+    let targetScroll = row.scrollLeft;
+    let rafId = null;
+    let glideShift = 0;
+
+    // Disable native anchor link drag so pointer drag works directly on top of category text
+    row.querySelectorAll('a').forEach(a => a.setAttribute('draggable', 'false'));
+    row.addEventListener('dragstart', (e) => e.preventDefault());
+
+    if (viewport && !viewport.querySelector('.eduOtherScrollBtn')) {
+      const prevBtn = document.createElement('button');
+      prevBtn.type = 'button';
+      prevBtn.className = 'eduOtherScrollBtn prev';
+      prevBtn.setAttribute('aria-label', 'Scroll categories left');
+      prevBtn.innerHTML = '&#8249;';
+
+      const nextBtn = document.createElement('button');
+      nextBtn.type = 'button';
+      nextBtn.className = 'eduOtherScrollBtn next';
+      nextBtn.setAttribute('aria-label', 'Scroll categories right');
+      nextBtn.innerHTML = '&#8250;';
+
+      viewport.appendChild(prevBtn);
+      viewport.appendChild(nextBtn);
+
+      const scrollByStep = (dir) => {
+        const maxScroll = Math.max(0, row.scrollWidth - row.clientWidth);
+        if (maxScroll <= 2) return;
+        const step = Math.max(180, Math.round(row.clientWidth * 0.58));
+        if (!rafId) targetScroll = row.scrollLeft;
+        targetScroll = Math.max(0, Math.min(maxScroll, targetScroll + dir * step));
+        kickAnimation();
+      };
+
+      prevBtn.addEventListener('click', () => scrollByStep(-1));
+      nextBtn.addEventListener('click', () => scrollByStep(1));
+    }
+
+    const updateEdges = () => {
+      if (!viewport) return;
+      const maxScroll = Math.max(0, row.scrollWidth - row.clientWidth);
+      viewport.classList.toggle('can-scroll-left', row.scrollLeft > 4);
+      viewport.classList.toggle('can-scroll-right', maxScroll > 4 && row.scrollLeft < maxScroll - 4);
+    };
+
+    const setGlideShift = (px) => {
+      glideShift = Math.max(-10, Math.min(10, px));
+      row.style.setProperty('--glide-x', `${glideShift.toFixed(2)}px`);
+    };
+
+    const animateScroll = () => {
+      const diff = targetScroll - row.scrollLeft;
+      if (Math.abs(diff) > 0.4) {
+        row.scrollLeft += diff * 0.22;
+        setGlideShift(-diff * 0.08);
+        updateEdges();
+        rafId = requestAnimationFrame(animateScroll);
+      } else {
+        row.scrollLeft = targetScroll;
+        setGlideShift(0);
+        updateEdges();
+        rafId = null;
+      }
+    };
+
+    const kickAnimation = () => {
+      if (!rafId) {
+        rafId = requestAnimationFrame(animateScroll);
+      }
+    };
+
+    row.addEventListener('wheel', (e) => {
+      const maxScroll = Math.max(0, row.scrollWidth - row.clientWidth);
+      if (maxScroll <= 2) return;
+
+      const isHorizontal = Math.abs(e.deltaX) >= Math.abs(e.deltaY);
+      const rawDelta = isHorizontal ? e.deltaX : e.deltaY;
+      if (!rawDelta) return;
+
+      // Let normal vertical page scroll pass through once at left/right bounds
+      if (!isHorizontal) {
+        const atRightEnd = rawDelta > 0 && targetScroll >= maxScroll - 1;
+        const atLeftEnd = rawDelta < 0 && targetScroll <= 1;
+        if (atRightEnd || atLeftEnd) return;
+      }
+
+      e.preventDefault();
+      if (!rafId) targetScroll = row.scrollLeft;
+      targetScroll = Math.max(0, Math.min(maxScroll, targetScroll + rawDelta));
+      kickAnimation();
+    }, { passive: false });
+
+    let isDown = false;
+    let dragged = false;
+    let startX = 0;
+    let startScrollLeft = 0;
+
+    row.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || row.scrollWidth <= row.clientWidth + 2) return;
+      isDown = true;
+      dragged = false;
+      startX = e.clientX;
+      startScrollLeft = row.scrollLeft;
+      targetScroll = row.scrollLeft;
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      row.classList.add('is-dragging');
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!isDown) return;
+      const dx = e.clientX - startX;
+      if (Math.abs(dx) > 5) dragged = true;
+      if (!dragged) return;
+      const maxScroll = Math.max(0, row.scrollWidth - row.clientWidth);
+      row.scrollLeft = Math.max(0, Math.min(maxScroll, startScrollLeft - dx));
+      targetScroll = row.scrollLeft;
+      setGlideShift(dx * 0.04);
+      updateEdges();
+    });
+
+    const endDrag = () => {
+      if (!isDown) return;
+      isDown = false;
+      row.classList.remove('is-dragging');
+      setGlideShift(0);
+      updateEdges();
+    };
+
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
+
+    row.addEventListener('click', (e) => {
+      if (dragged) {
+        e.preventDefault();
+        e.stopPropagation();
+        dragged = false;
+      }
+    }, true);
+
+    row.addEventListener('scroll', updateEdges, { passive: true });
+    window.addEventListener('resize', updateEdges, { passive: true });
+    requestAnimationFrame(updateEdges);
   }
 
   /**
@@ -1668,7 +1867,8 @@ class UIRenderers {
     const footerLinksWrappers = document.querySelectorAll('.footerLinks');
     if (!footerLinksWrappers.length) return;
 
-    const hasPillars = Array.isArray(pillars) && pillars.length > 0;
+    const list = Array.isArray(pillars) ? pillars : [];
+    const hasPillars = list.length > 0;
 
     // Column 1: Base site links (HOME, BLOG, REPORTS, GALLERY)
     const col1Html = `
@@ -1685,42 +1885,22 @@ class UIRenderers {
 
     // Maximum available slots in footer columns (5 in Column 2, 5 in Column 3 = 10 total)
     const MAX_FOOTER_INITIATIVES = 10;
+    const totalPages = Math.max(1, Math.ceil(list.length / MAX_FOOTER_INITIATIVES));
+    const hasPager = list.length > MAX_FOOTER_INITIATIVES;
 
-    // Column 2 & Column 3: Filled dynamically with initiatives if they exist, capped to available places
-    let col2Items = [];
-    let col3Items = [];
+    const buildSliceColumns = (pageIdx) => {
+      const start = pageIdx * MAX_FOOTER_INITIATIVES;
+      const visiblePillars = list.slice(start, start + MAX_FOOTER_INITIATIVES);
+      const firstHalf = visiblePillars.slice(0, 5);
+      const secondHalf = visiblePillars.slice(5, 10);
+      return {
+        col2Items: firstHalf.map(p => `<li><a href="${p.link}">${this.escapeHtml((p.title || '').toUpperCase())}</a></li>`).join(''),
+        col3Items: secondHalf.map(p => `<li><a href="${p.link}">${this.escapeHtml((p.title || '').toUpperCase())}</a></li>`).join('')
+      };
+    };
 
-    if (hasPillars) {
-      // If more initiatives exist than available slots (e.g. 13), only show the first 10
-      const visiblePillars = pillars.slice(0, MAX_FOOTER_INITIATIVES);
-      const half = Math.ceil(visiblePillars.length / 2);
-      const firstHalf = visiblePillars.slice(0, half);
-      const secondHalf = visiblePillars.slice(half);
-
-      col2Items = firstHalf.map(p => `<li><a href="${p.link}">${this.escapeHtml((p.title || '').toUpperCase())}</a></li>`);
-      col3Items = secondHalf.map(p => `<li><a href="${p.link}">${this.escapeHtml((p.title || '').toUpperCase())}</a></li>`);
-    }
-
-    const col2Html = `
-      <div>
-        <ul>
-          ${col2Items.join('')}
-        </ul>
-      </div>
-    `;
-
-    const col3Html = `
-      <div>
-        <ul>
-          ${col3Items.join('')}
-        </ul>
-      </div>
-    `;
-
-    footerLinksWrappers.forEach(wrapper => {
-      wrapper.innerHTML = col1Html + col2Html + col3Html;
-
-      wrapper.querySelectorAll('a').forEach(a => {
+    const bindRealNav = (rootEl) => {
+      rootEl.querySelectorAll('a').forEach(a => {
         a.addEventListener('click', (e) => {
           const href = a.getAttribute('href');
           if (href && !href.startsWith('#')) {
@@ -1730,6 +1910,80 @@ class UIRenderers {
           }
         });
       });
+    };
+
+    footerLinksWrappers.forEach(wrapper => {
+      let currentPage = 0;
+      const initial = buildSliceColumns(0);
+
+      const pagerHtml = hasPager
+        ? `
+          <nav class="footerInitiativesPager" aria-label="Footer initiatives pages">
+            <button type="button" class="footerPagerBtn prev" data-footer-dir="-1" aria-label="Previous initiatives">&#8249;</button>
+            <span class="footerPagerCount">1 / ${totalPages}</span>
+            <button type="button" class="footerPagerBtn next" data-footer-dir="1" aria-label="Next initiatives">&#8250;</button>
+          </nav>
+        `
+        : '';
+
+      wrapper.classList.toggle('has-footer-pager', hasPager);
+      wrapper.style.minHeight = '';
+      wrapper.innerHTML = `
+        ${col1Html}
+        <div><ul>${initial.col2Items}</ul></div>
+        <div><ul>${initial.col3Items}</ul></div>
+        ${pagerHtml}
+      `;
+
+      bindRealNav(wrapper);
+
+      if (hasPager) {
+        const cols = wrapper.querySelectorAll(':scope > div');
+        // Lock Page 1 dimensions on desktop so switching pages replaces initiatives cleanly with zero layout jump
+        requestAnimationFrame(() => {
+          if (window.innerWidth > 768) {
+            if (wrapper.offsetHeight > 0) {
+              wrapper.style.minHeight = `${wrapper.offsetHeight}px`;
+            }
+            cols.forEach(col => {
+              if (col.offsetWidth > 0) {
+                col.style.minWidth = `${col.offsetWidth}px`;
+              }
+            });
+          }
+        });
+
+        const countEl = wrapper.querySelector('.footerPagerCount');
+        let swapTimer = null;
+
+        wrapper.querySelectorAll('.footerPagerBtn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const dir = Number(btn.getAttribute('data-footer-dir')) || 1;
+            currentPage = (currentPage + dir + totalPages) % totalPages;
+            const nextSlice = buildSliceColumns(currentPage);
+
+            if (swapTimer) clearTimeout(swapTimer);
+            wrapper.classList.add('is-swapping');
+
+            swapTimer = setTimeout(() => {
+              const ul2 = cols[1] && cols[1].querySelector('ul');
+              const ul3 = cols[2] && cols[2].querySelector('ul');
+              if (ul2) {
+                ul2.innerHTML = nextSlice.col2Items;
+                bindRealNav(ul2);
+              }
+              if (ul3) {
+                ul3.innerHTML = nextSlice.col3Items;
+                bindRealNav(ul3);
+              }
+              if (countEl) {
+                countEl.textContent = `${currentPage + 1} / ${totalPages}`;
+              }
+              wrapper.classList.remove('is-swapping');
+            }, 130);
+          });
+        });
+      }
     });
   }
 
