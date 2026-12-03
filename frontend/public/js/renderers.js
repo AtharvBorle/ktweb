@@ -385,8 +385,9 @@ class UIRenderers {
       const names = document.querySelectorAll('.candidateNameText, .leaderWrap h1, .brand h2, .mobileDrawerHeader h3, .desc h4, .bottom .left');
       names.forEach(el => {
         if (!el.innerText.includes('Admin') && !el.classList.contains('no-replace')) {
-          if (el.tagName.toLowerCase() === 'h4') el.innerText = s.candidateName;
-          else if (el.classList.contains('left') && el.closest('.bottom')) {
+          if (el.tagName.toLowerCase() === 'h4' || el.closest('.mobileDrawerHeader')) {
+            el.innerText = s.candidateName;
+          } else if (el.classList.contains('left') && el.closest('.bottom')) {
             el.innerText = `${s.candidateName} © ${new Date().getFullYear()} ALL RIGHTS RESERVED.`;
           }
         }
@@ -549,7 +550,8 @@ class UIRenderers {
     }
 
     const heroBio = document.querySelector('.heroContent p, .bannerText p, .leaderWrap > p');
-    if (heroBio && h.heroBio) heroBio.innerText = h.heroBio;
+    const resolvedBio = (s.shortBio && s.shortBio.trim() !== '') ? s.shortBio : h.heroBio;
+    if (heroBio && resolvedBio) heroBio.innerText = resolvedBio;
 
     // Hero Portrait Cutout (Strictly first child of imgWrap, preserving .btnImgWrap img)
     const heroPortraitImgs = document.querySelectorAll('.leaderWrap .right.desktop .imgWrap > img:first-child, .leaderWrap .right.mobile .imgWrap > img:first-child, .right.desktop .imgWrap > img:first-child, .right.mobile .imgWrap > img:first-child');
