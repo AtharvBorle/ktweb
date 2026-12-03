@@ -26,7 +26,11 @@ class ContentService {
 
   async updateSettings(settingsData) {
     const sanitized = sanitizer.sanitizeObject(settingsData);
-    return dataRepo.updateSettings(sanitized);
+    const updated = dataRepo.updateSettings(sanitized);
+    if (typeof sanitized.shortBio === 'string' && sanitized.shortBio.trim() !== '') {
+      dataRepo.updateHero({ heroBio: sanitized.shortBio.trim() });
+    }
+    return updated;
   }
 
   // --- Hero Section ---
@@ -36,7 +40,11 @@ class ContentService {
 
   async updateHero(heroData) {
     const sanitized = sanitizer.sanitizeObject(heroData);
-    return dataRepo.updateHero(sanitized);
+    const updated = dataRepo.updateHero(sanitized);
+    if (typeof sanitized.heroBio === 'string' && sanitized.heroBio.trim() !== '') {
+      dataRepo.updateSettings({ shortBio: sanitized.heroBio.trim() });
+    }
+    return updated;
   }
 
   // --- Organization / BJYM ---

@@ -224,7 +224,6 @@ function setupFormSubmissions() {
       const payload = {
         candidateName: window.adminUI.getVal('settingCandidateName'),
         designation: window.adminUI.getVal('settingDesignation'),
-        constituency: window.adminUI.getVal('settingConstituency'),
         votesCount: window.adminUI.getVal('settingVotesCount'),
         votesDescription: window.adminUI.getVal('settingVotesDescription'),
         shortBio: window.adminUI.getVal('settingShortBio'),
@@ -260,7 +259,6 @@ function setupFormSubmissions() {
       e.preventDefault();
       const payload = {
         headline: window.adminUI.getVal('heroHeadlineInput'),
-        subheadline: window.adminUI.getVal('heroSubheadlineInput'),
         heroBio: window.adminUI.getVal('heroBioInput'),
         heroPortrait: window.adminUI.getVal('heroPortraitPath'),
         heroBackground: window.adminUI.getVal('heroBgPath'),

@@ -289,7 +289,6 @@ class AdminUIManager {
       const s = data.settings;
       this.setVal('settingCandidateName', s.candidateName);
       this.setVal('settingDesignation', s.designation);
-      this.setVal('settingConstituency', s.constituency);
       this.setVal('votesCount', s.votesCount);
       this.setVal('settingVotesCount', s.votesCount);
       this.setVal('settingVotesDescription', s.votesDescription);
@@ -364,7 +363,6 @@ class AdminUIManager {
     if (data.hero) {
       const h = data.hero;
       this.setVal('heroHeadlineInput', h.headline);
-      this.setVal('heroSubheadlineInput', h.subheadline);
       this.setVal('heroBioInput', h.heroBio);
       this.setVal('reportCardPdfPath', h.reportCardPdf);
 

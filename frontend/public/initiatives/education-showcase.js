@@ -1035,6 +1035,7 @@
       var mapped = pillars
         .filter(function (p) {
           var link = (p.link || '').toLowerCase().replace(/\/+$/, '').replace(/\/index\.html$/, '');
+          if (link && link === rawPath) return false;
           var mappedKey = ROUTE_MAP[link];
           if (mappedKey) return mappedKey !== activeCategoryKey;
           var titleKey = (p.title || '').trim().toLowerCase();
@@ -1478,8 +1479,15 @@
 
         '<div class="eduOtherTopicsSection">' +
           '<h3 class="eduOtherTopicsLabel">Other Categories</h3>' +
-          '<div class="eduOtherTopicsRow">' + otherCategoriesHtml + '</div>' +
+          '<div class="eduOtherTopicsViewport">' +
+            '<div class="eduOtherTopicsRow">' + otherCategoriesHtml + '</div>' +
+          '</div>' +
         '</div>';
+
+      var otherRow = root.querySelector('.eduOtherTopicsRow');
+      if (otherRow && window.uiRenderers && typeof window.uiRenderers.bindOtherCategoriesHorizontalScroll === 'function') {
+        window.uiRenderers.bindOtherCategoriesHorizontalScroll(otherRow);
+      }
 
       var nextList = root.querySelector('.eduSimpleList');
       if (nextList) nextList.scrollTop = savedListScroll;
