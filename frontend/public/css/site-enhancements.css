@@ -2298,9 +2298,10 @@ header.cttLvF {
   color: #ffffff !important;
 }
 
-/* 19. Sidebar & Subpage Hero Social Media Icons Brand-Color Hover Fill Reveal (Zero Layout Change at Rest) */
+/* 19. Sidebar, Subpage Hero & Footer Social Media Icons Brand-Color Hover Fill Reveal (Zero Layout Change at Rest) */
 .sNxBf .socialMedia a.socialColorLink,
-.mediaSplit .media a.socialColorLink {
+.mediaSplit .media a.socialColorLink,
+footer .socialMedia a.socialColorLink {
   position: relative !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -2309,7 +2310,8 @@ header.cttLvF {
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease !important;
 }
 
-.mediaSplit .media a.socialColorLink::after {
+.mediaSplit .media a.socialColorLink::after,
+footer .socialMedia a.socialColorLink::after {
   content: '';
   position: absolute;
   inset: -5px;
@@ -2322,38 +2324,57 @@ header.cttLvF {
 }
 
 .mediaSplit .media a.socialColorLink:hover,
-.mediaSplit .media a.socialColorLink:focus-visible {
+.mediaSplit .media a.socialColorLink:focus-visible,
+footer .socialMedia a.socialColorLink:hover,
+footer .socialMedia a.socialColorLink:focus-visible {
   transform: translateY(-2px);
 }
 
+.mediaSplit .media a.socialColorLink.social-instagram:hover::after,
+.mediaSplit .media a.socialColorLink.social-instagram:focus-visible::after,
+footer .socialMedia a.socialColorLink.social-instagram:hover::after,
+footer .socialMedia a.socialColorLink.social-instagram:focus-visible::after {
+  opacity: 0.78;
+  transform: scale(1.06);
+  border-color: #d6249f;
+}
+
 .mediaSplit .media a.socialColorLink.social-facebook:hover::after,
-.mediaSplit .media a.socialColorLink.social-facebook:focus-visible::after {
+.mediaSplit .media a.socialColorLink.social-facebook:focus-visible::after,
+footer .socialMedia a.socialColorLink.social-facebook:hover::after,
+footer .socialMedia a.socialColorLink.social-facebook:focus-visible::after {
   opacity: 0.72;
   transform: scale(1.06);
   border-color: #1877F2;
 }
 
 .mediaSplit .media a.socialColorLink.social-twitter:hover::after,
-.mediaSplit .media a.socialColorLink.social-twitter:focus-visible::after {
+.mediaSplit .media a.socialColorLink.social-twitter:focus-visible::after,
+footer .socialMedia a.socialColorLink.social-twitter:hover::after,
+footer .socialMedia a.socialColorLink.social-twitter:focus-visible::after {
   opacity: 0.72;
   transform: scale(1.06);
   border-color: #1DA1F2;
 }
 
 .mediaSplit .media a.socialColorLink.social-linkedin:hover::after,
-.mediaSplit .media a.socialColorLink.social-linkedin:focus-visible::after {
+.mediaSplit .media a.socialColorLink.social-linkedin:focus-visible::after,
+footer .socialMedia a.socialColorLink.social-linkedin:hover::after,
+footer .socialMedia a.socialColorLink.social-linkedin:focus-visible::after {
   opacity: 0.72;
   transform: scale(1.06);
   border-color: #0A66C2;
 }
 
 .sNxBf .socialMedia a.socialColorLink img,
-.mediaSplit .media a.socialColorLink img {
+.mediaSplit .media a.socialColorLink img,
+footer .socialMedia a.socialColorLink img {
   transition: opacity 0.25s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
 .sNxBf .socialMedia a.socialColorLink .socialBrandOverlay,
-.mediaSplit .media a.socialColorLink .socialBrandOverlay {
+.mediaSplit .media a.socialColorLink .socialBrandOverlay,
+footer .socialMedia a.socialColorLink .socialBrandOverlay {
   position: absolute !important;
   top: 50% !important;
   left: 50% !important;
@@ -2369,42 +2390,49 @@ header.cttLvF {
   transition: opacity 0.26s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease !important;
 }
 
-.mediaSplit .media a.socialColorLink .socialBrandOverlay {
+.mediaSplit .media a.socialColorLink .socialBrandOverlay,
+footer .socialMedia a.socialColorLink .socialBrandOverlay {
   width: 40px !important;
   height: 40px !important;
 }
 
-.mediaSplit .media a.socialColorLink .socialBrandOverlay svg {
+.mediaSplit .media a.socialColorLink .socialBrandOverlay svg,
+footer .socialMedia a.socialColorLink .socialBrandOverlay svg {
   width: 19px;
   height: 19px;
 }
 
 .sNxBf .socialMedia a.socialColorLink.social-instagram .socialBrandOverlay,
-.mediaSplit .media a.socialColorLink.social-instagram .socialBrandOverlay {
+.mediaSplit .media a.socialColorLink.social-instagram .socialBrandOverlay,
+footer .socialMedia a.socialColorLink.social-instagram .socialBrandOverlay {
   background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285AEB 90%) !important;
   box-shadow: inset 0 0 0 1px rgba(214, 36, 159, 0.2), 0 0 0 rgba(214, 36, 159, 0);
 }
 
 .sNxBf .socialMedia a.socialColorLink.social-facebook .socialBrandOverlay,
-.mediaSplit .media a.socialColorLink.social-facebook .socialBrandOverlay {
+.mediaSplit .media a.socialColorLink.social-facebook .socialBrandOverlay,
+footer .socialMedia a.socialColorLink.social-facebook .socialBrandOverlay {
   background: transparent !important;
   box-shadow: inset 0 0 0 1px #1877F2;
 }
 
 .sNxBf .socialMedia a.socialColorLink.social-twitter .socialBrandOverlay,
-.mediaSplit .media a.socialColorLink.social-twitter .socialBrandOverlay {
+.mediaSplit .media a.socialColorLink.social-twitter .socialBrandOverlay,
+footer .socialMedia a.socialColorLink.social-twitter .socialBrandOverlay {
   background: transparent !important;
   box-shadow: inset 0 0 0 1px #1DA1F2;
 }
 
 .sNxBf .socialMedia a.socialColorLink.social-youtube .socialBrandOverlay,
-.mediaSplit .media a.socialColorLink.social-youtube .socialBrandOverlay {
+.mediaSplit .media a.socialColorLink.social-youtube .socialBrandOverlay,
+footer .socialMedia a.socialColorLink.social-youtube .socialBrandOverlay {
   background: transparent !important;
   box-shadow: inset 0 0 0 1px #FF0000;
 }
 
 .sNxBf .socialMedia a.socialColorLink.social-linkedin .socialBrandOverlay,
-.mediaSplit .media a.socialColorLink.social-linkedin .socialBrandOverlay {
+.mediaSplit .media a.socialColorLink.social-linkedin .socialBrandOverlay,
+footer .socialMedia a.socialColorLink.social-linkedin .socialBrandOverlay {
   background: transparent !important;
   box-shadow: inset 0 0 0 1px #0A66C2;
 }
@@ -2412,7 +2440,9 @@ header.cttLvF {
 .sNxBf .socialMedia a.socialColorLink:hover img,
 .sNxBf .socialMedia a.socialColorLink:focus-visible img,
 .mediaSplit .media a.socialColorLink:hover img,
-.mediaSplit .media a.socialColorLink:focus-visible img {
+.mediaSplit .media a.socialColorLink:focus-visible img,
+footer .socialMedia a.socialColorLink:hover img,
+footer .socialMedia a.socialColorLink:focus-visible img {
   opacity: 0 !important;
   transform: scale(0.8) !important;
 }
@@ -2420,49 +2450,64 @@ header.cttLvF {
 .sNxBf .socialMedia a.socialColorLink:hover .socialBrandOverlay,
 .sNxBf .socialMedia a.socialColorLink:focus-visible .socialBrandOverlay,
 .mediaSplit .media a.socialColorLink:hover .socialBrandOverlay,
-.mediaSplit .media a.socialColorLink:focus-visible .socialBrandOverlay {
+.mediaSplit .media a.socialColorLink:focus-visible .socialBrandOverlay,
+footer .socialMedia a.socialColorLink:hover .socialBrandOverlay,
+footer .socialMedia a.socialColorLink:focus-visible .socialBrandOverlay {
   opacity: 1 !important;
   transform: translate(-50%, -50%) scale(1.08) !important;
 }
 
 .mediaSplit .media a.socialColorLink:hover .socialBrandOverlay,
-.mediaSplit .media a.socialColorLink:focus-visible .socialBrandOverlay {
+.mediaSplit .media a.socialColorLink:focus-visible .socialBrandOverlay,
+footer .socialMedia a.socialColorLink:hover .socialBrandOverlay,
+footer .socialMedia a.socialColorLink:focus-visible .socialBrandOverlay {
   transform: translate(-50%, -50%) scale(1) !important;
 }
 
 .sNxBf .socialMedia a.socialColorLink.social-instagram:hover .socialBrandOverlay,
-.sNxBf .socialMedia a.socialColorLink.social-instagram:focus-visible .socialBrandOverlay {
+.sNxBf .socialMedia a.socialColorLink.social-instagram:focus-visible .socialBrandOverlay,
+footer .socialMedia a.socialColorLink.social-instagram:hover .socialBrandOverlay,
+footer .socialMedia a.socialColorLink.social-instagram:focus-visible .socialBrandOverlay {
   box-shadow: 0 6px 14px rgba(214, 36, 159, 0.38) !important;
 }
 
 .sNxBf .socialMedia a.socialColorLink.social-facebook:hover .socialBrandOverlay,
 .sNxBf .socialMedia a.socialColorLink.social-facebook:focus-visible .socialBrandOverlay,
 .mediaSplit .media a.socialColorLink.social-facebook:hover .socialBrandOverlay,
-.mediaSplit .media a.socialColorLink.social-facebook:focus-visible .socialBrandOverlay {
+.mediaSplit .media a.socialColorLink.social-facebook:focus-visible .socialBrandOverlay,
+footer .socialMedia a.socialColorLink.social-facebook:hover .socialBrandOverlay,
+footer .socialMedia a.socialColorLink.social-facebook:focus-visible .socialBrandOverlay {
   box-shadow: inset 0 0 0 40px #1877F2, 0 6px 14px rgba(24, 119, 242, 0.36) !important;
 }
 
 .sNxBf .socialMedia a.socialColorLink.social-twitter:hover .socialBrandOverlay,
 .sNxBf .socialMedia a.socialColorLink.social-twitter:focus-visible .socialBrandOverlay,
 .mediaSplit .media a.socialColorLink.social-twitter:hover .socialBrandOverlay,
-.mediaSplit .media a.socialColorLink.social-twitter:focus-visible .socialBrandOverlay {
+.mediaSplit .media a.socialColorLink.social-twitter:focus-visible .socialBrandOverlay,
+footer .socialMedia a.socialColorLink.social-twitter:hover .socialBrandOverlay,
+footer .socialMedia a.socialColorLink.social-twitter:focus-visible .socialBrandOverlay {
   box-shadow: inset 0 0 0 40px #1DA1F2, 0 6px 14px rgba(29, 161, 242, 0.36) !important;
 }
 
 .sNxBf .socialMedia a.socialColorLink.social-youtube:hover .socialBrandOverlay,
-.sNxBf .socialMedia a.socialColorLink.social-youtube:focus-visible .socialBrandOverlay {
-  box-shadow: inset 0 0 0 30px #FF0000, 0 6px 14px rgba(255, 0, 0, 0.34) !important;
+.sNxBf .socialMedia a.socialColorLink.social-youtube:focus-visible .socialBrandOverlay,
+footer .socialMedia a.socialColorLink.social-youtube:hover .socialBrandOverlay,
+footer .socialMedia a.socialColorLink.social-youtube:focus-visible .socialBrandOverlay {
+  box-shadow: inset 0 0 0 40px #FF0000, 0 6px 14px rgba(255, 0, 0, 0.34) !important;
 }
 
 .sNxBf .socialMedia a.socialColorLink.social-linkedin:hover .socialBrandOverlay,
 .sNxBf .socialMedia a.socialColorLink.social-linkedin:focus-visible .socialBrandOverlay,
 .mediaSplit .media a.socialColorLink.social-linkedin:hover .socialBrandOverlay,
-.mediaSplit .media a.socialColorLink.social-linkedin:focus-visible .socialBrandOverlay {
+.mediaSplit .media a.socialColorLink.social-linkedin:focus-visible .socialBrandOverlay,
+footer .socialMedia a.socialColorLink.social-linkedin:hover .socialBrandOverlay,
+footer .socialMedia a.socialColorLink.social-linkedin:focus-visible .socialBrandOverlay {
   box-shadow: inset 0 0 0 40px #0A66C2, 0 6px 14px rgba(10, 102, 194, 0.36) !important;
 }
 
 .sNxBf .socialMedia a.socialColorLink:focus-visible,
-.mediaSplit .media a.socialColorLink:focus-visible {
+.mediaSplit .media a.socialColorLink:focus-visible,
+footer .socialMedia a.socialColorLink:focus-visible {
   outline: none;
 }
 
