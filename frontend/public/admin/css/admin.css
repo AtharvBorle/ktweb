@@ -860,6 +860,76 @@ input:checked + .slider:before {
   transform: translateX(24px);
 }
 
+/* Constituency Initiatives Active/Inactive Table & Form Controls */
+.switch.pillarSwitch {
+  width: 44px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.switch.pillarSwitch .slider {
+  border-radius: 24px;
+}
+
+.switch.pillarSwitch .slider:before {
+  width: 16px;
+  height: 16px;
+  left: 4px;
+  bottom: 4px;
+}
+
+.switch.pillarSwitch input:checked + .slider:before {
+  transform: translateX(20px);
+}
+
+.pillarStatusWrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.pillarStatusBadge {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+
+.pillarStatusBadge.is-active {
+  background: #dcfce7;
+  color: #15803d;
+  border: 1px solid #86efac;
+}
+
+.pillarStatusBadge.is-inactive {
+  background: #f1f5f9;
+  color: #64748b;
+  border: 1px solid #cbd5e1;
+}
+
+.pillarFormToggleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 12px 16px;
+}
+
+tr.pillarRowInactive {
+  background: #f8fafc;
+}
+
+tr.pillarRowInactive td:not(.pillarStatusCell):not(.pillarActionsCell) {
+  opacity: 0.55;
+}
+
 .visibilityGrid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));

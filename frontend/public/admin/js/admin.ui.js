@@ -442,26 +442,40 @@ class AdminUIManager {
   renderInitiativePillarsTable(items) {
     const tbody = document.getElementById('pillarsTableBody');
     const titleEl = document.getElementById('pillarsSectionTitle');
-    const count = (items || []).length;
+    const list = Array.isArray(items) ? items : [];
+    const count = list.length;
+    const activeCount = list.filter(item => item && item.active !== false).length;
     if (titleEl) {
-      titleEl.innerText = `Active Initiatives & Page Intros (${count})`;
+      titleEl.innerText = `Constituency Initiatives & Page Intros (${activeCount} active / ${count} total)`;
     }
     if (!tbody) return;
     if (count === 0) {
-      tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: #888; padding: 25px;">No initiatives published yet. Create one above!</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: #888; padding: 25px;">No initiatives published yet. Create one above!</td></tr>';
       return;
     }
-    tbody.innerHTML = items.map(item => `
-      <tr>
+    tbody.innerHTML = list.map(item => {
+      const isActive = item.active !== false;
+      return `
+      <tr class="${isActive ? '' : 'pillarRowInactive'}">
         <td><strong>${this.escapeHtml(item.title)}</strong></td>
         <td><a href="${item.link}" target="_blank" style="color: #4f46e5; text-decoration: underline; font-weight: 500;">${this.escapeHtml(item.link)}</a></td>
         <td style="font-size: 13px; color: #475569; line-height: 1.4;">${this.escapeHtml(item.intro || '').substring(0, 140)}${(item.intro && item.intro.length > 140) ? '...' : ''}</td>
-        <td>
+        <td class="pillarStatusCell">
+          <div class="pillarStatusWrap">
+            <label class="switch pillarSwitch" title="${isActive ? 'Deactivate (Hide from website)' : 'Activate (Show on website)'}">
+              <input type="checkbox" class="pillarActiveToggle" data-id="${item.id}" ${isActive ? 'checked' : ''} aria-label="Toggle active status for ${this.escapeHtml(item.title)}" />
+              <span class="slider"></span>
+            </label>
+            <span class="pillarStatusBadge ${isActive ? 'is-active' : 'is-inactive'}">${isActive ? 'Active' : 'Inactive'}</span>
+          </div>
+        </td>
+        <td class="pillarActionsCell">
           <button class="btn btn-sm btn-outline editPillarBtn" data-id="${item.id}" type="button">Edit</button>
           <button class="btn btn-sm btn-danger deletePillarBtn" data-id="${item.id}" type="button">Delete</button>
         </td>
       </tr>
-    `).join('');
+    `;
+    }).join('');
   }
 
 
