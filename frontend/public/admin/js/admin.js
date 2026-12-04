@@ -58,7 +58,6 @@ async function refreshAdminData() {
     const blogTopicsCount = (res.data.sectorInitiatives || []).filter(s => blogSectorSet.has(window.adminUI.normalizeSectorKey(s.sector))).length;
     setStat('statSectorTopics', blogTopicsCount);
     setStat('statInitiatives', res.data.initiativePillars ? res.data.initiativePillars.length : 0);
-    setStat('statBlogs', res.data.blogs ? res.data.blogs.length : 0);
     setStat('statGallery', res.data.gallery ? res.data.gallery.length : 0);
   }
 
@@ -68,14 +67,6 @@ async function refreshAdminData() {
     const el = document.getElementById('statMessages');
     if (el) el.innerText = msgRes.data.length;
     window.adminUI.renderMessagesTable(msgRes.data);
-  }
-
-  // Load Categories
-  const catRes = await window.adminService.getCategories();
-  if (catRes.success && catRes.data) {
-    window.adminUI.currentCategories = catRes.data;
-    window.adminUI.populateCategoryDropdowns(catRes.data);
-    window.adminUI.renderCategoriesTable(catRes.data);
   }
 
   // Check Security Status (Default Password Active Alert)
@@ -490,33 +481,6 @@ function setupFormSubmissions() {
         await refreshAdminData();
       } else {
         alert(res.message || 'Failed to save BJYM section');
-      }
-    });
-  }
-
-  // Blogs Form
-  const blogForm = document.getElementById('blogForm');
-  if (blogForm) {
-    blogForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const payload = {
-        id: window.adminUI.getVal('blogId'),
-        title: window.adminUI.getVal('blogTitle'),
-        category: window.adminUI.getVal('blogCategory'),
-        excerpt: window.adminUI.getVal('blogExcerpt'),
-        content: window.adminUI.getVal('blogContent'),
-        image: window.adminUI.getVal('blogImagePath')
-      };
-
-      const res = await window.adminService.saveBlog(payload);
-      if (res.success) {
-        alert('Blog post published!');
-        blogForm.reset();
-        window.adminUI.setVal('blogId', '');
-        window.removeUploadedImage('blogImagePath', 'blogImagePreview', 'blogImageFile');
-        await refreshAdminData();
-      } else {
-        alert(res.message || 'Error publishing blog post');
       }
     });
   }
@@ -1497,38 +1461,6 @@ function setupFormSubmissions() {
     });
   }
 
-  // Category Form
-  const categoryForm = document.getElementById('categoryForm');
-  if (categoryForm) {
-    categoryForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const payload = {
-        id: window.adminUI.getVal('categoryId'),
-        name: window.adminUI.getVal('categoryName')
-      };
-      const res = await window.adminService.saveCategory(payload);
-      if (res.success) {
-        alert('Category saved successfully!');
-        categoryForm.reset();
-        window.adminUI.setVal('categoryId', '');
-        const cancelBtn = document.getElementById('btnCancelCategory');
-        if (cancelBtn) cancelBtn.style.display = 'none';
-        await refreshAdminData();
-      } else {
-        alert(res.message || 'Error saving category');
-      }
-    });
-
-    const cancelCatBtn = document.getElementById('btnCancelCategory');
-    if (cancelCatBtn) {
-      cancelCatBtn.addEventListener('click', () => {
-        categoryForm.reset();
-        window.adminUI.setVal('categoryId', '');
-        cancelCatBtn.style.display = 'none';
-      });
-    }
-  }
-
   // Contact Form Notification Email Form
   const notificationEmailForm = document.getElementById('notificationEmailForm');
   if (notificationEmailForm) {
@@ -1897,34 +1829,6 @@ function setupTableEventDelegation() {
       }
     }
 
-    // Delete Blog
-    if (target.classList.contains('deleteBlogBtn')) {
-      const id = target.getAttribute('data-id');
-      if (confirm(`Delete blog post #${id}?`)) {
-        await window.adminService.deleteBlog(id);
-        await refreshAdminData();
-      }
-    }
-
-    // Edit Blog
-    if (target.classList.contains('editBlogBtn')) {
-      const id = target.getAttribute('data-id');
-      const item = (window.adminUI.currentData.blogs || []).find(b => String(b.id) === String(id));
-      if (item) {
-        window.adminUI.setVal('blogId', item.id);
-        window.adminUI.setVal('blogTitle', item.title);
-        window.adminUI.setVal('blogCategory', item.category);
-        window.adminUI.setVal('blogExcerpt', item.excerpt);
-        window.adminUI.setVal('blogContent', item.content);
-        window.adminUI.setVal('blogImagePath', item.image || '');
-        window.adminUI.setPreview('blogImagePreview', item.image || '');
-        const form = document.getElementById('blogForm');
-        if (form) form.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        const titleIn = document.getElementById('blogTitle');
-        if (titleIn) titleIn.focus();
-      }
-    }
-
     // Delete Gallery
     const deleteGalleryBtn = e.target.closest('.deleteGalleryBtn');
     if (deleteGalleryBtn) {
@@ -2029,27 +1933,6 @@ function setupTableEventDelegation() {
         if (nEl) nEl.innerText = card.pdfUrl;
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
-    }
-
-    // Delete Category
-    if (target.classList.contains('deleteCategoryBtn')) {
-      const id = target.getAttribute('data-id');
-      if (confirm(`Delete category #${id}?`)) {
-        await window.adminService.deleteCategory(id);
-        await refreshAdminData();
-      }
-    }
-
-    // Edit Category
-    if (target.classList.contains('editCategoryBtn')) {
-      const id = Number(target.getAttribute('data-id'));
-      const name = target.getAttribute('data-name');
-      window.adminUI.setVal('categoryId', id);
-      window.adminUI.setVal('categoryName', name);
-      const cancelBtn = document.getElementById('btnCancelCategory');
-      if (cancelBtn) cancelBtn.style.display = 'inline-block';
-      const catForm = document.getElementById('categoryForm');
-      if (catForm) catForm.scrollIntoView({ behavior: 'smooth' });
     }
   });
 }
