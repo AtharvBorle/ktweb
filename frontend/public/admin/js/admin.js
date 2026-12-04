@@ -31,6 +31,7 @@ async function initializeAdminApp() {
   setupFormSubmissions();
   setupTableEventDelegation();
   setupQrGenerator();
+  setupGalleryPreviewModal();
 
   // Check login state
   const authRes = await window.adminService.checkAuth();
@@ -2018,4 +2019,81 @@ function setupQrGenerator() {
       }
     });
   }
+}
+
+// 5. Gallery Photos & Videos Lightbox Preview Modal
+function setupGalleryPreviewModal() {
+  const modal = document.getElementById('galleryPreviewModal');
+  const backdrop = document.getElementById('galleryPreviewBackdrop');
+  const closeBtn = document.getElementById('galleryPreviewCloseBtn');
+  const mediaWrap = document.getElementById('galleryPreviewMediaWrap');
+  const titleEl = document.getElementById('galleryPreviewTitle');
+  const badgeEl = document.getElementById('galleryPreviewTypeBadge');
+  if (!modal || !closeBtn || !mediaWrap) return;
+
+  let closeTimer = null;
+
+  const closePreview = () => {
+    if (!modal.classList.contains('is-open')) return;
+    modal.classList.remove('is-visible');
+    modal.setAttribute('aria-hidden', 'true');
+    const vid = mediaWrap.querySelector('video');
+    if (vid) {
+      try { vid.pause(); } catch (err) {}
+    }
+    if (closeTimer) clearTimeout(closeTimer);
+    closeTimer = setTimeout(() => {
+      modal.classList.remove('is-open');
+      mediaWrap.innerHTML = '';
+    }, 220);
+  };
+
+  const openPreview = (type, src, title) => {
+    if (!src) return;
+    if (closeTimer) clearTimeout(closeTimer);
+
+    mediaWrap.innerHTML = '';
+    if (type === 'video') {
+      const videoEl = document.createElement('video');
+      videoEl.src = src;
+      videoEl.controls = true;
+      videoEl.autoplay = true;
+      videoEl.playsInline = true;
+      mediaWrap.appendChild(videoEl);
+    } else {
+      const imgEl = document.createElement('img');
+      imgEl.src = src;
+      imgEl.alt = title || 'Gallery Preview';
+      mediaWrap.appendChild(imgEl);
+    }
+
+    if (titleEl) titleEl.innerText = title || (type === 'video' ? 'Gallery Video' : 'Gallery Image');
+    if (badgeEl) badgeEl.innerText = type === 'video' ? 'VIDEO' : 'IMAGE';
+
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+    void modal.offsetWidth;
+    requestAnimationFrame(() => {
+      modal.classList.add('is-visible');
+      closeBtn.focus({ preventScroll: true });
+    });
+  };
+
+  document.addEventListener('click', (e) => {
+    const trigger = e.target.closest('.galleryPreviewTrigger, .galleryPreviewLinkBtn');
+    if (!trigger) return;
+    e.preventDefault();
+    const type = trigger.getAttribute('data-preview-type') || 'image';
+    const src = trigger.getAttribute('data-preview-src') || '';
+    const title = trigger.getAttribute('data-preview-title') || '';
+    openPreview(type, src, title);
+  });
+
+  closeBtn.addEventListener('click', closePreview);
+  if (backdrop) backdrop.addEventListener('click', closePreview);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal.classList.contains('is-open')) {
+      closePreview();
+    }
+  });
 }
