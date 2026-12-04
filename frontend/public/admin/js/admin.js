@@ -2024,7 +2024,6 @@ function setupQrGenerator() {
 // 5. Gallery Photos & Videos Lightbox Preview Modal
 function setupGalleryPreviewModal() {
   const modal = document.getElementById('galleryPreviewModal');
-  const backdrop = document.getElementById('galleryPreviewBackdrop');
   const closeBtn = document.getElementById('galleryPreviewCloseBtn');
   const mediaWrap = document.getElementById('galleryPreviewMediaWrap');
   const titleEl = document.getElementById('galleryPreviewTitle');
@@ -2090,10 +2089,4 @@ function setupGalleryPreviewModal() {
   });
 
   closeBtn.addEventListener('click', closePreview);
-  if (backdrop) backdrop.addEventListener('click', closePreview);
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && modal.classList.contains('is-open')) {
-      closePreview();
-    }
-  });
 }
