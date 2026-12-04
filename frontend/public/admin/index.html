@@ -1296,6 +1296,24 @@
     </div>
   </div>
 
+  <!-- Gallery Media Lightbox Preview Modal -->
+  <div id="galleryPreviewModal" class="galleryPreviewModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="galleryPreviewTitle">
+    <div class="galleryPreviewBackdrop" id="galleryPreviewBackdrop"></div>
+    <div class="galleryPreviewDialog">
+      <button type="button" id="galleryPreviewCloseBtn" class="galleryPreviewCloseBtn" aria-label="Close preview" title="Close (Esc)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+      <div class="galleryPreviewFrame" id="galleryPreviewMediaWrap"></div>
+      <div class="galleryPreviewFooter">
+        <span class="galleryPreviewBadge" id="galleryPreviewTypeBadge">IMAGE</span>
+        <h4 id="galleryPreviewTitle" class="galleryPreviewTitle"></h4>
+      </div>
+    </div>
+  </div>
+
   <script src="js/admin.service.js?v=20261130v1"></script>
   <script src="js/admin.ui.js?v=20261130v1"></script>
   <script src="js/admin.js?v=20261201v1"></script>

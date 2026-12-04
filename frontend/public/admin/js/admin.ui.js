@@ -918,19 +918,20 @@ class AdminUIManager {
         } else {
           previewHtml = `
             <div style="display: flex; align-items: center; gap: 10px;">
-              <div style="position: relative; width: 80px; height: 50px; border-radius: 6px; overflow: hidden; background: #000; flex-shrink: 0; box-shadow: 0 2px 5px rgba(0,0,0,0.15);">
+              <button type="button" class="galleryPreviewTrigger" data-preview-type="video" data-preview-src="${this.escapeHtml(this.bustingUrl(item.url))}" data-preview-title="${this.escapeHtml(item.title || 'Gallery Video')}" title="Preview video">
                 <video src="${this.bustingUrl(item.url)}#t=0.5" preload="metadata" muted style="width: 100%; height: 100%; object-fit: cover; display: block;"></video>
                 <span style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 22px; height: 22px; background: rgba(244, 130, 30, 0.9); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 10px;">▶</span>
-              </div>
-              <a href="${this.bustingUrl(item.url)}" target="_blank" style="font-size: 12px; color: #F4821E; font-weight: 600; text-decoration: underline; word-break: break-all;">Play Video ↗</a>
+              </button>
+              <button type="button" class="galleryPreviewLinkBtn" data-preview-type="video" data-preview-src="${this.escapeHtml(this.bustingUrl(item.url))}" data-preview-title="${this.escapeHtml(item.title || 'Gallery Video')}" style="background: none; border: none; padding: 0; font-size: 12px; color: #F4821E; font-weight: 600; text-decoration: underline; cursor: pointer;">Play Video</button>
             </div>
           `;
         }
       } else {
         previewHtml = `
-          <a href="${this.bustingUrl(item.url)}" target="_blank">
-            <img src="${this.bustingUrl(item.url)}" style="width: 80px; height: 50px; object-fit: cover; border-radius: 6px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); display: block;" onerror="this.style.display='none'"/>
-          </a>
+          <button type="button" class="galleryPreviewTrigger" data-preview-type="image" data-preview-src="${this.escapeHtml(this.bustingUrl(item.url))}" data-preview-title="${this.escapeHtml(item.title || 'Gallery Image')}" title="Preview image">
+            <img src="${this.bustingUrl(item.url)}" class="galleryThumbImg" alt="${this.escapeHtml(item.title || 'Gallery preview')}" onerror="this.style.display='none'"/>
+            <span class="galleryThumbZoomBadge" aria-hidden="true">&#x2922;</span>
+          </button>
         `;
       }
 
