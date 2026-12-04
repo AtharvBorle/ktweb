@@ -2024,9 +2024,12 @@ class UIRenderers {
       const pagerHtml = hasPager
         ? `
           <nav class="footerInitiativesPager" aria-label="Footer initiatives pages">
-            <button type="button" class="footerPagerBtn prev" data-footer-dir="-1" aria-label="Previous initiatives">&#8249;</button>
-            <span class="footerPagerCount">1 / ${totalPages}</span>
-            <button type="button" class="footerPagerBtn next" data-footer-dir="1" aria-label="Next initiatives">&#8250;</button>
+            <button type="button" class="footerPagerBtn prev" data-footer-dir="-1" aria-label="Previous initiatives">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </button>
+            <button type="button" class="footerPagerBtn next" data-footer-dir="1" aria-label="Next initiatives">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
           </nav>
         `
         : '';
@@ -2058,7 +2061,6 @@ class UIRenderers {
           }
         });
 
-        const countEl = wrapper.querySelector('.footerPagerCount');
         let swapTimer = null;
 
         wrapper.querySelectorAll('.footerPagerBtn').forEach(btn => {
@@ -2066,26 +2068,40 @@ class UIRenderers {
             const dir = Number(btn.getAttribute('data-footer-dir')) || 1;
             currentPage = (currentPage + dir + totalPages) % totalPages;
             const nextSlice = buildSliceColumns(currentPage);
+            const ul2 = cols[1] && cols[1].querySelector('ul');
+            const ul3 = cols[2] && cols[2].querySelector('ul');
+            const outX = dir > 0 ? -12 : 12;
+            const inX = dir > 0 ? 12 : -12;
 
             if (swapTimer) clearTimeout(swapTimer);
-            wrapper.classList.add('is-swapping');
+            [ul2, ul3].forEach(ul => {
+              if (!ul) return;
+              ul.style.opacity = '0';
+              ul.style.transform = `translateX(${outX}px)`;
+            });
 
             swapTimer = setTimeout(() => {
-              const ul2 = cols[1] && cols[1].querySelector('ul');
-              const ul3 = cols[2] && cols[2].querySelector('ul');
               if (ul2) {
+                ul2.style.transition = 'none';
                 ul2.innerHTML = nextSlice.col2Items;
                 bindRealNav(ul2);
+                ul2.style.transform = `translateX(${inX}px)`;
+                void ul2.offsetWidth;
+                ul2.style.transition = '';
+                ul2.style.opacity = '1';
+                ul2.style.transform = 'translateX(0)';
               }
               if (ul3) {
+                ul3.style.transition = 'none';
                 ul3.innerHTML = nextSlice.col3Items;
                 bindRealNav(ul3);
+                ul3.style.transform = `translateX(${inX}px)`;
+                void ul3.offsetWidth;
+                ul3.style.transition = '';
+                ul3.style.opacity = '1';
+                ul3.style.transform = 'translateX(0)';
               }
-              if (countEl) {
-                countEl.textContent = `${currentPage + 1} / ${totalPages}`;
-              }
-              wrapper.classList.remove('is-swapping');
-            }, 130);
+            }, 150);
           });
         });
       }
