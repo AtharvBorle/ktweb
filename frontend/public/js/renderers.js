@@ -1825,6 +1825,8 @@ class UIRenderers {
       return;
     }
 
+    this._latestPillars = pillars;
+
     if (section) {
       section.classList.add('has-initiatives');
       section.style.display = '';
@@ -1847,6 +1849,32 @@ class UIRenderers {
       </div>
     `).join('');
 
+    this.applyDynamicInitiativesLayout(section, leftHeader, container, pillars.length);
+
+    if (!this._initiativesResizeBound) {
+      this._initiativesResizeBound = true;
+      window.addEventListener('resize', () => {
+        const sec = document.querySelector('#myBlog, section.sc-jTIKuF, section.sectorLinksSection');
+        const cont = document.querySelector('#myBlog .right, .sc-jTIKuF .right, section.sectorLinksSection .right');
+        const left = document.querySelector('#myBlog .left, .sc-jTIKuF .left');
+        const list = this._latestPillars || [];
+        if (sec && cont && list.length) {
+          this.applyDynamicInitiativesLayout(sec, left, cont, list.length);
+        }
+      }, { passive: true });
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          const sec = document.querySelector('#myBlog, section.sc-jTIKuF, section.sectorLinksSection');
+          const cont = document.querySelector('#myBlog .right, .sc-jTIKuF .right, section.sectorLinksSection .right');
+          const left = document.querySelector('#myBlog .left, .sc-jTIKuF .left');
+          const list = this._latestPillars || [];
+          if (sec && cont && list.length) {
+            this.applyDynamicInitiativesLayout(sec, left, cont, list.length);
+          }
+        });
+      }
+    }
+
     // Force real browser navigation on click to prevent Next.js client router from swallowing navigation
     container.querySelectorAll('a').forEach(a => {
       a.addEventListener('click', (e) => {
@@ -1858,6 +1886,83 @@ class UIRenderers {
         }
       });
     });
+  }
+
+  /**
+   * 10.52. Dynamically scale #myBlog dark surface padding & vertical "Initiatives" heading to match items
+   */
+  applyDynamicInitiativesLayout(section, leftHeader, container, count) {
+    if (!section || !container || !section.classList.contains('has-initiatives')) return;
+
+    const isMobile = window.innerWidth <= 768;
+    const isNarrowMobile = window.innerWidth <= 400;
+
+    // Adapt dark section padding & item spacing cleanly so fewer categories shrink the black area and more expand it
+    let padY = isMobile ? 45 : 100;
+    let itemGap = isMobile ? 30 : 70;
+    if (count <= 1) {
+      padY = isMobile ? 30 : 48;
+      itemGap = 0;
+    } else if (count === 2) {
+      padY = isMobile ? 34 : 58;
+      itemGap = isMobile ? 24 : 42;
+    } else if (count === 3) {
+      padY = isMobile ? 38 : 72;
+      itemGap = isMobile ? 26 : 52;
+    } else if (count <= 5) {
+      padY = isMobile ? 42 : 84;
+      itemGap = isMobile ? 28 : 60;
+    }
+
+    section.style.paddingTop = `${padY}px`;
+    section.style.paddingBottom = `${padY}px`;
+
+    const cards = container.querySelectorAll('.content');
+    cards.forEach((card, idx) => {
+      card.style.marginBottom = idx < cards.length - 1 ? `${itemGap}px` : '0px';
+    });
+
+    const h2 = leftHeader && leftHeader.querySelector('h2');
+    if (!h2) return;
+
+    const rightHeight = container.offsetHeight;
+    const sectionHeight = section.clientHeight;
+    if (!rightHeight || !sectionHeight) return;
+
+    const prevVisibility = h2.style.visibility;
+    h2.style.visibility = 'hidden';
+    h2.style.fontSize = '100px';
+    if (isMobile) h2.style.letterSpacing = '12px';
+
+    const refHeight = h2.getBoundingClientRect().height || 1;
+    const edgeBuffer = isMobile ? 24 : 44;
+    const maxSafeHeight = Math.max(56, sectionHeight - edgeBuffer);
+    const desiredHeight = Math.min(maxSafeHeight, rightHeight + (isMobile ? 16 : 64));
+
+    const maxFont = isNarrowMobile ? 84 : (isMobile ? 115 : 240);
+    const minFont = isNarrowMobile ? 22 : (isMobile ? 28 : 34);
+    let computedSize = Math.max(minFont, Math.min(maxFont, (desiredHeight / refHeight) * 100));
+
+    h2.style.fontSize = `${computedSize.toFixed(1)}px`;
+
+    const rectAfterScale = h2.getBoundingClientRect();
+    if (rectAfterScale.height > maxSafeHeight) {
+      computedSize = Math.max(minFont, computedSize * (maxSafeHeight / rectAfterScale.height) * 0.96);
+      h2.style.fontSize = `${computedSize.toFixed(1)}px`;
+    }
+
+    // Prevent large vertical text from horizontally encroaching into right-hand category list
+    const rightLeftEdge = container.getBoundingClientRect().left;
+    const rectNow = h2.getBoundingClientRect();
+    if (rectNow.width > 0 && rectNow.right > rightLeftEdge - 14) {
+      const maxAllowWidth = Math.max(36, rightLeftEdge - rectNow.left - 18);
+      if (rectNow.width > maxAllowWidth) {
+        computedSize = Math.max(minFont, computedSize * (maxAllowWidth / rectNow.width));
+        h2.style.fontSize = `${computedSize.toFixed(1)}px`;
+      }
+    }
+
+    h2.style.visibility = prevVisibility || '';
   }
 
   /**

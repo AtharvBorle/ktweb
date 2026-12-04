@@ -1923,6 +1923,29 @@ header .btnWrap .mobileMenu,
   padding: 0 !important;
 }
 
+/* Keep #myBlog vertical Initiatives heading cleanly contained within the dark section across all sizes */
+#myBlog.has-initiatives,
+section.sc-jTIKuF.has-initiatives,
+section.sectorLinksSection.has-initiatives {
+  overflow: hidden !important;
+  position: relative !important;
+}
+
+#myBlog.has-initiatives .container .left,
+section.sc-jTIKuF.has-initiatives .container .left {
+  position: absolute !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  pointer-events: none;
+}
+
+#myBlog.has-initiatives .container .left h2,
+section.sc-jTIKuF.has-initiatives .container .left h2 {
+  margin: 0 !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+}
+
 /* Hide #myBlog section and its vertical text when no initiatives exist */
 #myBlog:not(.has-initiatives),
 section.sc-jTIKuF:not(.has-initiatives) {
