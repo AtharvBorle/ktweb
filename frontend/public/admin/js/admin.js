@@ -57,7 +57,7 @@ async function refreshAdminData() {
     const blogSectorSet = new Set(['education', 'health', 'sports', 'leadership', 'politics', 'initiatives']);
     const blogTopicsCount = (res.data.sectorInitiatives || []).filter(s => blogSectorSet.has(window.adminUI.normalizeSectorKey(s.sector))).length;
     setStat('statSectorTopics', blogTopicsCount);
-    setStat('statInitiatives', res.data.initiativePillars ? res.data.initiativePillars.length : 0);
+    setStat('statInitiatives', (res.data.initiativePillars || []).filter(p => p && p.active !== false).length);
     setStat('statGallery', res.data.gallery ? res.data.gallery.length : 0);
   }
 
@@ -411,6 +411,22 @@ function setupFormSubmissions() {
   const btnCancelPillar = document.getElementById('btnCancelPillar');
   const pillarTitleInput = document.getElementById('pillarTitle');
   const pillarAutoUrlBadge = document.getElementById('pillarAutoUrlBadge');
+  const pillarActiveInput = document.getElementById('pillarActive');
+  const pillarActiveLabel = document.getElementById('pillarActiveLabel');
+
+  const syncPillarActiveLabel = (isActive) => {
+    if (!pillarActiveLabel) return;
+    pillarActiveLabel.innerText = isActive
+      ? 'Active (Visible on Live Website)'
+      : 'Inactive (Hidden from Live Website)';
+    pillarActiveLabel.style.color = isActive ? '#15803d' : '#64748b';
+  };
+
+  if (pillarActiveInput) {
+    pillarActiveInput.addEventListener('change', () => {
+      syncPillarActiveLabel(pillarActiveInput.checked);
+    });
+  }
 
   if (pillarTitleInput && pillarAutoUrlBadge) {
     pillarTitleInput.addEventListener('input', () => {
@@ -430,7 +446,8 @@ function setupFormSubmissions() {
         id: window.adminUI.getVal('pillarId'),
         title: title,
         link: targetUrl,
-        intro: window.adminUI.getVal('pillarIntro')
+        intro: window.adminUI.getVal('pillarIntro'),
+        active: pillarActiveInput ? pillarActiveInput.checked : true
       };
 
       const res = await window.adminService.saveInitiativePillar(payload);
@@ -439,6 +456,8 @@ function setupFormSubmissions() {
         pillarForm.reset();
         window.adminUI.setVal('pillarId', '');
         window.adminUI.setVal('pillarLink', '');
+        window.adminUI.setCheckbox('pillarActive', true);
+        syncPillarActiveLabel(true);
         if (pillarAutoUrlBadge) pillarAutoUrlBadge.innerText = '/initiatives/...';
         if (btnCancelPillar) btnCancelPillar.style.display = 'none';
         await refreshAdminData();
@@ -453,6 +472,8 @@ function setupFormSubmissions() {
       if (pillarForm) pillarForm.reset();
       window.adminUI.setVal('pillarId', '');
       window.adminUI.setVal('pillarLink', '');
+      window.adminUI.setCheckbox('pillarActive', true);
+      syncPillarActiveLabel(true);
       if (pillarAutoUrlBadge) pillarAutoUrlBadge.innerText = '/initiatives/...';
       btnCancelPillar.style.display = 'none';
     });
@@ -1532,10 +1553,19 @@ function setupTableEventDelegation() {
       const id = target.getAttribute('data-id');
       const item = (window.adminUI.currentData.initiativePillars || []).find(p => String(p.id) === String(id));
       if (item) {
+        const isActive = item.active !== false;
         window.adminUI.setVal('pillarId', item.id);
         window.adminUI.setVal('pillarTitle', item.title);
         window.adminUI.setVal('pillarLink', item.link);
         window.adminUI.setVal('pillarIntro', item.intro || '');
+        window.adminUI.setCheckbox('pillarActive', isActive);
+        const activeLabel = document.getElementById('pillarActiveLabel');
+        if (activeLabel) {
+          activeLabel.innerText = isActive
+            ? 'Active (Visible on Live Website)'
+            : 'Inactive (Hidden from Live Website)';
+          activeLabel.style.color = isActive ? '#15803d' : '#64748b';
+        }
         const badge = document.getElementById('pillarAutoUrlBadge');
         if (badge) badge.innerText = item.link || computePillarUrl(item.title);
         const btnCancel = document.getElementById('btnCancelPillar');
@@ -1933,6 +1963,43 @@ function setupTableEventDelegation() {
         if (nEl) nEl.innerText = card.pdfUrl;
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
+    }
+  });
+
+  // Live Active/Inactive Toggle for Constituency Initiatives
+  document.addEventListener('change', async (e) => {
+    const toggle = e.target;
+    if (!toggle || !toggle.classList || !toggle.classList.contains('pillarActiveToggle')) return;
+
+    const id = toggle.getAttribute('data-id');
+    const list = (window.adminUI.currentData && window.adminUI.currentData.initiativePillars) || [];
+    const item = list.find(p => String(p.id) === String(id));
+    if (!item) return;
+
+    const nextActive = toggle.checked;
+    toggle.disabled = true;
+
+    try {
+      const res = await window.adminService.saveInitiativePillar({
+        id: item.id,
+        title: item.title,
+        link: item.link,
+        key: item.key,
+        intro: item.intro || '',
+        active: nextActive
+      });
+
+      if (res && res.success) {
+        await refreshAdminData();
+      } else {
+        toggle.checked = !nextActive;
+        alert((res && res.message) || 'Failed to update initiative visibility');
+      }
+    } catch (err) {
+      toggle.checked = !nextActive;
+      alert('Failed to update initiative visibility');
+    } finally {
+      toggle.disabled = false;
     }
   });
 }

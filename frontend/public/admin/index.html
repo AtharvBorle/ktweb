@@ -554,6 +554,18 @@
                   <label>Sub-Page Header Introduction (Displayed after opening page)</label>
                   <textarea id="pillarIntro" rows="4" placeholder="Enter the full introduction text displayed at the top of this initiative subpage..." required></textarea>
                 </div>
+                <div class="formGroup fullWidth">
+                  <div class="pillarFormToggleRow">
+                    <div>
+                      <strong style="display: block; font-size: 14px; color: #1e293b;">Visibility Status</strong>
+                      <span id="pillarActiveLabel" style="font-size: 13px; color: #15803d; font-weight: 600;">Active (Visible on Live Website)</span>
+                    </div>
+                    <label class="switch pillarSwitch" title="Activate or deactivate on live website">
+                      <input type="checkbox" id="pillarActive" checked />
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+                </div>
               </div>
               <button type="submit" class="btnSubmit">Save Initiative</button>
               <button type="button" id="btnCancelPillar" class="btnCancel" style="display:none; margin-left:10px; padding: 10px 18px; background: #64748b; color:#fff; border:none; border-radius:6px; font-weight:bold; cursor:pointer;">Cancel Edit</button>
@@ -565,10 +577,11 @@
             <table class="adminTable">
               <thead>
                 <tr>
-                  <th style="width: 20%;">Title</th>
-                  <th style="width: 25%;">Target URL</th>
-                  <th style="width: 40%;">Sub-Page Header Intro</th>
-                  <th style="width: 15%;">Actions</th>
+                  <th style="width: 17%;">Title</th>
+                  <th style="width: 21%;">Target URL</th>
+                  <th style="width: 34%;">Sub-Page Header Intro</th>
+                  <th style="width: 14%;">Status</th>
+                  <th style="width: 14%;">Actions</th>
                 </tr>
               </thead>
               <tbody id="pillarsTableBody"></tbody>

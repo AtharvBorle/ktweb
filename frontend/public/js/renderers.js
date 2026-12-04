@@ -944,7 +944,8 @@ class UIRenderers {
     });
 
     const stateData = (this.state && this.state.data) ? this.state.data : {};
-    const pillars = Array.isArray(stateData.initiativePillars) ? stateData.initiativePillars : [];
+    const rawPillars = Array.isArray(stateData.initiativePillars) ? stateData.initiativePillars : [];
+    const pillars = this.getActivePillars(rawPillars);
     const sectorItems = Array.isArray(stateData.sectorInitiatives) ? stateData.sectorInitiatives : [];
 
     const categoryFallbacks = {
@@ -962,11 +963,8 @@ class UIRenderers {
     };
 
     let cards = [];
-    if (pillars.length || sectorItems.length) {
-      const orderedKeys = pillars.length
-        ? pillars.map(p => normalizeKey(p.key || p.title)).filter(Boolean)
-        : ['education', 'health', 'sports', 'leadership', 'politics', 'initiatives'];
-
+    if (rawPillars.length > 0) {
+      const orderedKeys = pillars.map(p => normalizeKey(p.key || p.title)).filter(Boolean);
       const seen = new Set();
       cards = orderedKeys.reduce((acc, rawKey, idx) => {
         const key = normalizeKey(rawKey);
@@ -997,11 +995,47 @@ class UIRenderers {
         });
         return acc;
       }, []);
+    } else if (sectorItems.length) {
+      const orderedKeys = ['education', 'health', 'sports', 'leadership', 'politics', 'initiatives'];
+      const seen = new Set();
+      cards = orderedKeys.reduce((acc, rawKey) => {
+        const key = normalizeKey(rawKey);
+        if (!key || seen.has(key)) return acc;
+        seen.add(key);
+
+        const fb = categoryFallbacks[key] || { label: rawKey, link: `/initiatives/${key}`, image: '/_next/static/media/best.f65e5294.jpg' };
+        const matchingTopics = sectorItems.filter(it => normalizeKey(it.sector) === key);
+        const topicWithPhoto = matchingTopics.find(it => Array.isArray(it.photos) && it.photos.length && it.photos[0].src);
+        const photoSrc = (topicWithPhoto && topicWithPhoto.photos[0].src) || fb.image;
+
+        const firstTopic = matchingTopics[0];
+        const summaryText = (firstTopic && Array.isArray(firstTopic.paragraphs) && firstTopic.paragraphs[0])
+          || (firstTopic && firstTopic.description)
+          || '';
+
+        acc.push({
+          title: fb.label,
+          topicTitle: (firstTopic && firstTopic.title) || '',
+          image: photoSrc,
+          shortDesc: summaryText,
+          link: fb.link
+        });
+        return acc;
+      }, []);
     } else if (initiatives && initiatives.length) {
       cards = initiatives;
     }
 
-    if (!cards.length) return;
+    document.querySelectorAll('.sc-dIEoRj .sliderWrapper, #bengaluru .sliderWrapper').forEach(wrapper => {
+      wrapper.style.display = cards.length ? '' : 'none';
+    });
+
+    if (!cards.length) {
+      document.querySelectorAll('.sc-dIEoRj .slick-track, #bengaluru .slick-track').forEach(track => {
+        track.innerHTML = '';
+      });
+      return;
+    }
 
     const tracks = document.querySelectorAll('.sc-dIEoRj .slick-track, #bengaluru .slick-track');
     tracks.forEach(track => {
@@ -1612,7 +1646,7 @@ class UIRenderers {
         // Render "Other Categories" bar below, excluding the currently open page
         const currentPath = window.location.pathname.toLowerCase().replace(/\/+$/, '').replace(/\/index\.html$/, '');
         const currentTitleKey = (pillar && pillar.title ? pillar.title : '').trim().toLowerCase();
-        const otherCategories = pillars
+        const otherCategories = this.getActivePillars(pillars)
           .filter(p => {
             const pLink = (p.link || '').toLowerCase().replace(/\/+$/, '').replace(/\/index\.html$/, '');
             const pKey = (p.key || '').toLowerCase();
@@ -1806,14 +1840,23 @@ class UIRenderers {
   }
 
   /**
+   * 10.48. Filter only active constituency initiatives (default true when unset)
+   */
+  getActivePillars(pillars) {
+    return (Array.isArray(pillars) ? pillars : []).filter(p => p && p.active !== false);
+  }
+
+  /**
    * 10.5. Primary Initiative Pillars Renderer (Homepage 8 Sector Cards)
    */
   renderInitiativePillars(pillars) {
+    const activePillars = this.getActivePillars(pillars);
     const section = document.querySelector('#myBlog, section.sc-jTIKuF, section.sectorLinksSection');
     const container = document.querySelector('#myBlog .right, .sc-jTIKuF .right, section.sectorLinksSection .right');
     const leftHeader = document.querySelector('#myBlog .left, .sc-jTIKuF .left');
 
-    if (!pillars || !pillars.length) {
+    if (!activePillars.length) {
+      this._latestPillars = [];
       if (section) {
         section.classList.remove('has-initiatives');
         section.style.cssText = 'display: none !important;';
@@ -1825,7 +1868,7 @@ class UIRenderers {
       return;
     }
 
-    this._latestPillars = pillars;
+    this._latestPillars = activePillars;
 
     if (section) {
       section.classList.add('has-initiatives');
@@ -1842,14 +1885,116 @@ class UIRenderers {
 
     if (!container) return;
 
-    container.innerHTML = pillars.map(p => `
-      <div class="content">
-        <a href="${p.link}"><h3>${this.escapeHtml(p.title)}</h3></a>
-        <a href="${p.link}">Read More</a>
-      </div>
-    `).join('');
+    const ROWS_PER_COL = 6;
+    const getMaxCols = () => {
+      if (window.innerWidth > 1100) return 3;
+      if (window.innerWidth > 768) return 2;
+      return 1;
+    };
 
-    this.applyDynamicInitiativesLayout(section, leftHeader, container, pillars.length);
+    const bindRealNav = (rootEl) => {
+      rootEl.querySelectorAll('a').forEach(a => {
+        a.addEventListener('click', (e) => {
+          const href = a.getAttribute('href');
+          if (href && !href.startsWith('#')) {
+            e.preventDefault();
+            e.stopPropagation();
+            window.location.href = href;
+          }
+        });
+      });
+    };
+
+    const buildColumnsData = (slice) => {
+      const cols = [];
+      for (let i = 0; i < slice.length; i += ROWS_PER_COL) {
+        cols.push(slice.slice(i, i + ROWS_PER_COL));
+      }
+      const colsHtml = cols.map(colItems => `
+        <div class="initiativesCol">
+          ${colItems.map(p => `
+            <div class="content">
+              <a href="${p.link}"><h3>${this.escapeHtml(p.title)}</h3></a>
+              <a href="${p.link}">Read More</a>
+            </div>
+          `).join('')}
+        </div>
+      `).join('');
+      const maxRows = cols.reduce((m, c) => Math.max(m, c.length), 0);
+      return { colsCount: cols.length, maxRows, html: colsHtml };
+    };
+
+    const maxCols = getMaxCols();
+    const maxPerPage = ROWS_PER_COL * maxCols;
+    const totalPages = Math.max(1, Math.ceil(activePillars.length / maxPerPage));
+    const hasPager = activePillars.length > maxPerPage;
+    this._initiativesLastMaxCols = maxCols;
+    this._initiativesPage = Math.max(0, Math.min(this._initiativesPage || 0, totalPages - 1));
+
+    const firstSlice = activePillars.slice(this._initiativesPage * maxPerPage, (this._initiativesPage + 1) * maxPerPage);
+    const firstBuild = buildColumnsData(firstSlice);
+    const layoutCols = hasPager ? maxCols : firstBuild.colsCount;
+
+    container.classList.remove('has-cols-1', 'has-cols-2', 'has-cols-3');
+    container.classList.add(`has-cols-${layoutCols}`);
+
+    const pagerHtml = hasPager
+      ? `
+        <nav class="initiativesPager" aria-label="Initiatives pages">
+          <button type="button" class="initiativesPagerBtn prev" data-initiatives-dir="-1" aria-label="Previous initiatives">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
+          <button type="button" class="initiativesPagerBtn next" data-initiatives-dir="1" aria-label="Next initiatives">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+        </nav>
+      `
+      : '';
+
+    container.innerHTML = `
+      <div class="initiativesColumns cols-${layoutCols}">${firstBuild.html}</div>
+      ${pagerHtml}
+    `;
+
+    bindRealNav(container);
+    this.applyDynamicInitiativesLayout(section, leftHeader, container, hasPager ? ROWS_PER_COL : firstBuild.maxRows);
+
+    const columnsWrap = container.querySelector('.initiativesColumns');
+    if (hasPager && columnsWrap) {
+      requestAnimationFrame(() => {
+        if (window.innerWidth > 768 && columnsWrap.offsetHeight > 0) {
+          columnsWrap.style.minHeight = `${columnsWrap.offsetHeight}px`;
+        }
+      });
+
+      let swapTimer = null;
+      container.querySelectorAll('.initiativesPagerBtn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const dir = Number(btn.getAttribute('data-initiatives-dir')) || 1;
+          this._initiativesPage = (this._initiativesPage + dir + totalPages) % totalPages;
+          const nextSlice = activePillars.slice(this._initiativesPage * maxPerPage, (this._initiativesPage + 1) * maxPerPage);
+          const nextBuild = buildColumnsData(nextSlice);
+          const outX = dir > 0 ? -18 : 18;
+          const inX = dir > 0 ? 18 : -18;
+
+          if (swapTimer) clearTimeout(swapTimer);
+          columnsWrap.style.opacity = '0';
+          columnsWrap.style.transform = `translateX(${outX}px)`;
+
+          swapTimer = setTimeout(() => {
+            columnsWrap.style.transition = 'none';
+            columnsWrap.innerHTML = nextBuild.html;
+            bindRealNav(columnsWrap);
+            this.applyDynamicInitiativesLayout(section, leftHeader, container, ROWS_PER_COL);
+            columnsWrap.style.transform = `translateX(${inX}px)`;
+            void columnsWrap.offsetWidth;
+            columnsWrap.style.transition = '';
+            columnsWrap.style.opacity = '1';
+            columnsWrap.style.transform = 'translateX(0)';
+          }, 150);
+        });
+      });
+    }
 
     if (!this._initiativesResizeBound) {
       this._initiativesResizeBound = true;
@@ -1859,7 +2004,13 @@ class UIRenderers {
         const left = document.querySelector('#myBlog .left, .sc-jTIKuF .left');
         const list = this._latestPillars || [];
         if (sec && cont && list.length) {
-          this.applyDynamicInitiativesLayout(sec, left, cont, list.length);
+          const nextMaxCols = getMaxCols();
+          if (nextMaxCols !== this._initiativesLastMaxCols) {
+            this.renderInitiativePillars(list);
+            return;
+          }
+          const rows = list.length > ROWS_PER_COL * nextMaxCols ? ROWS_PER_COL : Math.min(ROWS_PER_COL, list.length);
+          this.applyDynamicInitiativesLayout(sec, left, cont, rows);
         }
       }, { passive: true });
       if (document.fonts && document.fonts.ready) {
@@ -1869,47 +2020,37 @@ class UIRenderers {
           const left = document.querySelector('#myBlog .left, .sc-jTIKuF .left');
           const list = this._latestPillars || [];
           if (sec && cont && list.length) {
-            this.applyDynamicInitiativesLayout(sec, left, cont, list.length);
+            const curCols = getMaxCols();
+            const rows = list.length > ROWS_PER_COL * curCols ? ROWS_PER_COL : Math.min(ROWS_PER_COL, list.length);
+            this.applyDynamicInitiativesLayout(sec, left, cont, rows);
           }
         });
       }
     }
-
-    // Force real browser navigation on click to prevent Next.js client router from swallowing navigation
-    container.querySelectorAll('a').forEach(a => {
-      a.addEventListener('click', (e) => {
-        const href = a.getAttribute('href');
-        if (href && !href.startsWith('#')) {
-          e.preventDefault();
-          e.stopPropagation();
-          window.location.href = href;
-        }
-      });
-    });
   }
 
   /**
    * 10.52. Dynamically scale #myBlog dark surface padding & vertical "Initiatives" heading to match items
    */
-  applyDynamicInitiativesLayout(section, leftHeader, container, count) {
+  applyDynamicInitiativesLayout(section, leftHeader, container, rowCount) {
     if (!section || !container || !section.classList.contains('has-initiatives')) return;
 
     const isMobile = window.innerWidth <= 768;
     const isNarrowMobile = window.innerWidth <= 400;
 
-    // Adapt dark section padding & item spacing cleanly so fewer categories shrink the black area and more expand it
+    // Adapt dark section padding & per-column vertical spacing cleanly so 1-5 items shrink cleanly and 6+ expand side-by-side in columns of 6
     let padY = isMobile ? 45 : 100;
     let itemGap = isMobile ? 30 : 70;
-    if (count <= 1) {
+    if (rowCount <= 1) {
       padY = isMobile ? 30 : 48;
       itemGap = 0;
-    } else if (count === 2) {
+    } else if (rowCount === 2) {
       padY = isMobile ? 34 : 58;
       itemGap = isMobile ? 24 : 42;
-    } else if (count === 3) {
+    } else if (rowCount === 3) {
       padY = isMobile ? 38 : 72;
       itemGap = isMobile ? 26 : 52;
-    } else if (count <= 5) {
+    } else if (rowCount <= 5) {
       padY = isMobile ? 42 : 84;
       itemGap = isMobile ? 28 : 60;
     }
@@ -1917,10 +2058,20 @@ class UIRenderers {
     section.style.paddingTop = `${padY}px`;
     section.style.paddingBottom = `${padY}px`;
 
-    const cards = container.querySelectorAll('.content');
-    cards.forEach((card, idx) => {
-      card.style.marginBottom = idx < cards.length - 1 ? `${itemGap}px` : '0px';
-    });
+    const cols = container.querySelectorAll('.initiativesCol');
+    if (cols.length) {
+      cols.forEach(col => {
+        const cards = col.querySelectorAll('.content');
+        cards.forEach((card, idx) => {
+          card.style.marginBottom = idx < cards.length - 1 ? `${itemGap}px` : '0px';
+        });
+      });
+    } else {
+      const cards = container.querySelectorAll('.content');
+      cards.forEach((card, idx) => {
+        card.style.marginBottom = idx < cards.length - 1 ? `${itemGap}px` : '0px';
+      });
+    }
 
     const h2 = leftHeader && leftHeader.querySelector('h2');
     if (!h2) return;
@@ -1951,7 +2102,7 @@ class UIRenderers {
       h2.style.fontSize = `${computedSize.toFixed(1)}px`;
     }
 
-    // Prevent large vertical text from horizontally encroaching into right-hand category list
+    // Prevent large vertical text from horizontally encroaching into right-hand category columns
     const rightLeftEdge = container.getBoundingClientRect().left;
     const rectNow = h2.getBoundingClientRect();
     if (rectNow.width > 0 && rectNow.right > rightLeftEdge - 14) {
@@ -1972,7 +2123,7 @@ class UIRenderers {
     const footerLinksWrappers = document.querySelectorAll('.footerLinks');
     if (!footerLinksWrappers.length) return;
 
-    const list = Array.isArray(pillars) ? pillars : [];
+    const list = this.getActivePillars(pillars);
     const hasPillars = list.length > 0;
 
     // Column 1: Base site links (HOME, BLOG, REPORTS, GALLERY)

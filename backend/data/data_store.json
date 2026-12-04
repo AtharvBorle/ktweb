@@ -1468,28 +1468,32 @@
       "key": "health",
       "title": "Health",
       "link": "/initiatives/health",
-      "intro": "Guided by a vision of accessible and affordable healthcare for every household in Kasba Peth, Pune, Kunal Tilak has spearheaded Jan Aushadhi Kendra expansion, free dialysis facilities, preventive screening drives, and emergency medical support programs."
+      "intro": "Guided by a vision of accessible and affordable healthcare for every household in Kasba Peth, Pune, Kunal Tilak has spearheaded Jan Aushadhi Kendra expansion, free dialysis facilities, preventive screening drives, and emergency medical support programs.",
+      "active": true
     },
     {
       "id": 3,
       "key": "sports",
       "title": "Sports",
       "link": "/initiatives/sports",
-      "intro": "Committed to nurturing sporting talent and active community spaces across Kasba Peth, Pune, Kunal Tilak supports grassroots tournaments, school athletics, modern turf upgrades, and athlete training scholarships for youth."
+      "intro": "Committed to nurturing sporting talent and active community spaces across Kasba Peth, Pune, Kunal Tilak supports grassroots tournaments, school athletics, modern turf upgrades, and athlete training scholarships for youth.",
+      "active": true
     },
     {
       "id": 4,
       "key": "leadership",
       "title": "Leadership",
       "link": "/initiatives/leadership",
-      "intro": "Through initiatives like Youth Can Lead and neighborhood civic forums, Kunal Tilak empowers young citizens with hands-on exposure to democratic governance, public policy formulation, and community problem-solving."
+      "intro": "Through initiatives like Youth Can Lead and neighborhood civic forums, Kunal Tilak empowers young citizens with hands-on exposure to democratic governance, public policy formulation, and community problem-solving.",
+      "active": true
     },
     {
       "id": 5,
       "key": "politics",
       "title": "Politics",
       "link": "/initiatives/politics",
-      "intro": "Rooted in transparent public service and constituent-first representation, Kunal Tilak bridges grassroots feedback with legislative action, urban infrastructure delivery, and responsive ward-level grievance redressal."
+      "intro": "Rooted in transparent public service and constituent-first representation, Kunal Tilak bridges grassroots feedback with legislative action, urban infrastructure delivery, and responsive ward-level grievance redressal.",
+      "active": true
     },
     {
       "id": 6,

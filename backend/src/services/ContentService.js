@@ -121,6 +121,7 @@ class ContentService {
         pillarData.key = slug || 'initiative';
       }
     }
+    pillarData.active = pillarData.active === false || pillarData.active === 'false' ? false : true;
     const sanitized = sanitizer.sanitizeObject(pillarData);
     return dataRepo.saveInitiativePillar(sanitized);
   }

@@ -1034,6 +1034,7 @@
     if (pillars && pillars.length) {
       var mapped = pillars
         .filter(function (p) {
+          if (!p || p.active === false) return false;
           var link = (p.link || '').toLowerCase().replace(/\/+$/, '').replace(/\/index\.html$/, '');
           if (link && link === rawPath) return false;
           var mappedKey = ROUTE_MAP[link];
@@ -1059,16 +1060,14 @@
             href: p.link || '/index.html#myBlog'
           };
         });
-      if (mapped.length) {
-        if (IS_STANDALONE_SECTION) {
-          STANDALONE_CATEGORIES.forEach(function (sc) {
-            if (sc.key !== activeCategoryKey) {
-              mapped.unshift({ label: sc.label, href: sc.href });
-            }
-          });
-        }
-        return mapped;
+      if (IS_STANDALONE_SECTION) {
+        STANDALONE_CATEGORIES.forEach(function (sc) {
+          if (sc.key !== activeCategoryKey) {
+            mapped.unshift({ label: sc.label, href: sc.href });
+          }
+        });
       }
+      return mapped;
     }
 
     var fallbackList = ALL_CATEGORIES.filter(function (c) {
