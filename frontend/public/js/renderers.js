@@ -1825,6 +1825,8 @@ class UIRenderers {
       return;
     }
 
+    this._latestPillars = pillars;
+
     if (section) {
       section.classList.add('has-initiatives');
       section.style.display = '';
@@ -1847,6 +1849,32 @@ class UIRenderers {
       </div>
     `).join('');
 
+    this.applyDynamicInitiativesLayout(section, leftHeader, container, pillars.length);
+
+    if (!this._initiativesResizeBound) {
+      this._initiativesResizeBound = true;
+      window.addEventListener('resize', () => {
+        const sec = document.querySelector('#myBlog, section.sc-jTIKuF, section.sectorLinksSection');
+        const cont = document.querySelector('#myBlog .right, .sc-jTIKuF .right, section.sectorLinksSection .right');
+        const left = document.querySelector('#myBlog .left, .sc-jTIKuF .left');
+        const list = this._latestPillars || [];
+        if (sec && cont && list.length) {
+          this.applyDynamicInitiativesLayout(sec, left, cont, list.length);
+        }
+      }, { passive: true });
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          const sec = document.querySelector('#myBlog, section.sc-jTIKuF, section.sectorLinksSection');
+          const cont = document.querySelector('#myBlog .right, .sc-jTIKuF .right, section.sectorLinksSection .right');
+          const left = document.querySelector('#myBlog .left, .sc-jTIKuF .left');
+          const list = this._latestPillars || [];
+          if (sec && cont && list.length) {
+            this.applyDynamicInitiativesLayout(sec, left, cont, list.length);
+          }
+        });
+      }
+    }
+
     // Force real browser navigation on click to prevent Next.js client router from swallowing navigation
     container.querySelectorAll('a').forEach(a => {
       a.addEventListener('click', (e) => {
@@ -1858,6 +1886,83 @@ class UIRenderers {
         }
       });
     });
+  }
+
+  /**
+   * 10.52. Dynamically scale #myBlog dark surface padding & vertical "Initiatives" heading to match items
+   */
+  applyDynamicInitiativesLayout(section, leftHeader, container, count) {
+    if (!section || !container || !section.classList.contains('has-initiatives')) return;
+
+    const isMobile = window.innerWidth <= 768;
+    const isNarrowMobile = window.innerWidth <= 400;
+
+    // Adapt dark section padding & item spacing cleanly so fewer categories shrink the black area and more expand it
+    let padY = isMobile ? 45 : 100;
+    let itemGap = isMobile ? 30 : 70;
+    if (count <= 1) {
+      padY = isMobile ? 30 : 48;
+      itemGap = 0;
+    } else if (count === 2) {
+      padY = isMobile ? 34 : 58;
+      itemGap = isMobile ? 24 : 42;
+    } else if (count === 3) {
+      padY = isMobile ? 38 : 72;
+      itemGap = isMobile ? 26 : 52;
+    } else if (count <= 5) {
+      padY = isMobile ? 42 : 84;
+      itemGap = isMobile ? 28 : 60;
+    }
+
+    section.style.paddingTop = `${padY}px`;
+    section.style.paddingBottom = `${padY}px`;
+
+    const cards = container.querySelectorAll('.content');
+    cards.forEach((card, idx) => {
+      card.style.marginBottom = idx < cards.length - 1 ? `${itemGap}px` : '0px';
+    });
+
+    const h2 = leftHeader && leftHeader.querySelector('h2');
+    if (!h2) return;
+
+    const rightHeight = container.offsetHeight;
+    const sectionHeight = section.clientHeight;
+    if (!rightHeight || !sectionHeight) return;
+
+    const prevVisibility = h2.style.visibility;
+    h2.style.visibility = 'hidden';
+    h2.style.fontSize = '100px';
+    if (isMobile) h2.style.letterSpacing = '12px';
+
+    const refHeight = h2.getBoundingClientRect().height || 1;
+    const edgeBuffer = isMobile ? 24 : 44;
+    const maxSafeHeight = Math.max(56, sectionHeight - edgeBuffer);
+    const desiredHeight = Math.min(maxSafeHeight, rightHeight + (isMobile ? 16 : 64));
+
+    const maxFont = isNarrowMobile ? 84 : (isMobile ? 115 : 240);
+    const minFont = isNarrowMobile ? 22 : (isMobile ? 28 : 34);
+    let computedSize = Math.max(minFont, Math.min(maxFont, (desiredHeight / refHeight) * 100));
+
+    h2.style.fontSize = `${computedSize.toFixed(1)}px`;
+
+    const rectAfterScale = h2.getBoundingClientRect();
+    if (rectAfterScale.height > maxSafeHeight) {
+      computedSize = Math.max(minFont, computedSize * (maxSafeHeight / rectAfterScale.height) * 0.96);
+      h2.style.fontSize = `${computedSize.toFixed(1)}px`;
+    }
+
+    // Prevent large vertical text from horizontally encroaching into right-hand category list
+    const rightLeftEdge = container.getBoundingClientRect().left;
+    const rectNow = h2.getBoundingClientRect();
+    if (rectNow.width > 0 && rectNow.right > rightLeftEdge - 14) {
+      const maxAllowWidth = Math.max(36, rightLeftEdge - rectNow.left - 18);
+      if (rectNow.width > maxAllowWidth) {
+        computedSize = Math.max(minFont, computedSize * (maxAllowWidth / rectNow.width));
+        h2.style.fontSize = `${computedSize.toFixed(1)}px`;
+      }
+    }
+
+    h2.style.visibility = prevVisibility || '';
   }
 
   /**
@@ -1919,9 +2024,12 @@ class UIRenderers {
       const pagerHtml = hasPager
         ? `
           <nav class="footerInitiativesPager" aria-label="Footer initiatives pages">
-            <button type="button" class="footerPagerBtn prev" data-footer-dir="-1" aria-label="Previous initiatives">&#8249;</button>
-            <span class="footerPagerCount">1 / ${totalPages}</span>
-            <button type="button" class="footerPagerBtn next" data-footer-dir="1" aria-label="Next initiatives">&#8250;</button>
+            <button type="button" class="footerPagerBtn prev" data-footer-dir="-1" aria-label="Previous initiatives">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </button>
+            <button type="button" class="footerPagerBtn next" data-footer-dir="1" aria-label="Next initiatives">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
           </nav>
         `
         : '';
@@ -1953,7 +2061,6 @@ class UIRenderers {
           }
         });
 
-        const countEl = wrapper.querySelector('.footerPagerCount');
         let swapTimer = null;
 
         wrapper.querySelectorAll('.footerPagerBtn').forEach(btn => {
@@ -1961,26 +2068,40 @@ class UIRenderers {
             const dir = Number(btn.getAttribute('data-footer-dir')) || 1;
             currentPage = (currentPage + dir + totalPages) % totalPages;
             const nextSlice = buildSliceColumns(currentPage);
+            const ul2 = cols[1] && cols[1].querySelector('ul');
+            const ul3 = cols[2] && cols[2].querySelector('ul');
+            const outX = dir > 0 ? -12 : 12;
+            const inX = dir > 0 ? 12 : -12;
 
             if (swapTimer) clearTimeout(swapTimer);
-            wrapper.classList.add('is-swapping');
+            [ul2, ul3].forEach(ul => {
+              if (!ul) return;
+              ul.style.opacity = '0';
+              ul.style.transform = `translateX(${outX}px)`;
+            });
 
             swapTimer = setTimeout(() => {
-              const ul2 = cols[1] && cols[1].querySelector('ul');
-              const ul3 = cols[2] && cols[2].querySelector('ul');
               if (ul2) {
+                ul2.style.transition = 'none';
                 ul2.innerHTML = nextSlice.col2Items;
                 bindRealNav(ul2);
+                ul2.style.transform = `translateX(${inX}px)`;
+                void ul2.offsetWidth;
+                ul2.style.transition = '';
+                ul2.style.opacity = '1';
+                ul2.style.transform = 'translateX(0)';
               }
               if (ul3) {
+                ul3.style.transition = 'none';
                 ul3.innerHTML = nextSlice.col3Items;
                 bindRealNav(ul3);
+                ul3.style.transform = `translateX(${inX}px)`;
+                void ul3.offsetWidth;
+                ul3.style.transition = '';
+                ul3.style.opacity = '1';
+                ul3.style.transform = 'translateX(0)';
               }
-              if (countEl) {
-                countEl.textContent = `${currentPage + 1} / ${totalPages}`;
-              }
-              wrapper.classList.remove('is-swapping');
-            }, 130);
+            }, 150);
           });
         });
       }

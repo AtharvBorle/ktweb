@@ -55,7 +55,6 @@
         <li><a href="#" class="navTab" data-tab="sectors">Blog Categories (6 Pages)</a></li>
 
         <li><a href="#" class="navTab" data-tab="org">BJYM & Organization</a></li>
-        <li><a href="#" class="navTab" data-tab="blog">Blog & Press Coverage</a></li>
         <li><a href="#" class="navTab" data-tab="gallery">Gallery Photos & Videos</a></li>
         <li><a href="#" class="navTab" data-tab="report-cards">Report Cards (PDFs)</a></li>
         <li><a href="#" class="navTab" data-tab="messages">Messages Inbox</a></li>
@@ -105,10 +104,6 @@
               <div class="statNumber" id="statInitiatives">0</div>
             </div>
             <div class="statCard">
-              <h4>Published Blogs</h4>
-              <div class="statNumber" id="statBlogs">0</div>
-            </div>
-            <div class="statCard">
               <h4>Gallery Items</h4>
               <div class="statNumber" id="statGallery">0</div>
             </div>
@@ -138,7 +133,6 @@
               <button class="btnSubmit navTabTrigger" data-tab="hero">Edit Hero Cutout & PDF</button>
               <button class="btnSubmit navTabTrigger" data-tab="initiatives">Add / Edit Initiative</button>
               <button class="btnSubmit navTabTrigger" data-tab="gallery">Manage Gallery</button>
-              <button class="btnSubmit navTabTrigger" data-tab="blog">New Blog Post</button>
               <button class="btnSubmit navTabTrigger" data-tab="email" style="background: #1e293b;">Contact Form Email</button>
             </div>
           </div>
@@ -634,88 +628,6 @@
 
               <button type="submit" class="btnSubmit" style="margin-top: 15px;">Save BJYM Section</button>
             </form>
-          </div>
-        </section>
-
-        <!-- TAB 8: Blogs & Press -->
-        <section class="tabSection" id="tab-blog">
-          <div class="cardBox">
-            <h3>Create / Edit Blog / Press Post</h3>
-            <form id="blogForm">
-              <input type="hidden" id="blogId" />
-              <div class="formGrid">
-                <div class="formGroup">
-                  <label>Post Title</label>
-                  <input type="text" id="blogTitle" required />
-                </div>
-                <div class="formGroup">
-                  <label>Category</label>
-                  <select id="blogCategory" required>
-                    <option value="">-- Select Category --</option>
-                  </select>
-                </div>
-                <div class="formGroup fullWidth">
-                  <label>Excerpt / Summary</label>
-                  <input type="text" id="blogExcerpt" required />
-                </div>
-                <div class="formGroup fullWidth">
-                  <label>Full Content</label>
-                  <textarea id="blogContent" required></textarea>
-                </div>
-                <div class="formGroup fullWidth">
-                  <label>Featured Image</label>
-                  <input type="file" id="blogImageFile" accept="image/*" />
-                  <input type="hidden" id="blogImagePath" />
-                  <div>
-                    <img id="blogImagePreview" class="imagePreview" src="" />
-                    <button type="button" class="btnRemoveImg" onclick="removeUploadedImage('blogImagePath', 'blogImagePreview', 'blogImageFile')">Remove Image</button>
-                  </div>
-                </div>
-              </div>
-              <button type="submit" class="btnSubmit">Publish Post</button>
-            </form>
-          </div>
-
-          <div class="cardBox">
-            <h3>Existing Posts</h3>
-            <table class="adminTable">
-              <thead>
-                <tr>
-                  <th>Title</th>
-                  <th>Category</th>
-                  <th>Date</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody id="blogsTableBody"></tbody>
-            </table>
-          </div>
-
-          <!-- Category Management Box -->
-          <div class="cardBox" style="margin-top: 30px;">
-            <h3>Category Management</h3>
-            <form id="categoryForm" style="margin-bottom: 25px; padding-bottom: 20px; border-bottom: 1px solid #eee;">
-              <input type="hidden" id="categoryId" />
-              <div class="formGrid">
-                <div class="formGroup">
-                  <label>Category Name</label>
-                  <input type="text" id="categoryName" placeholder="e.g. Health, Education, Press Coverage" required />
-                </div>
-              </div>
-              <button type="submit" class="btnSubmit">Save Category</button>
-              <button type="button" id="btnCancelCategory" class="btnCancel" style="display:none; margin-left:10px; padding: 10px 18px; background: #64748b; color:#fff; border:none; border-radius:6px; font-weight:bold; cursor:pointer;">Cancel Edit</button>
-            </form>
-
-            <h4 style="margin-bottom: 15px;">Existing Categories</h4>
-            <table class="adminTable">
-              <thead>
-                <tr>
-                  <th>Category Name</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody id="categoriesTableBody"></tbody>
-            </table>
           </div>
         </section>
 

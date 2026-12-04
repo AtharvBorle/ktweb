@@ -1923,6 +1923,29 @@ header .btnWrap .mobileMenu,
   padding: 0 !important;
 }
 
+/* Keep #myBlog vertical Initiatives heading cleanly contained within the dark section across all sizes */
+#myBlog.has-initiatives,
+section.sc-jTIKuF.has-initiatives,
+section.sectorLinksSection.has-initiatives {
+  overflow: hidden !important;
+  position: relative !important;
+}
+
+#myBlog.has-initiatives .container .left,
+section.sc-jTIKuF.has-initiatives .container .left {
+  position: absolute !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  pointer-events: none;
+}
+
+#myBlog.has-initiatives .container .left h2,
+section.sc-jTIKuF.has-initiatives .container .left h2 {
+  margin: 0 !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+}
+
 /* Hide #myBlog section and its vertical text when no initiatives exist */
 #myBlog:not(.has-initiatives),
 section.sc-jTIKuF:not(.has-initiatives) {
@@ -3017,12 +3040,8 @@ footer .footerLinks.has-footer-pager {
 }
 
 footer .footerLinks.has-footer-pager > div > ul {
-  transition: opacity 0.18s ease;
-}
-
-footer .footerLinks.has-footer-pager.is-swapping > div:nth-child(2) > ul,
-footer .footerLinks.has-footer-pager.is-swapping > div:nth-child(3) > ul {
-  opacity: 0;
+  transition: opacity 0.2s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
 }
 
 .footerInitiativesPager {
@@ -3031,48 +3050,70 @@ footer .footerLinks.has-footer-pager.is-swapping > div:nth-child(3) > ul {
   bottom: -36px;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   z-index: 2;
 }
 
 .footerPagerBtn {
-  width: 26px;
-  height: 26px;
+  position: relative;
+  width: 28px;
+  height: 28px;
   padding: 0;
   border-radius: 50%;
   background: #000000;
   color: #ffffff;
   border: 1.5px solid rgba(255, 255, 255, 0.72);
-  font-family: 'IBM Plex Sans', sans-serif;
-  font-size: 16px;
-  line-height: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.16s ease;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
 }
 
-.footerPagerBtn:hover {
+.footerPagerBtn::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1.5px solid #ffffff;
+  opacity: 0;
+  transform: scale(0.84);
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.footerPagerBtn svg {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.footerPagerBtn:hover,
+.footerPagerBtn:focus-visible {
   background: #ffffff;
   color: #000000;
   border-color: #ffffff;
+  transform: translateY(-1px) scale(1.06);
+  box-shadow: 0 4px 12px rgba(255, 255, 255, 0.25);
+  outline: none;
+}
+
+.footerPagerBtn:hover::after,
+.footerPagerBtn:focus-visible::after {
+  opacity: 0.7;
   transform: scale(1.06);
 }
 
-.footerPagerBtn:active {
-  transform: scale(0.95);
+.footerPagerBtn.prev:hover svg,
+.footerPagerBtn.prev:focus-visible svg {
+  transform: translateX(-2px);
 }
 
-.footerPagerCount {
-  font-family: 'IBM Plex Sans', sans-serif;
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.6px;
-  color: rgba(255, 255, 255, 0.75);
-  min-width: 28px;
-  text-align: center;
-  user-select: none;
+.footerPagerBtn.next:hover svg,
+.footerPagerBtn.next:focus-visible svg {
+  transform: translateX(2px);
+}
+
+.footerPagerBtn:active {
+  transform: scale(0.93);
 }
 
 @media screen and (max-width: 768px) {

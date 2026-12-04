@@ -412,7 +412,6 @@ class AdminUIManager {
     this.renderStandaloneTopicsTable('corporation', 'corp', data.sectorInitiatives || []);
     this.renderParliamentTable(data.parliamentItems || []);
     this.renderProjectsTable(data.constituencyProjects || []);
-    this.renderBlogsTable(data.blogs || []);
     this.renderGalleryTable(data.gallery || []);
     this.renderReportCardsTable(data.reportCards || []);
   }
@@ -877,51 +876,6 @@ class AdminUIManager {
     `).join('');
   }
 
-  populateCategoryDropdowns(categories) {
-    const dropdownIds = ['blogCategory'];
-    const cats = categories || [];
-    dropdownIds.forEach(id => {
-      const select = document.getElementById(id);
-      if (select) {
-        const currentVal = select.value;
-        select.innerHTML = '<option value="">-- Select Category --</option>' + cats.map(c => `
-          <option value="${this.escapeHtml(c.name)}">${this.escapeHtml(c.name)}</option>
-        `).join('');
-        if (currentVal) select.value = currentVal;
-      }
-    });
-  }
-
-  renderCategoriesTable(categories) {
-    const tbody = document.getElementById('categoriesTableBody');
-    if (!tbody) return;
-    tbody.innerHTML = (categories || []).map(cat => `
-      <tr>
-        <td><strong>${this.escapeHtml(cat.name)}</strong></td>
-        <td>
-          <button class="btn btn-sm btn-outline editCategoryBtn" data-id="${cat.id}" data-name="${this.escapeHtml(cat.name)}" type="button">Edit</button>
-          <button class="btn btn-sm btn-danger deleteCategoryBtn" data-id="${cat.id}" type="button">Delete</button>
-        </td>
-      </tr>
-    `).join('');
-  }
-
-  renderBlogsTable(items) {
-    const tbody = document.getElementById('blogsTableBody');
-    if (!tbody) return;
-    tbody.innerHTML = items.map(item => `
-      <tr>
-        <td><strong>${this.escapeHtml(item.title)}</strong></td>
-        <td>${this.escapeHtml(item.category || 'Article')}</td>
-        <td>${item.publishedAt ? new Date(item.publishedAt).toLocaleDateString() : ''}</td>
-        <td>
-          <button class="btn btn-sm btn-outline editBlogBtn" data-id="${item.id}" type="button">Edit</button>
-          <button class="btn btn-sm btn-danger deleteBlogBtn" data-id="${item.id}" type="button">Delete</button>
-        </td>
-      </tr>
-    `).join('');
-  }
-
   extractYouTubeId(url) {
     if (!url || typeof url !== 'string') return null;
     const match = url.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=|shorts\/))([a-zA-Z0-9_-]{11})/i);
@@ -1027,7 +981,6 @@ class AdminUIManager {
       { file: 'hlSectionImgFile', path: 'hlSectionImgPath', preview: 'hlSectionImgPreview' },
       { file: 'meetLeaderImgFile', path: 'meetLeaderImgPath', preview: 'meetLeaderImgPreview' },
       { file: 'orgMainImgFile', path: 'orgMainImgPath', preview: 'orgMainImgPreview' },
-      { file: 'blogImageFile', path: 'blogImagePath', preview: 'blogImagePreview' },
       { file: 'galleryImageFile', path: 'galleryImagePath', preview: 'galleryImagePreview' },
       { file: 'galleryVideoFile', path: 'galleryVideoPath', preview: null, isVideo: true }
     ];

@@ -1273,6 +1273,17 @@
   },
   "blogs": [
     {
+      "slug": "gym-equipments",
+      "isPublished": true,
+      "publishedAt": "2026-12-04T05:50:37.279Z",
+      "title": "GYM Equipments",
+      "category": "GYM",
+      "excerpt": "Provide the Equipments for the different age groups. for the healthy life",
+      "content": "on the Road side, in the free space of the colony/ward, thier are all same distance i fit the gym equiments.",
+      "image": "/uploads/IMG_4025_JPG_1796363436629_909652.jpg",
+      "id": 2
+    },
+    {
       "slug": "yash",
       "isPublished": true,
       "publishedAt": "2026-12-03T10:49:53.658Z",
@@ -1317,24 +1328,6 @@
     }
   ],
   "messages": [
-    {
-      "id": 8,
-      "name": "Pratik",
-      "email": "pratikghodake03@gmail.com",
-      "phone": "9762878326",
-      "subject": "Website Inquiry",
-      "message": "City: Pune, Address: Dhankavdi, Swargate, Pune",
-      "createdAt": "2026-12-03T11:53:19.251Z"
-    },
-    {
-      "id": 7,
-      "name": "Yash Sangram Bandgar",
-      "email": "yashbandgar5560@gmail.com",
-      "phone": "8432725050",
-      "subject": "Website Inquiry",
-      "message": "City: Pune, Address: Hinjawadi, Narayan peth, Pune",
-      "createdAt": "2026-12-03T11:40:47.073Z"
-    },
     {
       "id": 6,
       "name": "Test Constituent",
