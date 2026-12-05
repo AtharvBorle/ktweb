@@ -1194,25 +1194,31 @@ class UIRenderers {
     if (!gallerySections.length) return;
 
     gallerySections.forEach(section => {
-      section.style.display = '';
-
       const row1Track = section.querySelector('.sliderOneWrapper .slick-track');
       const row2Track = section.querySelector('.sliderTwoWrapper .slick-track');
 
-      if (gallery && gallery.length > 0) {
-        const validItems = gallery.filter(item => item && item.url && item.url.trim() !== '');
-        if (validItems.length > 0) {
-          // Row 1 items: repeat to at least 8 items, then duplicate for seamless 50% loop
-          let r1 = [...validItems];
+      const validItems = Array.isArray(gallery)
+        ? gallery.filter(item => item && item.url && item.url.trim() !== '')
+        : [];
+
+      if (validItems.length > 0) {
+        section.style.display = '';
+        section.classList.add('has-cms-gallery');
+          // Split into two distinct non-overlapping sets when >= 2 items exist:
+          // Row 1 starts from the first item; Row 2 starts reversed from the last item so both rows always show different media
+          const splitIdx = validItems.length >= 2 ? Math.ceil(validItems.length / 2) : validItems.length;
+          const row1Base = validItems.slice(0, splitIdx);
+          const row2Base = validItems.length >= 2 ? validItems.slice(splitIdx).reverse() : validItems.slice();
+
+          let r1 = [...row1Base];
           while (r1.length < 8) {
-            r1 = r1.concat(validItems);
+            r1 = r1.concat(row1Base);
           }
           const fullRow1 = r1.concat(r1);
 
-          // Row 2 items: reversed for variety, repeat to at least 8, then duplicate
-          let r2 = [...validItems].reverse();
+          let r2 = [...row2Base];
           while (r2.length < 8) {
-            r2 = r2.concat(validItems.slice().reverse());
+            r2 = r2.concat(row2Base);
           }
           const fullRow2 = r2.concat(r2);
 
@@ -1296,35 +1302,13 @@ class UIRenderers {
             });
           }
           return;
-        }
       }
 
-      // Default static fallback: duplicate existing static items so the CSS marquee loops seamlessly
-      [row1Track, row2Track].forEach(track => {
-        if (track) {
-          track.querySelectorAll('img').forEach(img => {
-            img.setAttribute('loading', 'eager');
-            img.setAttribute('decoding', 'sync');
-          });
-        }
-        if (track && track.children.length > 0 && !track.dataset.duplicated) {
-          const original = Array.from(track.children);
-          original.forEach(child => {
-            const clone = child.cloneNode(true);
-            track.appendChild(clone);
-          });
-          track.dataset.duplicated = 'true';
-        }
-        if (track) {
-          track.querySelectorAll('.slideItem').forEach(el => {
-            const img = el.querySelector('img');
-            if (img && img.src) {
-              el.style.cursor = 'pointer';
-              el.onclick = () => this.showDetailModal('', img.src, '', '', 'image');
-            }
-          });
-        }
-      });
+      // No CMS gallery items configured: keep tracks clean and hide gallery section (no static fallback photos)
+      if (row1Track) row1Track.innerHTML = '';
+      if (row2Track) row2Track.innerHTML = '';
+      section.classList.remove('has-cms-gallery');
+      section.style.display = 'none';
     });
   }
 

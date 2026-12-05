@@ -83,6 +83,7 @@
 .initiativesSection .sliderWrapper .sliderItem {
   width: 350px !important;
   max-width: 350px !important;
+  margin: 0 !important;
   flex-shrink: 0 !important;
   background: #ffffff !important;
   border-radius: 10px !important;
@@ -112,25 +113,31 @@
   .initiativesSection .sliderWrapper .slick-list,
   #bengaluru .sliderWrapper .slick-list {
     scroll-snap-type: x mandatory !important;
-    padding: 6px 2px 10px !important;
+    scroll-padding-inline: 6px !important;
+    padding: 8px 6px 12px !important;
   }
   .jKBbUA .cointainer .sliderWrapper .slick-track,
   .initiativesSection .sliderWrapper .slick-track,
   #bengaluru .sliderWrapper .slick-track {
-    gap: 14px !important;
+    width: 100% !important;
+    gap: 12px !important;
   }
   .jKBbUA .cointainer .sliderWrapper .sliderItem,
   .initiativesSection .sliderWrapper .sliderItem,
   #bengaluru .sliderWrapper .sliderItem {
-    width: 296px !important;
-    max-width: calc(100vw - 56px) !important;
-    scroll-snap-align: start !important;
+    flex: 0 0 100% !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    scroll-snap-align: center !important;
   }
 }
 
 .jKBbUA .cointainer .sliderWrapper .sliderItem img,
-.initiativesSection .sliderWrapper .sliderItem img {
+.initiativesSection .sliderWrapper .sliderItem img,
+#bengaluru .sliderWrapper .sliderItem img {
   width: 100% !important;
+  max-width: 100% !important;
   height: 200px !important;
   object-fit: cover !important;
   border-radius: 8px !important;
@@ -432,6 +439,29 @@
   padding: 0 !important;
   box-sizing: border-box !important;
   overflow: hidden !important;
+}
+
+#videos .slick-list {
+  min-height: 248px;
+}
+
+@media screen and (max-width: 768px) {
+  #videos .slick-list {
+    min-height: 170px;
+  }
+}
+
+#videos.has-cms-gallery .sliderWrapper {
+  animation: galleryFadeIn 0.28s ease;
+}
+
+@keyframes galleryFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .sliderWrapper .sliders.sliderOneWrapper {
@@ -952,6 +982,12 @@ header .linkWrap img,
     width: 100% !important;
     max-width: 100% !important;
     box-sizing: border-box !important;
+  }
+  .jKBbUA .cointainer,
+  #bengaluru,
+  .initiativesSection .cointainer {
+    padding-left: 18px !important;
+    padding-right: 18px !important;
   }
 }
 
