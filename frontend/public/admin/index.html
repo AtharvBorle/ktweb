@@ -694,7 +694,13 @@
           </div>
 
           <div class="cardBox">
-            <h3>Existing Gallery Items</h3>
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
+              <div>
+                <h3 style="margin: 0;">Existing Gallery Items</h3>
+                <p style="margin: 4px 0 0 0; font-size: 13px; color: #64748b;">Drag and drop rows to adjust the display order shown on the live website.</p>
+              </div>
+              <span id="galleryOrderStatus" class="galleryOrderStatus" aria-live="polite"></span>
+            </div>
             <table class="adminTable">
               <thead>
                 <tr>

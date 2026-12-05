@@ -574,6 +574,33 @@ class DataRepository {
     return true;
   }
 
+  reorderGallery(orderedIds) {
+    const store = this.readStore();
+    const list = Array.isArray(store.gallery) ? store.gallery : [];
+    const byId = new Map(list.map(item => [String(item.id), item]));
+    const reordered = [];
+    const seen = new Set();
+
+    (Array.isArray(orderedIds) ? orderedIds : []).forEach(rawId => {
+      const key = String(rawId);
+      if (byId.has(key) && !seen.has(key)) {
+        seen.add(key);
+        reordered.push(byId.get(key));
+      }
+    });
+
+    list.forEach(item => {
+      const key = String(item.id);
+      if (!seen.has(key)) {
+        reordered.push(item);
+      }
+    });
+
+    store.gallery = reordered;
+    this.writeStore(store);
+    return store.gallery;
+  }
+
   // --- Contact Messages ---
 
   getContactMessages() {

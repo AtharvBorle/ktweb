@@ -900,7 +900,7 @@ class AdminUIManager {
   renderGalleryTable(items) {
     const tbody = document.getElementById('galleryTableBody');
     if (!tbody) return;
-    tbody.innerHTML = items.map(item => {
+    tbody.innerHTML = items.map((item, idx) => {
       const isVideo = item.type === 'video';
       const ytId = isVideo ? this.extractYouTubeId(item.url) : null;
       let previewHtml = '';
@@ -910,7 +910,7 @@ class AdminUIManager {
           previewHtml = `
             <div style="display: flex; align-items: center; gap: 10px;">
               <div style="position: relative; width: 80px; height: 50px; border-radius: 6px; overflow: hidden; background: #000; flex-shrink: 0; box-shadow: 0 2px 5px rgba(0,0,0,0.15);">
-                <img src="https://img.youtube.com/vi/${ytId}/hqdefault.jpg" style="width: 100%; height: 100%; object-fit: cover; display: block;" onerror="this.style.display='none'" />
+                <img src="https://img.youtube.com/vi/${ytId}/hqdefault.jpg" draggable="false" style="width: 100%; height: 100%; object-fit: cover; display: block;" onerror="this.style.display='none'" />
                 <span style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 22px; height: 22px; background: rgba(244, 130, 30, 0.9); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 10px;">▶</span>
               </div>
               <a href="${this.escapeHtml(item.url)}" target="_blank" style="font-size: 12px; color: #F4821E; font-weight: 600; text-decoration: underline; word-break: break-all;">Watch YouTube ↗</a>
@@ -930,15 +930,21 @@ class AdminUIManager {
       } else {
         previewHtml = `
           <button type="button" class="galleryPreviewTrigger" data-preview-type="image" data-preview-src="${this.escapeHtml(this.bustingUrl(item.url))}" data-preview-title="${this.escapeHtml(item.title || 'Gallery Image')}" title="Preview image">
-            <img src="${this.bustingUrl(item.url)}" class="galleryThumbImg" alt="${this.escapeHtml(item.title || 'Gallery preview')}" onerror="this.style.display='none'"/>
+            <img src="${this.bustingUrl(item.url)}" class="galleryThumbImg" draggable="false" alt="${this.escapeHtml(item.title || 'Gallery preview')}" onerror="this.style.display='none'"/>
             <span class="galleryThumbZoomBadge" aria-hidden="true">&#x2922;</span>
           </button>
         `;
       }
 
       return `
-        <tr>
-          <td><strong>${this.escapeHtml(item.title)}</strong></td>
+        <tr class="gallerySortRow" data-gallery-id="${item.id}" data-gallery-idx="${idx}" draggable="true">
+          <td>
+            <div class="galleryTitleCell">
+              <span class="galleryDragHandle" title="Drag to reorder" aria-hidden="true">&#8942;&#8942;</span>
+              <span class="galleryOrderNum">#${idx + 1}</span>
+              <strong>${this.escapeHtml(item.title)}</strong>
+            </div>
+          </td>
           <td><span class="badge" style="background: ${isVideo ? '#fff7ed' : '#f0fdf4'}; color: ${isVideo ? '#c2410c' : '#15803d'}; padding: 4px 8px; border-radius: 4px; font-weight: 600;">${isVideo ? '🎬 Video' : '🖼️ Image'}</span></td>
           <td>${previewHtml}</td>
           <td>

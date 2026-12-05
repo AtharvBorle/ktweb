@@ -437,6 +437,13 @@ class ContentService {
     return dataRepo.deleteGalleryItem(id);
   }
 
+  async reorderGallery(orderedIds) {
+    if (!Array.isArray(orderedIds) || !orderedIds.length) {
+      throw new BadRequestError('orderedIds array is required to reorder gallery items.');
+    }
+    return dataRepo.reorderGallery(orderedIds);
+  }
+
   // --- Contact Inquiries ---
   _isLikelyGibberish(text) {
     const val = String(text || '').trim();

@@ -32,6 +32,7 @@ async function initializeAdminApp() {
   setupTableEventDelegation();
   setupQrGenerator();
   setupGalleryPreviewModal();
+  setupGalleryTableDragDrop();
 
   // Check login state
   const authRes = await window.adminService.checkAuth();
@@ -2203,4 +2204,142 @@ function setupGalleryPreviewModal() {
   });
 
   closeBtn.addEventListener('click', closePreview);
+}
+
+// 6. Gallery Table Row Drag-and-Drop Reordering (Persisted Live)
+function setupGalleryTableDragDrop() {
+  const tbody = document.getElementById('galleryTableBody');
+  const statusEl = document.getElementById('galleryOrderStatus');
+  if (!tbody || tbody.dataset.dndBound === '1') return;
+  tbody.dataset.dndBound = '1';
+
+  let dragFromIdx = null;
+  let statusTimer = null;
+
+  const showStatus = (msg, isError) => {
+    if (!statusEl) return;
+    if (statusTimer) clearTimeout(statusTimer);
+    statusEl.innerText = msg;
+    statusEl.style.color = isError ? '#b91c1c' : '#059669';
+    statusEl.style.background = isError ? '#fef2f2' : '#ecfdf5';
+    statusEl.style.borderColor = isError ? '#fecaca' : '#a7f3d0';
+    statusEl.classList.add('is-visible');
+    statusTimer = setTimeout(() => {
+      statusEl.classList.remove('is-visible');
+    }, 2400);
+  };
+
+  const clearClasses = () => {
+    tbody.querySelectorAll('tr.gallerySortRow').forEach((r) => {
+      r.classList.remove('is-dragging', 'is-drop-before', 'is-drop-after');
+    });
+  };
+
+  const restoreDraggable = () => {
+    tbody.querySelectorAll('tr.gallerySortRow').forEach((r) => {
+      r.draggable = true;
+    });
+  };
+
+  tbody.addEventListener('pointerdown', (e) => {
+    const row = e.target.closest('tr.gallerySortRow');
+    if (!row) return;
+    row.draggable = !e.target.closest('button, a, input, select, textarea');
+  });
+
+  window.addEventListener('pointerup', restoreDraggable, { passive: true });
+
+  tbody.addEventListener('dragstart', (e) => {
+    const row = e.target.closest('tr.gallerySortRow');
+    if (!row) return;
+    if (e.target.closest('button, a, input, select, textarea')) {
+      e.preventDefault();
+      return;
+    }
+    dragFromIdx = Number(row.getAttribute('data-gallery-idx'));
+    if (isNaN(dragFromIdx)) {
+      dragFromIdx = null;
+      e.preventDefault();
+      return;
+    }
+    if (e.dataTransfer) {
+      e.dataTransfer.effectAllowed = 'move';
+      try {
+        e.dataTransfer.setData('text/plain', String(dragFromIdx));
+      } catch (err) {}
+    }
+    requestAnimationFrame(() => row.classList.add('is-dragging'));
+  });
+
+  tbody.addEventListener('dragover', (e) => {
+    const row = e.target.closest('tr.gallerySortRow');
+    if (!row || dragFromIdx === null) return;
+    e.preventDefault();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+    const overIdx = Number(row.getAttribute('data-gallery-idx'));
+    tbody.querySelectorAll('tr.gallerySortRow').forEach((r) => {
+      if (r !== row) r.classList.remove('is-drop-before', 'is-drop-after');
+    });
+    row.classList.remove('is-drop-before', 'is-drop-after');
+    if (!isNaN(overIdx) && overIdx !== dragFromIdx) {
+      row.classList.add(overIdx < dragFromIdx ? 'is-drop-before' : 'is-drop-after');
+    }
+  });
+
+  tbody.addEventListener('dragleave', (e) => {
+    const row = e.target.closest('tr.gallerySortRow');
+    if (row && !row.contains(e.relatedTarget)) {
+      row.classList.remove('is-drop-before', 'is-drop-after');
+    }
+  });
+
+  tbody.addEventListener('drop', async (e) => {
+    const row = e.target.closest('tr.gallerySortRow');
+    if (!row) {
+      clearClasses();
+      dragFromIdx = null;
+      return;
+    }
+    e.preventDefault();
+    const gallery = (window.adminUI.currentData && window.adminUI.currentData.gallery) || null;
+    const rawData = e.dataTransfer ? e.dataTransfer.getData('text/plain') : '';
+    const fromIdx = dragFromIdx !== null ? dragFromIdx : Number(rawData);
+    const toIdx = Number(row.getAttribute('data-gallery-idx'));
+    clearClasses();
+    dragFromIdx = null;
+
+    if (!Array.isArray(gallery) || isNaN(fromIdx) || isNaN(toIdx) || fromIdx === toIdx) return;
+    if (fromIdx < 0 || fromIdx >= gallery.length || toIdx < 0 || toIdx >= gallery.length) return;
+
+    const prevGallery = gallery.slice();
+    const [moved] = gallery.splice(fromIdx, 1);
+    gallery.splice(toIdx, 0, moved);
+    window.adminUI.renderGalleryTable(gallery);
+
+    try {
+      const orderedIds = gallery.map(g => g.id);
+      const res = await window.adminService.reorderGallery(orderedIds);
+      if (res && res.success) {
+        if (Array.isArray(res.data)) {
+          window.adminUI.currentData.gallery = res.data;
+          window.adminUI.renderGalleryTable(res.data);
+        }
+        showStatus('Order saved', false);
+      } else {
+        window.adminUI.currentData.gallery = prevGallery;
+        window.adminUI.renderGalleryTable(prevGallery);
+        showStatus('Could not save order', true);
+      }
+    } catch (err) {
+      window.adminUI.currentData.gallery = prevGallery;
+      window.adminUI.renderGalleryTable(prevGallery);
+      showStatus('Could not save order', true);
+    }
+  });
+
+  tbody.addEventListener('dragend', () => {
+    clearClasses();
+    dragFromIdx = null;
+    restoreDraggable();
+  });
 }
