@@ -98,6 +98,7 @@ router.delete('/admin/blogs/:id', requireAdmin, verifyAdminOrigin, adminControll
 
 // Gallery
 router.post('/admin/gallery', requireAdmin, verifyAdminOrigin, adminController.saveGalleryItem);
+router.post('/admin/gallery/reorder', requireAdmin, verifyAdminOrigin, adminController.reorderGallery);
 router.delete('/admin/gallery/:id', requireAdmin, verifyAdminOrigin, adminController.deleteGalleryItem);
 
 // Report Cards

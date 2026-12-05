@@ -225,6 +225,11 @@ class AdminController {
     return res.status(200).json(ApiResponse.success(null, 'Gallery item deleted successfully'));
   });
 
+  reorderGallery = asyncHandler(async (req, res) => {
+    const data = await contentService.reorderGallery(req.body.orderedIds);
+    return res.status(200).json(ApiResponse.success(data, 'Gallery order updated successfully'));
+  });
+
   // --- Contact Messages Inbox ---
 
   getMessages = asyncHandler(async (req, res) => {

@@ -353,6 +353,10 @@ class AdminService {
     return this.deleteGalleryItem(id);
   }
 
+  async reorderGallery(orderedIds) {
+    return this.request('/admin/gallery/reorder', { method: 'POST', body: JSON.stringify({ orderedIds }) });
+  }
+
   // --- Report Cards CRUD ---
   async saveReportCard(data) {
     return this.request('/admin/report-cards', { method: 'POST', body: JSON.stringify(data) });
