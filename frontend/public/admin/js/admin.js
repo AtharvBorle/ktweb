@@ -1085,6 +1085,12 @@ function setupFormSubmissions() {
         }
       }
     });
+
+    bindPhotoDragDrop(
+      sectorPhotosList,
+      () => window.adminUI.sectorDraftPhotos,
+      () => window.adminUI.renderSectorPhotosList()
+    );
   }
 
   if (sectorForm) {
@@ -1328,6 +1334,12 @@ function setupFormSubmissions() {
           }
         }
       });
+
+      bindPhotoDragDrop(
+        photosListEl,
+        () => window.adminUI.sectionDraftPhotos[prefix],
+        renderPhotos
+      );
     }
 
     if (removeVideoBtn) {
@@ -2019,6 +2031,108 @@ function setupQrGenerator() {
       }
     });
   }
+}
+
+function bindPhotoDragDrop(containerEl, getArray, renderFn) {
+  if (!containerEl || containerEl.dataset.dndBound === '1') return;
+  containerEl.dataset.dndBound = '1';
+
+  let dragFromIdx = null;
+
+  const clearDragClasses = () => {
+    containerEl.querySelectorAll('.sectorPhotoCard').forEach((c) => {
+      c.classList.remove('is-dragging', 'is-drop-target');
+    });
+  };
+
+  const restoreDraggable = () => {
+    containerEl.querySelectorAll('.sectorPhotoCard').forEach((c) => {
+      c.draggable = true;
+    });
+  };
+
+  // Keep caption inputs and action buttons interactive without initiating card drags
+  containerEl.addEventListener('pointerdown', (e) => {
+    const card = e.target.closest('.sectorPhotoCard');
+    if (!card) return;
+    card.draggable = !e.target.closest('input, textarea, button');
+  });
+
+  window.addEventListener('pointerup', restoreDraggable, { passive: true });
+
+  containerEl.addEventListener('dragstart', (e) => {
+    const card = e.target.closest('.sectorPhotoCard');
+    if (!card) return;
+    if (e.target.closest('input, textarea, button')) {
+      e.preventDefault();
+      return;
+    }
+    dragFromIdx = Number(card.getAttribute('data-photo-idx'));
+    if (isNaN(dragFromIdx)) {
+      dragFromIdx = null;
+      e.preventDefault();
+      return;
+    }
+    if (e.dataTransfer) {
+      e.dataTransfer.effectAllowed = 'move';
+      try {
+        e.dataTransfer.setData('text/plain', String(dragFromIdx));
+      } catch (err) {}
+    }
+    requestAnimationFrame(() => card.classList.add('is-dragging'));
+  });
+
+  containerEl.addEventListener('dragover', (e) => {
+    const card = e.target.closest('.sectorPhotoCard');
+    if (!card || dragFromIdx === null) return;
+    e.preventDefault();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+    const overIdx = Number(card.getAttribute('data-photo-idx'));
+    containerEl.querySelectorAll('.sectorPhotoCard.is-drop-target').forEach((c) => {
+      if (c !== card) c.classList.remove('is-drop-target');
+    });
+    if (!isNaN(overIdx) && overIdx !== dragFromIdx) {
+      card.classList.add('is-drop-target');
+    } else {
+      card.classList.remove('is-drop-target');
+    }
+  });
+
+  containerEl.addEventListener('dragleave', (e) => {
+    const card = e.target.closest('.sectorPhotoCard');
+    if (card && !card.contains(e.relatedTarget)) {
+      card.classList.remove('is-drop-target');
+    }
+  });
+
+  containerEl.addEventListener('drop', (e) => {
+    const card = e.target.closest('.sectorPhotoCard');
+    if (!card) {
+      clearDragClasses();
+      dragFromIdx = null;
+      return;
+    }
+    e.preventDefault();
+    const arr = typeof getArray === 'function' ? getArray() : null;
+    const rawData = e.dataTransfer ? e.dataTransfer.getData('text/plain') : '';
+    const fromIdx = dragFromIdx !== null ? dragFromIdx : Number(rawData);
+    const toIdx = Number(card.getAttribute('data-photo-idx'));
+    clearDragClasses();
+    dragFromIdx = null;
+
+    if (!Array.isArray(arr) || isNaN(fromIdx) || isNaN(toIdx) || fromIdx === toIdx) return;
+    if (fromIdx < 0 || fromIdx >= arr.length || toIdx < 0 || toIdx >= arr.length) return;
+
+    const [moved] = arr.splice(fromIdx, 1);
+    arr.splice(toIdx, 0, moved);
+    if (typeof renderFn === 'function') renderFn();
+  });
+
+  containerEl.addEventListener('dragend', () => {
+    clearDragClasses();
+    dragFromIdx = null;
+    restoreDraggable();
+  });
 }
 
 // 5. Gallery Photos & Videos Lightbox Preview Modal

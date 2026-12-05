@@ -542,10 +542,11 @@ class AdminUIManager {
       return;
     }
     container.innerHTML = arr.map((photo, idx) => `
-      <div class="sectorPhotoCard" data-photo-idx="${idx}">
+      <div class="sectorPhotoCard" data-photo-idx="${idx}" draggable="true" title="Drag to reorder photo">
         <div class="sectorPhotoCardTop">
-          <img src="${this.escapeHtml(this.bustingUrl(photo.src))}" alt="Photo ${idx + 1}" />
+          <img src="${this.escapeHtml(this.bustingUrl(photo.src))}" alt="Photo ${idx + 1}" draggable="false" />
           <span class="sectorPhotoOrderBadge">#${idx + 1}</span>
+          ${arr.length > 1 ? '<span class="sectorPhotoDragHint" aria-hidden="true">&#8942;&#8942; Drag</span>' : ''}
         </div>
         <input
           type="text"

@@ -1086,13 +1086,33 @@ tr.pillarRowInactive td:not(.pillarStatusCell):not(.pillarActionsCell) {
 
 .sectorPhotoCard {
   background: #ffffff;
-  border: 1px solid #e2e8f0;
+  border: 2px solid #e2e8f0;
   border-radius: 8px;
   padding: 10px;
   display: flex;
   flex-direction: column;
   gap: 8px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  cursor: grab;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, opacity 0.18s ease, background 0.18s ease;
+}
+
+.sectorPhotoCard:active {
+  cursor: grabbing;
+}
+
+.sectorPhotoCard.is-dragging {
+  opacity: 0.45;
+  transform: scale(0.97);
+  border-style: dashed;
+  border-color: #94a3b8;
+}
+
+.sectorPhotoCard.is-drop-target {
+  border-color: #F4821E;
+  background: #fff7ed;
+  box-shadow: 0 0 0 3px rgba(244, 130, 30, 0.2), 0 8px 18px rgba(15, 23, 42, 0.12);
+  transform: translateY(-2px);
 }
 
 .sectorPhotoCardTop {
@@ -1108,6 +1128,8 @@ tr.pillarRowInactive td:not(.pillarStatusCell):not(.pillarActionsCell) {
   height: 100%;
   object-fit: cover;
   display: block;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
 .sectorPhotoOrderBadge {
@@ -1120,6 +1142,21 @@ tr.pillarRowInactive td:not(.pillarStatusCell):not(.pillarActionsCell) {
   font-weight: 700;
   padding: 2px 7px;
   border-radius: 4px;
+}
+
+.sectorPhotoDragHint {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: rgba(15, 23, 42, 0.75);
+  color: #f8fafc;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 4px;
+  letter-spacing: 0.3px;
+  pointer-events: none;
+  user-select: none;
 }
 
 .sectorPhotoCaptionInput {
