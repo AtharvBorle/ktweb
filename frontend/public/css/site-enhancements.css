@@ -1951,6 +1951,23 @@ section.contactSection,
   }
 }
 
+/* Hide header Contact Me button outside the hamburger menu across mobile & tablet/iPad viewports on all pages */
+@media screen and (max-width: 1200px), (hover: none) and (pointer: coarse) {
+  .dyPwnr .menuWrap .primary,
+  .cttLvF .primary,
+  .cttLvF .btnWrap .primary,
+  .sc-eKQWOK .btnWrap .primary,
+  .menuWrap .primary,
+  .btnWrap .primary,
+  .mobileMenuWrap .primary,
+  header.gJVyPZ .primary,
+  header.sc-hLclGa .primary,
+  .gJVyPZ .mobileMenuWrap .primary,
+  .sc-hLclGa .mobileMenuWrap .primary {
+    display: none !important;
+  }
+}
+
 .sNxBf .mobileMenu,
 .mobileMenuWrap .mobileMenu,
 .rightBar .mobileMenu,
