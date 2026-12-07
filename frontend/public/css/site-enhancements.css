@@ -1941,13 +1941,13 @@ section.contactSection,
 
   .responsiveHamburgerBtn:hover,
   .responsiveHamburgerBtn:active {
-    background: #fff7ed !important;
+    background: #ffffff !important;
     border-color: #F4821E !important;
   }
 
   .responsiveHamburgerBtn:hover span,
   .responsiveHamburgerBtn:active span {
-    background: #F4821E !important;
+    background: #212121 !important;
   }
 }
 
@@ -1966,14 +1966,94 @@ section.contactSection,
   .sc-hLclGa .mobileMenuWrap .primary {
     display: none !important;
   }
+
+  /* Align subpage hamburger box cleanly with the top logo row when Contact Me is hidden */
+  header.gJVyPZ,
+  header.sc-hLclGa {
+    align-items: flex-start !important;
+  }
+
+  header.gJVyPZ .mobileMenuWrap,
+  header.sc-hLclGa .mobileMenuWrap {
+    padding-top: 6px !important;
+    align-items: center !important;
+  }
 }
 
+@media screen and (min-width: 769px) and (max-width: 1200px) {
+  header.gJVyPZ .mobileMenuWrap,
+  header.sc-hLclGa .mobileMenuWrap {
+    padding-top: 22px !important;
+  }
+}
+
+/* Uniform white rounded-box hamburger styling across Home desktop/tablet & all Subpages */
 .sNxBf .mobileMenu,
 .mobileMenuWrap .mobileMenu,
 .rightBar .mobileMenu,
 div.mobileMenu {
+  display: inline-flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4.5px !important;
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  padding: 0 !important;
+  border-radius: 10px !important;
+  background: #ffffff !important;
+  border: 1.5px solid #e2e8f0 !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
   cursor: pointer !important;
+  flex-shrink: 0 !important;
+  box-sizing: border-box !important;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease !important;
+}
+
+.sNxBf .container .mobileMenu {
+  top: 28px !important;
+}
+
+.sNxBf .mobileMenu span,
+.mobileMenuWrap .mobileMenu span,
+.rightBar .mobileMenu span,
+div.mobileMenu span {
+  position: static !important;
+  top: auto !important;
+  right: auto !important;
+  left: auto !important;
+  transform: none !important;
   display: block !important;
+  width: 18px !important;
+  min-width: 18px !important;
+  height: 2px !important;
+  background-color: #212121 !important;
+  border-radius: 2px !important;
+  transition: background-color 0.2s ease !important;
+}
+
+.sNxBf .mobileMenu:hover,
+.sNxBf .mobileMenu:active,
+.mobileMenuWrap .mobileMenu:hover,
+.mobileMenuWrap .mobileMenu:active,
+.rightBar .mobileMenu:hover,
+.rightBar .mobileMenu:active,
+div.mobileMenu:hover,
+div.mobileMenu:active {
+  background: #ffffff !important;
+  border-color: #F4821E !important;
+}
+
+.sNxBf .mobileMenu:hover span,
+.sNxBf .mobileMenu:active span,
+.mobileMenuWrap .mobileMenu:hover span,
+.mobileMenuWrap .mobileMenu:active span,
+.rightBar .mobileMenu:hover span,
+.rightBar .mobileMenu:active span,
+div.mobileMenu:hover span,
+div.mobileMenu:active span {
+  background-color: #212121 !important;
 }
 
 /* Completely remove the duplicate menu button beside Contact Me */
