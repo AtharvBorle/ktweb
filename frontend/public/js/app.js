@@ -72,4 +72,133 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (data.settings && data.settings.sectionVisibility) {
     window.uiRenderers.applySectionVisibility(data.settings.sectionVisibility);
   }
+
+  // 7. Additive Scroll-Triggered Reveal Animations
+  if (typeof initAdditiveScrollReveal === 'function') {
+    requestAnimationFrame(() => initAdditiveScrollReveal());
+  }
 });
+
+/**
+ * Isolated Additive Scroll Reveal (does not alter existing functions or animations)
+ */
+function initAdditiveScrollReveal() {
+  if (window.__ktScrollRevealInit) return;
+  if (window.location.pathname.toLowerCase().includes('/admin')) return;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (typeof IntersectionObserver === 'undefined') return;
+  window.__ktScrollRevealInit = true;
+
+  const isVisibleSection = (el) => {
+    if (!el || !el.isConnected) return false;
+    const style = window.getComputedStyle(el);
+    return style.display !== 'none' && style.visibility !== 'hidden';
+  };
+
+  const addGroup = (selector, variant = '', staggerMs = 0, maxStagger = 5) => {
+    const nodes = document.querySelectorAll(selector);
+    let visibleIdx = 0;
+    nodes.forEach((el) => {
+      if (!isVisibleSection(el)) return;
+      const hostSec = el.closest('section, footer');
+      if (hostSec && !isVisibleSection(hostSec)) return;
+      if (el.dataset.ktRevealBound === '1') return;
+      el.dataset.ktRevealBound = '1';
+
+      const rect = el.getBoundingClientRect();
+      // Keep above-the-fold and already-passed elements visible without delay
+      if (rect.top < window.innerHeight * 0.92) {
+        return;
+      }
+
+      el.classList.add('kt-scroll-reveal');
+      if (variant) el.classList.add(variant);
+      if (staggerMs > 0) {
+        const delay = Math.min(visibleIdx, maxStagger) * staggerMs;
+        el.style.setProperty('--kt-reveal-delay', `${delay}ms`);
+        visibleIdx += 1;
+      }
+    });
+  };
+
+  addGroup('.dnnknw .left h2, .dnnknw .left .imgWrap', 'kt-reveal-left', 90, 2);
+  addGroup('.dnnknw .right', 'kt-reveal-right', 0, 1);
+
+  addGroup('#press-coverage .left', 'kt-reveal-left', 0, 1);
+  addGroup('#press-coverage .right', 'kt-reveal-right', 0, 1);
+
+  addGroup('#bengaluru h2, #bengaluru .up, #bengaluru .sliderWrapper', '', 80, 3);
+
+  addGroup('#bjym .leftTop, #bjym .leftBottom .content', 'kt-reveal-left', 90, 2);
+  addGroup('#bjym .TSimage img', 'kt-reveal-scale', 0, 1);
+  addGroup('#bjym .bjymRight .content', 'kt-reveal-right', 90, 2);
+
+  addGroup('#videos h2, #videos .sliderWrapper', '', 90, 2);
+
+  addGroup('#myBlog .left h2', '', 0, 1);
+  addGroup('#myBlog .initiativesCol .content', 'kt-reveal-scale', 55, 6);
+
+  addGroup('#reportCardId .theWrap, #reportCardId .report h4, #reportCardId .reportCardWrapper', '', 85, 3);
+
+  addGroup('#contact-me .left h2', 'kt-reveal-left', 0, 1);
+  addGroup('#contact-me .getInTouch, #contact-me .letsTalk', 'kt-reveal-right', 90, 2);
+
+  addGroup('footer .top, footer .bottom', '', 90, 2);
+  addGroup('.eduOtherTopicsSection', '', 0, 1);
+
+  document.documentElement.classList.add('kt-scroll-anim-ready');
+
+  const revealEl = (el) => {
+    if (!el || el.classList.contains('is-revealed')) return;
+    el.classList.add('is-revealed');
+    const delayMs = parseFloat(el.style.getPropertyValue('--kt-reveal-delay')) || 0;
+    setTimeout(() => {
+      el.classList.remove('kt-scroll-reveal', 'kt-reveal-left', 'kt-reveal-right', 'kt-reveal-scale', 'is-revealed');
+      el.style.removeProperty('--kt-reveal-delay');
+    }, 760 + delayMs);
+  };
+
+  const targets = Array.from(document.querySelectorAll('.kt-scroll-reveal'));
+  if (!targets.length) return;
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight * 0.96) {
+        revealEl(entry.target);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, {
+    threshold: 0.08,
+    rootMargin: '0px 0px -30px 0px'
+  });
+
+  targets.forEach((el) => observer.observe(el));
+
+  // Fallback sweep during fast scrolling so no section stays unrevealed
+  let scrollSweepQueued = false;
+  const sweepVisible = () => {
+    scrollSweepQueued = false;
+    const remaining = document.querySelectorAll('.kt-scroll-reveal:not(.is-revealed)');
+    if (!remaining.length) {
+      window.removeEventListener('scroll', onScrollSweep);
+      return;
+    }
+    remaining.forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 0.96) {
+        revealEl(el);
+        observer.unobserve(el);
+      }
+    });
+  };
+
+  const onScrollSweep = () => {
+    if (!scrollSweepQueued) {
+      scrollSweepQueued = true;
+      requestAnimationFrame(sweepVisible);
+    }
+  };
+
+  window.addEventListener('scroll', onScrollSweep, { passive: true });
+}

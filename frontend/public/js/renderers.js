@@ -3272,7 +3272,9 @@ class UIRenderers {
     let targetY = currentY;
     let rafId = null;
     let lastTime = 0;
-    let isStepping = false;
+    let lastStepAt = 0;
+    let lastStepTargetY = currentY;
+    let easingRate = 9.5;
 
     const hasInnerScrollableAncestor = (el, deltaY) => {
       let node = el;
@@ -3299,22 +3301,22 @@ class UIRenderers {
       lastTime = now;
 
       const diff = targetY - currentY;
-      if (Math.abs(diff) < 0.45) {
-        isStepping = true;
-        window.scrollTo({ top: Math.round(targetY), behavior: 'instant' });
-        isStepping = false;
-        currentY = targetY;
+      if (Math.abs(diff) < 0.35) {
+        lastStepAt = performance.now();
+        lastStepTargetY = Math.round(targetY);
+        window.scrollTo({ top: lastStepTargetY, behavior: 'instant' });
+        currentY = lastStepTargetY;
         rafId = null;
         lastTime = 0;
         return;
       }
 
-      // Exponential smoothing (~12.5 rad/s): responsive start with silky deceleration
-      const factor = 1 - Math.exp(-12.5 * dt);
+      // Continuous silky deceleration (~9.5 rad/s for mouse wheel, ~18 rad/s for precision trackpad)
+      const factor = 1 - Math.exp(-easingRate * dt);
       currentY += diff * factor;
-      isStepping = true;
+      lastStepAt = performance.now();
+      lastStepTargetY = currentY;
       window.scrollTo({ top: currentY, behavior: 'instant' });
-      isStepping = false;
       rafId = requestAnimationFrame(tick);
     };
 
@@ -3332,8 +3334,9 @@ class UIRenderers {
       if (e.deltaMode === 1) pixelDelta *= 34;
       else if (e.deltaMode === 2) pixelDelta *= window.innerHeight * 0.85;
 
-      // Slight responsive speed boost without feeling jumpy
-      const speedGain = Math.abs(pixelDelta) >= 35 ? 1.22 : 1.08;
+      const isPrecisionMicroDelta = e.deltaMode === 0 && Math.abs(e.deltaY) < 28;
+      easingRate = isPrecisionMicroDelta ? 18.0 : 9.5;
+      const speedGain = isPrecisionMicroDelta ? 1.0 : 1.15;
       pixelDelta *= speedGain;
 
       const liveY = getScrollY();
@@ -3354,11 +3357,14 @@ class UIRenderers {
       }
     }, { passive: false });
 
-    // Sync immediately if scrollbar drag, anchor scroll, or keyboard navigation changes scrollY
+    // Sync immediately only if scrollbar drag, anchor jump, or keyboard navigation changes scrollY externally
     window.addEventListener('scroll', () => {
-      if (isStepping) return;
       const liveY = getScrollY();
-      if (rafId && Math.abs(liveY - currentY) > 12) {
+      const recentlyStepped = (performance.now() - lastStepAt) < 85;
+      if (recentlyStepped && Math.abs(liveY - lastStepTargetY) <= 60) {
+        return;
+      }
+      if (rafId && (!recentlyStepped || Math.abs(liveY - currentY) > 120)) {
         cancelAnimationFrame(rafId);
         rafId = null;
         lastTime = 0;
