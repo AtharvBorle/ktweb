@@ -501,8 +501,12 @@
   left: 0 !important;
   margin-left: 0 !important;
   margin-right: 0 !important;
-  animation: gallerySlideLeft 35s linear infinite !important;
   will-change: transform !important;
+}
+
+#videos.has-cms-gallery .sliderWrapper .sliders.sliderOneWrapper .slick-track {
+  animation: gallerySlideLeft 35s linear infinite !important;
+  animation-play-state: running;
 }
 
 /* Row 2: Auto Slide Left to Right (Moving Rightward - Vice Versa) */
@@ -514,15 +518,26 @@
   left: 0 !important;
   margin-left: 0 !important;
   margin-right: 0 !important;
-  animation: gallerySlideRight 35s linear infinite !important;
   will-change: transform !important;
 }
 
-/* Pause on Hover */
-.sliderWrapper .sliders.sliderOneWrapper:hover .slick-track,
-.sliderWrapper .sliders.sliderTwoWrapper:hover .slick-track,
-.sliderWrapper .sliders .slick-track:hover {
-  animation-play-state: paused !important;
+#videos.has-cms-gallery .sliderWrapper .sliders.sliderTwoWrapper .slick-track {
+  animation: gallerySlideRight 35s linear infinite !important;
+  animation-play-state: running;
+}
+
+#videos .sliderWrapper .sliders .slick-track.gallery-track-restart {
+  animation: none !important;
+  -webkit-animation: none !important;
+}
+
+/* Pause on Hover (desktop pointers only — prevents sticky hover freeze on iPhone/touch devices) */
+@media (hover: hover) and (pointer: fine) {
+  .sliderWrapper .sliders.sliderOneWrapper:hover .slick-track,
+  .sliderWrapper .sliders.sliderTwoWrapper:hover .slick-track,
+  .sliderWrapper .sliders .slick-track:hover {
+    animation-play-state: paused !important;
+  }
 }
 
 .sliderWrapper .sliders .slick-slide {
@@ -605,11 +620,13 @@
   .gkPqiL .container .sliderWrapper .sliderTwoWrapper {
     margin-top: 10px !important;
   }
-  .sliderWrapper .sliders.sliderOneWrapper .slick-track {
+  .sliderWrapper .sliders.sliderOneWrapper .slick-track,
+  #videos.has-cms-gallery .sliderWrapper .sliders.sliderOneWrapper .slick-track {
     animation-duration: 22s !important;
     gap: 12px !important;
   }
-  .sliderWrapper .sliders.sliderTwoWrapper .slick-track {
+  .sliderWrapper .sliders.sliderTwoWrapper .slick-track,
+  #videos.has-cms-gallery .sliderWrapper .sliders.sliderTwoWrapper .slick-track {
     animation-duration: 22s !important;
     gap: 12px !important;
   }

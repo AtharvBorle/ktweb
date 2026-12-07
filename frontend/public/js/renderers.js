@@ -1301,6 +1301,17 @@ class UIRenderers {
               });
             });
           }
+
+          requestAnimationFrame(() => {
+            this.restartGalleryAnimations(section);
+            this.setupGalleryMotionObserver(section);
+            if (window.location.hash === '#videos' && !this._hashVideosScrolled) {
+              this._hashVideosScrolled = true;
+              setTimeout(() => {
+                this.scrollToGallery();
+              }, 150);
+            }
+          });
           return;
       }
 
@@ -1310,6 +1321,148 @@ class UIRenderers {
       section.classList.remove('has-cms-gallery');
       section.style.display = 'none';
     });
+  }
+
+  /**
+   * 7.5. Gallery Horizontal Marquee Watchdog & Smooth Scroll (iOS Safari fix)
+   */
+  restartGalleryAnimations(section) {
+    const sections = section
+      ? [section]
+      : Array.from(document.querySelectorAll('section#videos.has-cms-gallery'));
+
+    sections.forEach(sec => {
+      const tracks = sec.querySelectorAll('.sliderOneWrapper .slick-track, .sliderTwoWrapper .slick-track');
+      tracks.forEach(track => {
+        if (!track || !track.children.length) return;
+        track.classList.add('gallery-track-restart');
+        void track.offsetWidth;
+        requestAnimationFrame(() => {
+          track.classList.remove('gallery-track-restart');
+          track.style.animationPlayState = 'running';
+          track.style.webkitAnimationPlayState = 'running';
+          if (typeof track.getAnimations === 'function') {
+            try {
+              track.getAnimations().forEach(anim => {
+                if (anim && anim.playState !== 'running') anim.play();
+              });
+            } catch (err) {}
+          }
+        });
+      });
+    });
+  }
+
+  ensureGalleryRunning(section) {
+    const targetSection = section || document.getElementById('videos');
+    if (!targetSection || !targetSection.classList.contains('has-cms-gallery')) return;
+    if (targetSection._galleryCheckPending) return;
+
+    const rect = targetSection.getBoundingClientRect();
+    if (rect.bottom <= 0 || rect.top >= window.innerHeight) return;
+
+    const tracks = Array.from(targetSection.querySelectorAll('.sliderOneWrapper .slick-track, .sliderTwoWrapper .slick-track'))
+      .filter(t => t && t.children.length > 0);
+    if (!tracks.length) return;
+
+    targetSection._galleryCheckPending = true;
+    const beforePositions = tracks.map(t => {
+      const firstSlide = t.firstElementChild;
+      return firstSlide ? firstSlide.getBoundingClientRect().left : 0;
+    });
+
+    setTimeout(() => {
+      targetSection._galleryCheckPending = false;
+      const nowRect = targetSection.getBoundingClientRect();
+      if (nowRect.bottom <= 0 || nowRect.top >= window.innerHeight) return;
+
+      const isFrozen = tracks.some((t, idx) => {
+        const firstSlide = t.firstElementChild;
+        const afterLeft = firstSlide ? firstSlide.getBoundingClientRect().left : 0;
+        const stalled = Math.abs(afterLeft - beforePositions[idx]) < 0.25;
+        let paused = false;
+        if (typeof t.getAnimations === 'function') {
+          try {
+            paused = t.getAnimations().some(anim => anim && anim.playState !== 'running');
+          } catch (err) {}
+        }
+        return stalled || paused;
+      });
+
+      if (isFrozen) {
+        this.restartGalleryAnimations(targetSection);
+      }
+    }, 150);
+  }
+
+  setupGalleryMotionObserver(section) {
+    if (!section) return;
+    if (!section._galleryObserverBound && typeof IntersectionObserver !== 'undefined') {
+      section._galleryObserverBound = true;
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            this.ensureGalleryRunning(section);
+          }
+        });
+      }, { threshold: 0.05 });
+      observer.observe(section);
+    }
+
+    if (!this._galleryPageShowBound) {
+      this._galleryPageShowBound = true;
+      window.addEventListener('pageshow', (e) => {
+        if (e.persisted) {
+          this.restartGalleryAnimations();
+        }
+      });
+    }
+  }
+
+  scrollToGallery(e) {
+    if (e) {
+      if (typeof e.preventDefault === 'function') e.preventDefault();
+      if (typeof e.stopPropagation === 'function') e.stopPropagation();
+    }
+
+    const mobileDrawer = document.getElementById('mobileDrawer');
+    const mobileOverlay = document.getElementById('mobileDrawerOverlay');
+    if (mobileDrawer) mobileDrawer.classList.remove('open', 'active');
+    if (mobileOverlay) mobileOverlay.classList.remove('open', 'active');
+    document.body.style.overflow = '';
+
+    const target = document.getElementById('videos') || document.querySelector('section.sc-cZhcFc');
+    if (!target) return;
+
+    const headerOffset = 16;
+    const targetPos = Math.max(
+      0,
+      target.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0) - headerOffset
+    );
+
+    try {
+      window.scrollTo({ top: targetPos, behavior: 'smooth' });
+    } catch (err) {
+      window.scrollTo(0, targetPos);
+    }
+
+    let settled = false;
+    let settleTimer = null;
+    const onSettle = () => {
+      if (settled) return;
+      settled = true;
+      window.removeEventListener('scroll', onScrollTick);
+      this.restartGalleryAnimations(target);
+      setTimeout(() => this.ensureGalleryRunning(target), 200);
+    };
+
+    const onScrollTick = () => {
+      if (settleTimer) clearTimeout(settleTimer);
+      settleTimer = setTimeout(onSettle, 140);
+    };
+
+    window.addEventListener('scroll', onScrollTick, { passive: true });
+    settleTimer = setTimeout(onSettle, 650);
   }
 
   /**
@@ -2994,6 +3147,12 @@ class UIRenderers {
             setTimeout(() => {
               this.scrollToContact(e);
             }, 250);
+          } else if (href.includes('#videos') && document.getElementById('videos')) {
+            e.preventDefault();
+            // Allow drawer slide-out animation and body overflow restore to settle before scrolling to Gallery
+            setTimeout(() => {
+              this.scrollToGallery(e);
+            }, 260);
           }
         });
       });
