@@ -1403,7 +1403,8 @@
       "title": "Meet Kunal Tilak",
       "type": "image",
       "url": "/uploads/images__1__1795677497584_496899.jpg",
-      "id": 1
+      "id": 1,
+      "imagePosition": "center"
     },
     {
       "title": "Image 8",
@@ -1500,6 +1501,13 @@
       "type": "image",
       "url": "/uploads/Screenshot_2026-12-05_155127_1796466405029_563926.png",
       "id": 17
+    },
+    {
+      "title": "Jetta Car",
+      "type": "image",
+      "url": "/uploads/ChatGPT_Image_Jul_21__2026__01_07_07_PM_1796638523856_929089.png",
+      "imagePosition": "top",
+      "id": 18
     }
   ],
   "messages": [
