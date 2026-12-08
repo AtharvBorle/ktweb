@@ -3961,10 +3961,23 @@ section.sc-jTIKuF.has-initiatives .container .right .content a:active {
   display: inline-flex;
   align-items: center;
   white-space: nowrap;
+  position: relative;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
 }
 
 .mobileDrawerNav li a.kt-track-link {
   display: flex;
+}
+
+/* Suppress orange dot strictly on Track Complaint so hover arrow stands alone cleanly */
+.dIzsqs .left .bannerLinkWrap .bannerLink ul li a.kt-track-link:before {
+  display: none !important;
+  content: none !important;
+}
+
+.dIzsqs .left .bannerLinkWrap .bannerLink ul li a.kt-track-link:hover,
+.dIzsqs .left .bannerLinkWrap .bannerLink ul li a.kt-track-link:focus-visible {
+  transform: translateX(4px);
 }
 
 .kt-track-arrow {
@@ -3989,7 +4002,7 @@ section.sc-jTIKuF.has-initiatives .container .right .content a:active {
 .kt-track-link:focus-visible .kt-track-arrow,
 .kt-track-link:active .kt-track-arrow {
   opacity: 1;
-  transform: translateX(0);
+  transform: translateX(2px);
 }
 
 
