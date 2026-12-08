@@ -1846,6 +1846,8 @@ section.contactSection,
 #mobileDrawer.active .mobileDrawerNav li:nth-child(7) { transition-delay: 0.56s; }
 #mobileDrawer.open .mobileDrawerNav li:nth-child(8),
 #mobileDrawer.active .mobileDrawerNav li:nth-child(8) { transition-delay: 0.63s; }
+#mobileDrawer.open .mobileDrawerNav li:nth-child(9),
+#mobileDrawer.active .mobileDrawerNav li:nth-child(9) { transition-delay: 0.70s; }
 
 .mobileDrawerNav li a {
   font-family: "IBM Plex Sans", sans-serif;
@@ -3951,6 +3953,43 @@ section.sc-jTIKuF.has-initiatives .container .right .content a:active {
     transform: none !important;
     transition: opacity 0.25s ease, background-color 0.25s ease !important;
   }
+}
+
+/* === TRACK COMPLAINT: BORDERLESS NAV ITEM WITH HOVER SLIDE ARROW === */
+.dIzsqs .left .bannerLinkWrap .bannerLink ul li a.kt-track-link,
+.mobileDrawerNav li a.kt-track-link {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.mobileDrawerNav li a.kt-track-link {
+  display: flex;
+}
+
+.kt-track-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 8px;
+  opacity: 0;
+  transform: translateX(-8px);
+  pointer-events: none;
+  transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kt-track-arrow svg {
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+  display: block;
+}
+
+.kt-track-link:hover .kt-track-arrow,
+.kt-track-link:focus-visible .kt-track-arrow,
+.kt-track-link:active .kt-track-arrow {
+  opacity: 1;
+  transform: translateX(0);
 }
 
 
