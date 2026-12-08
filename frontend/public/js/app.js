@@ -202,3 +202,106 @@ function initAdditiveScrollReveal() {
 
   window.addEventListener('scroll', onScrollSweep, { passive: true });
 }
+
+// =========================================================================
+// LIGHTWEIGHT GPU SVG LOTUS OPENING LOADER (HOMEPAGE INITIAL ENTRY ONLY)
+// =========================================================================
+(function initOpeningLoader() {
+  const loader = document.getElementById('ktSiteLoader');
+  if (!loader) return;
+
+  const hash = (window.location.hash || '').toLowerCase();
+  if (hash && hash !== '#' && hash !== '#top') {
+    document.documentElement.classList.remove('kt-loader-active');
+    loader.classList.add('is-done');
+    loader.setAttribute('aria-hidden', 'true');
+    return;
+  }
+
+  const MIN_SHOW_MS = 3350;
+  const MAX_WAIT_MS = 4350;
+  const startTime = performance.now();
+  let closed = false;
+  let minTimer = null;
+  let maxTimer = null;
+  let exitTimer = null;
+  let rafId = 0;
+  let pendingX = 0;
+  let pendingY = 0;
+  let vw = window.innerWidth || 1;
+  let vh = window.innerHeight || 1;
+
+  const updateBounds = () => {
+    vw = window.innerWidth || 1;
+    vh = window.innerHeight || 1;
+  };
+
+  const applyParallax = () => {
+    rafId = 0;
+    if (closed) return;
+    loader.style.setProperty('--mx', pendingX.toFixed(3));
+    loader.style.setProperty('--my', pendingY.toFixed(3));
+  };
+
+  const onPointerMove = (e) => {
+    if (closed) return;
+    pendingX = Math.max(-1, Math.min(1, (e.clientX / vw - 0.5) * 2));
+    pendingY = Math.max(-1, Math.min(1, (e.clientY / vh - 0.5) * 2));
+    if (!rafId) rafId = requestAnimationFrame(applyParallax);
+  };
+
+  const dismissLoader = () => {
+    if (closed) return;
+    closed = true;
+
+    clearTimeout(minTimer);
+    clearTimeout(maxTimer);
+    if (rafId) cancelAnimationFrame(rafId);
+    window.removeEventListener('keydown', onKeyDown);
+    window.removeEventListener('pointermove', onPointerMove);
+    window.removeEventListener('resize', updateBounds);
+
+    document.documentElement.classList.remove('kt-loader-active');
+    loader.classList.add('is-exiting');
+    loader.setAttribute('aria-hidden', 'true');
+
+    exitTimer = setTimeout(() => {
+      loader.classList.add('is-done');
+      loader.style.display = 'none';
+    }, 980);
+  };
+
+  const scheduleReadyDismiss = () => {
+    if (closed) return;
+    const elapsed = performance.now() - startTime;
+    const remaining = Math.max(0, MIN_SHOW_MS - elapsed);
+    clearTimeout(minTimer);
+    minTimer = setTimeout(dismissLoader, remaining);
+  };
+
+  const onKeyDown = (e) => {
+    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+      dismissLoader();
+    }
+  };
+
+  loader.addEventListener('click', dismissLoader);
+  window.addEventListener('keydown', onKeyDown);
+  window.addEventListener('pointermove', onPointerMove, { passive: true });
+  window.addEventListener('resize', updateBounds, { passive: true });
+
+  if (document.readyState === 'complete') {
+    scheduleReadyDismiss();
+  } else {
+    window.addEventListener('load', scheduleReadyDismiss, { once: true });
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(scheduleReadyDismiss, 250);
+    }, { once: true });
+  }
+
+  // Hard fail-safe so the overlay can never stay stuck
+  maxTimer = setTimeout(() => {
+    clearTimeout(exitTimer);
+    dismissLoader();
+  }, MAX_WAIT_MS);
+})();
