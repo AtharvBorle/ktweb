@@ -3616,4 +3616,342 @@ section.sc-jTIKuF.has-initiatives .container .right .content a:active {
   }
 }
 
+/* === LIGHTWEIGHT GPU SVG LOTUS BLOOM LOADER (HOMEPAGE ONLY) === */
+.kt-site-loader {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px env(safe-area-inset-right, 0px) 24px env(safe-area-inset-left, 0px);
+  background-color: rgba(255, 255, 255, 1);
+  opacity: 1;
+  visibility: visible;
+  overflow: hidden;
+  touch-action: none;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  contain: layout paint style;
+  --mx: 0;
+  --my: 0;
+  will-change: background-color;
+  transition:
+    background-color 0.78s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0.96s linear;
+}
+
+.kt-site-loader.is-exiting {
+  background-color: rgba(255, 255, 255, 0);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.kt-site-loader.is-done {
+  display: none !important;
+}
+
+/* BJP Saffron-White-Green Blurred Backdrop Art */
+.kt-loader-bjp-art {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  opacity: 1;
+  transform: translateZ(0) scale(1);
+  will-change: transform, opacity;
+  transition:
+    transform 0.92s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.86s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.82s cubic-bezier(0.22, 1, 0.36, 1) 0.04s;
+}
+
+.kt-site-loader.is-exiting .kt-loader-bjp-art {
+  opacity: 0;
+  transform: scale(1.12);
+  filter: blur(18px);
+}
+
+/* Feathered multi-radial CSS glow (static composite layer for 0 paint overhead) */
+.kt-bjp-glow {
+  position: absolute;
+  inset: -10%;
+  transform: translateZ(0);
+  background:
+    radial-gradient(circle at 50% 48%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.45) 26%, transparent 52%),
+    radial-gradient(closest-side at 33% 34%, rgba(255, 136, 0, 0.24) 0%, rgba(255, 162, 48, 0.10) 54%, transparent 82%),
+    radial-gradient(closest-side at 67% 66%, rgba(19, 136, 8, 0.20) 0%, rgba(34, 197, 94, 0.09) 54%, transparent 82%);
+  animation: ktBjpGlowBreathe 2.8s ease-in-out infinite alternate;
+}
+
+.kt-bjp-stripes {
+  position: absolute;
+  inset: -15%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-mask-image: radial-gradient(ellipse 68% 66% at 50% 50%, rgba(0, 0, 0, 0.95) 28%, transparent 74%);
+  mask-image: radial-gradient(ellipse 68% 66% at 50% 50%, rgba(0, 0, 0, 0.95) 28%, transparent 74%);
+  transform: translate3d(calc(var(--mx) * -10px), calc(var(--my) * -8px), 0);
+  transition: transform 0.25s ease-out;
+}
+
+.kt-bjp-beam {
+  position: absolute;
+  width: min(125vw, 1180px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transform: rotate(-30deg);
+  opacity: 0;
+  animation: ktBjpBeamIn 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.14s forwards;
+}
+
+.kt-bjp-beam--top {
+  transform: translate3d(-10%, -185px, 0) rotate(-30deg);
+}
+
+.kt-bjp-beam--bottom {
+  transform: translate3d(10%, 195px, 0) rotate(-30deg);
+}
+
+.kt-bjp-line {
+  display: block;
+  width: 100%;
+  border-radius: 999px;
+}
+
+.kt-bjp-line--saffron {
+  height: 10px;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 122, 0, 0.34) 24%, rgba(255, 148, 36, 0.50) 52%, rgba(255, 122, 0, 0.28) 78%, transparent 100%);
+}
+
+.kt-bjp-line--white {
+  height: 5px;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.96) 30%, rgba(255, 255, 255, 0.96) 70%, transparent 100%);
+}
+
+.kt-bjp-line--green {
+  height: 10px;
+  background: linear-gradient(90deg, transparent 0%, rgba(19, 136, 8, 0.30) 24%, rgba(22, 163, 74, 0.44) 52%, rgba(19, 136, 8, 0.24) 78%, transparent 100%);
+}
+
+.kt-bjp-rings {
+  position: relative;
+  width: min(74vmin, 590px);
+  max-width: 92vw;
+  max-height: 82dvh;
+  height: auto;
+  opacity: 0;
+  transform: translate3d(calc(var(--mx) * 7px), calc(var(--my) * 6px), 0);
+  transition: transform 0.25s ease-out;
+  animation: ktBjpRingsFade 0.8s ease-out 0.18s forwards;
+}
+
+.kt-bjp-arc {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.kt-bjp-arc--saffron,
+.kt-bjp-arc--green {
+  opacity: 0.48;
+  animation: ktBjpOrbitSlow 22s linear infinite;
+}
+
+.kt-bjp-arc--inner {
+  opacity: 0.34;
+  animation: ktBjpOrbitReverse 30s linear infinite;
+}
+
+@keyframes ktBjpGlowBreathe {
+  0%   { opacity: 0.86; }
+  100% { opacity: 1; }
+}
+
+@keyframes ktBjpBeamIn {
+  from { opacity: 0; }
+  to   { opacity: 0.88; }
+}
+
+@keyframes ktBjpRingsFade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes ktBjpOrbitSlow {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+@keyframes ktBjpOrbitReverse {
+  from { transform: rotate(360deg); }
+  to   { transform: rotate(0deg); }
+}
+
+.kt-loader-stage {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  transform: scale(1) translate3d(calc(var(--mx) * 4px), calc(var(--my) * 3px), 0);
+  opacity: 1;
+  will-change: transform, opacity;
+  transition:
+    transform 0.92s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.86s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.86s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
+}
+
+.kt-site-loader.is-exiting .kt-loader-stage {
+  opacity: 0;
+  transform: scale(1.12);
+  filter: blur(18px);
+}
+
+.kt-lotus-svg {
+  display: block;
+  width: clamp(360px, 54vmin, 490px);
+  max-width: 84vw;
+  max-height: 76dvh;
+  height: auto;
+  overflow: visible;
+  transform: translateZ(0);
+}
+
+/* Style 4: Draw the outline + fill colours (smooth & dot-free) */
+.kt-lotus-svg .pet {
+  transform-box: view-box;
+}
+.kt-lotus-svg .ol { transform-origin: 430px 682px; }
+.kt-lotus-svg .or { transform-origin: 870px 682px; }
+.kt-lotus-svg .il { transform-origin: 482px 698px; }
+.kt-lotus-svg .ir { transform-origin: 818px 698px; }
+.kt-lotus-svg .c  { transform-origin: 650px 715px; }
+
+.kt-lotus-svg .dr {
+  opacity: 0;
+  stroke-dasharray: 1.04;
+  stroke-dashoffset: 1.04;
+  fill-opacity: 0;
+  animation:
+    ktLotusDrawStroke 1.18s cubic-bezier(0.37, 0, 0.63, 1) both,
+    ktLotusDrawFill 0.78s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.kt-lotus-svg .base .dr { animation-delay: 0.14s, 0.96s; }
+.kt-lotus-svg .c .dr    { animation-delay: 0.64s, 1.48s; }
+.kt-lotus-svg .il .dr,
+.kt-lotus-svg .ir .dr   { animation-delay: 0.90s, 1.74s; }
+.kt-lotus-svg .ol .dr,
+.kt-lotus-svg .or .dr   { animation-delay: 1.16s, 2.00s; }
+.kt-lotus-svg .dots     { opacity: 0; animation: ktLotusDrawFade 0.65s ease-out 1.88s both; }
+.kt-lotus-svg .glow     { opacity: 0; animation: ktLotusDrawFade 1.05s ease-out 2.24s both; }
+
+@keyframes ktLotusDrawStroke {
+  0%   { stroke-dashoffset: 1.04; opacity: 0; }
+  4%   { opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+
+@keyframes ktLotusDrawFill {
+  from { fill-opacity: 0; }
+  to   { fill-opacity: 1; }
+}
+
+@keyframes ktLotusDrawFade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@media (max-width: 1024px) and (min-width: 601px) {
+  .kt-lotus-svg {
+    width: min(58vmin, 430px);
+    max-width: 72vw;
+    max-height: 64dvh;
+  }
+  .kt-bjp-rings {
+    width: min(72vmin, 520px);
+  }
+  .kt-bjp-beam--top {
+    transform: translate3d(-8%, -155px, 0) rotate(-30deg);
+  }
+  .kt-bjp-beam--bottom {
+    transform: translate3d(8%, 165px, 0) rotate(-30deg);
+  }
+}
+
+@media (max-width: 600px) {
+  .kt-site-loader {
+    padding: 16px;
+  }
+  .kt-lotus-svg {
+    width: min(78vw, 345px);
+    max-height: 58dvh;
+  }
+  .kt-bjp-rings {
+    width: min(88vw, 390px);
+  }
+  .kt-bjp-beam {
+    width: 135vw;
+    gap: 6px;
+  }
+  .kt-bjp-line--saffron,
+  .kt-bjp-line--green {
+    height: 7px;
+  }
+  .kt-bjp-line--white {
+    height: 4px;
+  }
+  .kt-bjp-beam--top {
+    transform: translate3d(-12%, -135px, 0) rotate(-30deg);
+  }
+  .kt-bjp-beam--bottom {
+    transform: translate3d(12%, 145px, 0) rotate(-30deg);
+  }
+}
+
+@media (max-height: 540px) {
+  .kt-lotus-svg {
+    width: min(64dvh, 310px);
+  }
+  .kt-bjp-rings {
+    width: min(76dvh, 370px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kt-lotus-svg .dr,
+  .kt-lotus-svg .dots,
+  .kt-lotus-svg .glow,
+  .kt-bjp-glow,
+  .kt-bjp-beam,
+  .kt-bjp-rings,
+  .kt-bjp-arc--saffron,
+  .kt-bjp-arc--green,
+  .kt-bjp-arc--inner {
+    animation: none !important;
+    opacity: 1 !important;
+    fill-opacity: 1 !important;
+    stroke-dashoffset: 0 !important;
+    transform: none !important;
+  }
+  .kt-site-loader,
+  .kt-loader-stage,
+  .kt-loader-bjp-art {
+    filter: none !important;
+    transform: none !important;
+    transition: opacity 0.25s ease, background-color 0.25s ease !important;
+  }
+}
+
+
 
