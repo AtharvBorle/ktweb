@@ -2256,7 +2256,23 @@ class UIRenderers {
   /**
    * 10.55. Universal Dynamic Footer Links Renderer
    */
+  ensureFooterCredit() {
+    document.querySelectorAll('footer .bottom').forEach(bottom => {
+      if (bottom.querySelector('.kt-footer-credit')) return;
+      const creditDiv = document.createElement('div');
+      creditDiv.className = 'kt-footer-credit';
+      creditDiv.innerHTML = '<a href="https://neopaceinfotech.com/" class="kt-credit-link" target="_blank" rel="noopener noreferrer" aria-label="Crafted by NeoPace Infotech LLP"><span class="kt-credit-dot" aria-hidden="true"></span><span class="kt-credit-prefix">Crafted by</span> <span class="kt-credit-brand">NeoPace Infotech LLP</span><span class="kt-credit-arrow" aria-hidden="true">&#8599;</span></a>';
+      const rightEl = bottom.querySelector('.right');
+      if (rightEl) {
+        bottom.insertBefore(creditDiv, rightEl);
+      } else {
+        bottom.appendChild(creditDiv);
+      }
+    });
+  }
+
   renderFooterLinks(pillars) {
+    this.ensureFooterCredit();
     const footerLinksWrappers = document.querySelectorAll('.footerLinks');
     if (!footerLinksWrappers.length) return;
 
