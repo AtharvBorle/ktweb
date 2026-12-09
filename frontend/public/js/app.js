@@ -305,3 +305,59 @@ function initAdditiveScrollReveal() {
     dismissLoader();
   }, MAX_WAIT_MS);
 })();
+
+// =========================================================================
+// TOP WEBSITE SCROLL COMPLETION STATUS BAR (ALL PUBLIC PAGES)
+// =========================================================================
+(function initScrollProgressBar() {
+  if (window.__ktScrollProgressInit) return;
+  if (window.location.pathname.toLowerCase().includes('/admin')) return;
+  window.__ktScrollProgressInit = true;
+
+  const mount = () => {
+    if (!document.body || document.getElementById('ktScrollProgress')) return;
+
+    const track = document.createElement('div');
+    track.id = 'ktScrollProgress';
+    track.className = 'kt-scroll-progress';
+    track.setAttribute('aria-hidden', 'true');
+
+    const bar = document.createElement('div');
+    bar.className = 'kt-scroll-progress-bar';
+    track.appendChild(bar);
+    document.body.appendChild(track);
+
+    let rafPending = false;
+    const renderProgress = () => {
+      rafPending = false;
+      const doc = document.documentElement;
+      const scrollTop = window.scrollY || doc.scrollTop || document.body.scrollTop || 0;
+      const maxScroll = Math.max(0, doc.scrollHeight - window.innerHeight);
+      const progress = maxScroll > 0 ? Math.min(1, Math.max(0, scrollTop / maxScroll)) : 0;
+      bar.style.transform = `scaleX(${progress.toFixed(4)})`;
+    };
+
+    const queueRender = () => {
+      if (rafPending) return;
+      rafPending = true;
+      requestAnimationFrame(renderProgress);
+    };
+
+    window.addEventListener('scroll', queueRender, { passive: true });
+    window.addEventListener('resize', queueRender, { passive: true });
+    window.addEventListener('load', queueRender, { once: true });
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(queueRender);
+      ro.observe(document.documentElement);
+    }
+
+    renderProgress();
+  };
+
+  if (document.body) {
+    mount();
+  } else {
+    document.addEventListener('DOMContentLoaded', mount, { once: true });
+  }
+})();
