@@ -2734,60 +2734,11 @@ footer .socialMedia a.socialColorLink {
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease !important;
 }
 
-.mediaSplit .media a.socialColorLink::after,
-footer .socialMedia a.socialColorLink::after {
-  content: '';
-  position: absolute;
-  inset: -5px;
-  border-radius: 50%;
-  border: 2px solid transparent;
-  opacity: 0;
-  transform: scale(0.84);
-  pointer-events: none;
-  transition: opacity 0.26s ease, transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.26s ease;
-}
-
 .mediaSplit .media a.socialColorLink:hover,
 .mediaSplit .media a.socialColorLink:focus-visible,
 footer .socialMedia a.socialColorLink:hover,
 footer .socialMedia a.socialColorLink:focus-visible {
   transform: translateY(-2px);
-}
-
-.mediaSplit .media a.socialColorLink.social-instagram:hover::after,
-.mediaSplit .media a.socialColorLink.social-instagram:focus-visible::after,
-footer .socialMedia a.socialColorLink.social-instagram:hover::after,
-footer .socialMedia a.socialColorLink.social-instagram:focus-visible::after {
-  opacity: 0.78;
-  transform: scale(1.06);
-  border-color: #d6249f;
-}
-
-.mediaSplit .media a.socialColorLink.social-facebook:hover::after,
-.mediaSplit .media a.socialColorLink.social-facebook:focus-visible::after,
-footer .socialMedia a.socialColorLink.social-facebook:hover::after,
-footer .socialMedia a.socialColorLink.social-facebook:focus-visible::after {
-  opacity: 0.72;
-  transform: scale(1.06);
-  border-color: #1877F2;
-}
-
-.mediaSplit .media a.socialColorLink.social-twitter:hover::after,
-.mediaSplit .media a.socialColorLink.social-twitter:focus-visible::after,
-footer .socialMedia a.socialColorLink.social-twitter:hover::after,
-footer .socialMedia a.socialColorLink.social-twitter:focus-visible::after {
-  opacity: 0.72;
-  transform: scale(1.06);
-  border-color: #1DA1F2;
-}
-
-.mediaSplit .media a.socialColorLink.social-linkedin:hover::after,
-.mediaSplit .media a.socialColorLink.social-linkedin:focus-visible::after,
-footer .socialMedia a.socialColorLink.social-linkedin:hover::after,
-footer .socialMedia a.socialColorLink.social-linkedin:focus-visible::after {
-  opacity: 0.72;
-  transform: scale(1.06);
-  border-color: #0A66C2;
 }
 
 .sNxBf .socialMedia a.socialColorLink img,
