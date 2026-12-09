@@ -3185,6 +3185,45 @@ footer .socialMedia a.socialColorLink:focus-visible {
   }
 }
 
+/* Uniform Fixed-Size Gallery Lightbox Box (Photo & Video Media Modal) */
+#universalDetailCard.kt-lightbox-card {
+  background: #141414;
+  width: min(86vw, 760px);
+  height: min(76vh, 520px);
+  max-width: min(92vw, 760px);
+  max-height: 82vh;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 0;
+  position: relative;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+#universalDetailCard.kt-lightbox-card .kt-lightbox-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  display: block;
+  user-select: none;
+}
+
+@media screen and (max-width: 768px) {
+  #universalDetailCard.kt-lightbox-card {
+    width: min(92vw, 520px);
+    height: clamp(270px, 56dvh, 410px);
+    max-width: 92vw;
+    max-height: 76dvh;
+    border-radius: 14px;
+  }
+}
+
 /* Bottom Horizontal "Other Categories" Word Bar (Single-Row Horizontal Scroll + 2-Finger Smooth Glide) */
 .eduOtherTopicsSection {
   margin-top: 56px;
@@ -4262,7 +4301,7 @@ footer .container .bottom .right {
   right: 0;
   width: 100%;
   height: 3.5px;
-  background: rgba(244, 130, 30, 0.14);
+  background: transparent;
   z-index: 9995;
   pointer-events: none;
   overflow: hidden;
@@ -4276,8 +4315,7 @@ html.kt-loader-active .kt-scroll-progress {
 .kt-scroll-progress-bar {
   width: 100%;
   height: 100%;
-  background: linear-gradient(90deg, #d95d09 0%, #F4821E 68%, #ff9b42 94%, #ffd2a6 100%);
-  box-shadow: 0 0 8px rgba(244, 130, 30, 0.52);
+  background: linear-gradient(90deg, #e0630b 0%, #F4821E 100%);
   transform-origin: left center;
   transform: scaleX(0);
   will-change: transform;

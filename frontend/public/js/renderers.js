@@ -167,21 +167,8 @@ class UIRenderers {
 
     if (card && closeBtn) {
       if (mediaOnly) {
-        card.style.cssText = `
-          background: ${isVideo ? '#000000' : 'transparent'};
-          width: ${isVideo ? 'min(92vw, 860px)' : 'auto'};
-          max-width: min(92vw, 860px);
-          max-height: 88vh;
-          overflow: hidden;
-          border-radius: 16px;
-          padding: 0;
-          position: relative;
-          box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-          box-sizing: border-box;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-        `;
+        card.classList.add('kt-lightbox-card');
+        card.style.cssText = '';
         closeBtn.style.cssText = `
           position: absolute;
           top: 12px;
@@ -202,6 +189,7 @@ class UIRenderers {
           z-index: 10;
         `;
       } else {
+        card.classList.remove('kt-lightbox-card');
         card.style.cssText = `
           background: #ffffff;
           max-width: 680px;
@@ -240,50 +228,27 @@ class UIRenderers {
       if (isVideo) {
         if (ytId) {
           mediaHtml = `
-            <div style="position:relative; width:100%; padding-bottom:56.25%; height:0; border-radius:${mediaOnly ? '16px' : '10px'}; overflow:hidden; margin-bottom:${mediaOnly ? '0' : '20px'}; background:#000; box-shadow:${mediaOnly ? 'none' : '0 4px 14px rgba(0,0,0,0.2)'};">
+            <div style="position:relative; width:100%; ${mediaOnly ? 'height:100%;' : 'padding-bottom:56.25%; height:0;'} border-radius:${mediaOnly ? '14px' : '10px'}; overflow:hidden; margin-bottom:${mediaOnly ? '0' : '20px'}; background:#000; box-shadow:${mediaOnly ? 'none' : '0 4px 14px rgba(0,0,0,0.2)'};">
               <iframe src="https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="position:absolute; top:0; left:0; width:100%; height:100%; border:none;"></iframe>
             </div>
           `;
         } else {
           mediaHtml = `
-            <div style="width:100%; max-height:${mediaOnly ? '84vh' : '400px'}; border-radius:${mediaOnly ? '16px' : '10px'}; overflow:hidden; margin-bottom:${mediaOnly ? '0' : '20px'}; background:#000; box-shadow:${mediaOnly ? 'none' : '0 4px 14px rgba(0,0,0,0.2)'};">
-              <video src="${this.bustingUrl(image)}" controls autoplay playsinline style="width:100%; max-height:${mediaOnly ? '84vh' : '400px'}; display:block; outline:none;"></video>
+            <div style="width:100%; ${mediaOnly ? 'height:100%; display:flex; align-items:center; justify-content:center;' : 'max-height:400px;'} border-radius:${mediaOnly ? '14px' : '10px'}; overflow:hidden; margin-bottom:${mediaOnly ? '0' : '20px'}; background:#000; box-shadow:${mediaOnly ? 'none' : '0 4px 14px rgba(0,0,0,0.2)'};">
+              <video src="${this.bustingUrl(image)}" controls autoplay playsinline style="width:100%; ${mediaOnly ? 'height:100%; object-fit:contain;' : 'max-height:400px;'} display:block; outline:none;"></video>
             </div>
           `;
         }
       } else if (mediaOnly) {
-        mediaHtml = `<img id="universalLightboxImage" src="${this.bustingUrl(image)}" alt="Gallery Photo" style="width: min(88vw, 680px); height: auto; max-width: 90vw; max-height: 84vh; object-fit: contain; border-radius: 16px; display: block; background: #ffffff;" />`;
+        mediaHtml = `<img id="universalLightboxImage" class="kt-lightbox-image" src="${this.bustingUrl(image)}" alt="Gallery Photo" />`;
       } else {
         mediaHtml = `<img src="${this.bustingUrl(image)}" alt="${this.escapeHtml(title)}" style="width:100%; max-height:340px; object-fit:cover; border-radius:10px; margin-bottom:20px; display:block;" />`;
       }
     }
 
     if (mediaOnly) {
-      body.style.cssText = 'width: 100%; display: flex; align-items: center; justify-content: center;';
+      body.style.cssText = 'width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden;';
       body.innerHTML = mediaHtml;
-
-      const lightboxImg = body.querySelector('#universalLightboxImage');
-      if (lightboxImg && card) {
-        const fitLightboxImage = () => {
-          const nw = lightboxImg.naturalWidth;
-          const nh = lightboxImg.naturalHeight;
-          if (!nw || !nh) return;
-          const maxW = Math.min(window.innerWidth * 0.9, 780);
-          const maxH = window.innerHeight * 0.84;
-          const scale = Math.min(maxW / nw, maxH / nh, 2.6);
-          const fittedW = Math.round(nw * scale);
-          const fittedH = Math.round(nh * scale);
-          card.style.width = `${fittedW}px`;
-          card.style.height = `${fittedH}px`;
-          lightboxImg.style.width = `${fittedW}px`;
-          lightboxImg.style.height = `${fittedH}px`;
-        };
-        if (lightboxImg.complete && lightboxImg.naturalWidth > 0) {
-          fitLightboxImage();
-        } else {
-          lightboxImg.addEventListener('load', fitLightboxImage, { once: true });
-        }
-      }
     } else {
       body.style.cssText = '';
       body.innerHTML = `
