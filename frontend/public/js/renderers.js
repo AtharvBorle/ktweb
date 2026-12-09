@@ -1007,7 +1007,7 @@ class UIRenderers {
       track.style.transform = 'none';
       track.innerHTML = cards.map((card, idx) => `
         <div class="sliderItem" tabindex="-1" data-index="${idx}">
-          ${card.image && card.image.trim() !== '' ? `<img alt="${this.escapeHtml(card.title)}" loading="lazy" src="${this.escapeHtml(this.bustingUrl(card.image))}" />` : ''}
+          ${card.image && card.image.trim() !== '' ? `<figure class="kt-slider-img-wrap"><img alt="${this.escapeHtml(card.title)}" loading="lazy" src="${this.escapeHtml(this.bustingUrl(card.image))}" /></figure>` : ''}
           <div>
             <strong>${this.escapeHtml(card.title)}</strong>
             ${card.topicTitle ? `<h4 class="sliderTopicTitle">${this.escapeHtml(card.topicTitle)}</h4>` : ''}
@@ -1068,38 +1068,129 @@ class UIRenderers {
 
       const updateArrowState = () => {
         const maxScroll = Math.max(0, list.scrollWidth - list.clientWidth);
-        const atStart = list.scrollLeft <= 2;
-        const atEnd = list.scrollLeft >= maxScroll - 2;
+        const atStart = list.scrollLeft <= 8;
+        const atEnd = list.scrollLeft >= maxScroll - 8;
         prevBtn.classList.toggle('slick-disabled', atStart);
         nextBtn.classList.toggle('slick-disabled', atEnd);
         prevBtn.setAttribute('aria-disabled', String(atStart));
         nextBtn.setAttribute('aria-disabled', String(atEnd));
       };
 
-      const slideBy = (direction) => {
-        const step = getStep() * direction;
-        if (typeof list.scrollBy === 'function') {
-          list.scrollBy({ left: step, behavior: 'smooth' });
-        } else {
-          list.scrollLeft += step;
+      let slideRafId = 0;
+      let targetScrollLeft = list.scrollLeft;
+      let cardAnimCleanupTimer = 0;
+
+      const triggerArrowPulse = (btn) => {
+        if (!btn) return;
+        btn.classList.remove('kt-arrow-pulse');
+        void btn.offsetWidth;
+        btn.classList.add('kt-arrow-pulse');
+        clearTimeout(btn._ktPulseTimer);
+        btn._ktPulseTimer = setTimeout(() => {
+          btn.classList.remove('kt-arrow-pulse');
+        }, 540);
+      };
+
+      const triggerCardGlideWave = (direction) => {
+        const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduceMotion) return;
+
+        const allCards = Array.from(track.querySelectorAll('.sliderItem'));
+        if (!allCards.length) return;
+
+        const glideClass = direction > 0 ? 'kt-card-glide-next' : 'kt-card-glide-prev';
+        clearTimeout(cardAnimCleanupTimer);
+
+        allCards.forEach((c) => {
+          c.classList.remove('kt-card-glide-next', 'kt-card-glide-prev');
+          c.style.removeProperty('--kt-glide-delay');
+        });
+        void track.offsetWidth;
+
+        const listRect = list.getBoundingClientRect();
+        const activeCards = allCards.filter((c) => {
+          const r = c.getBoundingClientRect();
+          return r.right >= listRect.left - 420 && r.left <= listRect.right + 420;
+        });
+
+        const ordered = direction > 0 ? activeCards : activeCards.slice().reverse();
+        ordered.forEach((cardEl, orderIdx) => {
+          cardEl.style.setProperty('--kt-glide-delay', `${Math.min(orderIdx, 4) * 55}ms`);
+          cardEl.classList.add(glideClass);
+        });
+
+        cardAnimCleanupTimer = setTimeout(() => {
+          allCards.forEach((c) => {
+            c.classList.remove('kt-card-glide-next', 'kt-card-glide-prev');
+            c.style.removeProperty('--kt-glide-delay');
+          });
+        }, 900);
+      };
+
+      const slideBy = (direction, clickedBtn = null) => {
+        const maxScroll = Math.max(0, list.scrollWidth - list.clientWidth);
+        const basePos = slideRafId ? targetScrollLeft : list.scrollLeft;
+        const nextPos = Math.max(0, Math.min(maxScroll, basePos + getStep() * direction));
+        if (Math.abs(nextPos - list.scrollLeft) < 1 && !slideRafId) {
+          updateArrowState();
+          return;
         }
+
+        targetScrollLeft = nextPos;
+        triggerArrowPulse(clickedBtn || (direction > 0 ? nextBtn : prevBtn));
+        triggerCardGlideWave(direction);
+
+        const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduceMotion) {
+          list.scrollLeft = targetScrollLeft;
+          updateArrowState();
+          return;
+        }
+
+        if (slideRafId) cancelAnimationFrame(slideRafId);
+        list.classList.add('kt-is-sliding');
+
+        const startPos = list.scrollLeft;
+        const distance = targetScrollLeft - startPos;
+        const startTime = performance.now();
+        const duration = 540;
+
+        const stepScroll = (now) => {
+          const elapsed = now - startTime;
+          const t = Math.min(1, elapsed / duration);
+          // Smooth quintic ease-out for silky photographic settle
+          const eased = 1 - Math.pow(1 - t, 4);
+          list.scrollLeft = startPos + distance * eased;
+          updateArrowState();
+
+          if (t < 1) {
+            slideRafId = requestAnimationFrame(stepScroll);
+          } else {
+            slideRafId = 0;
+            list.scrollLeft = targetScrollLeft;
+            list.classList.remove('kt-is-sliding');
+            updateArrowState();
+          }
+        };
+
+        slideRafId = requestAnimationFrame(stepScroll);
       };
 
       prevBtn.onclick = (e) => {
         e.preventDefault();
-        slideBy(-1);
+        slideBy(-1, prevBtn);
       };
 
       nextBtn.onclick = (e) => {
         e.preventDefault();
-        slideBy(1);
+        slideBy(1, nextBtn);
       };
 
       [prevBtn, nextBtn].forEach((btn, idx) => {
         btn.onkeydown = (e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
-            slideBy(idx === 0 ? -1 : 1);
+            slideBy(idx === 0 ? -1 : 1, btn);
           }
         };
       });

@@ -50,11 +50,17 @@
   overflow-x: auto !important;
   overflow-y: hidden !important;
   width: 100% !important;
-  padding: 8px 4px 12px !important;
+  padding: 14px 6px 18px !important;
   scrollbar-width: none !important;
   -ms-overflow-style: none !important;
   -webkit-overflow-scrolling: touch !important;
   cursor: grab;
+}
+
+.jKBbUA .cointainer .sliderWrapper .slick-list.kt-is-sliding,
+.initiativesSection .sliderWrapper .slick-list.kt-is-sliding,
+#bengaluru .sliderWrapper .slick-list.kt-is-sliding {
+  scroll-snap-type: none !important;
 }
 
 .jKBbUA .cointainer .sliderWrapper .slick-list::-webkit-scrollbar,
@@ -94,6 +100,19 @@
   flex-direction: column !important;
   justify-content: space-between !important;
   border: none !important;
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.kt-slider-img-wrap {
+  position: relative;
+  width: 100% !important;
+  height: 200px !important;
+  margin: 0 0 12px 0 !important;
+  border-radius: 8px !important;
+  overflow: hidden !important;
+  flex: 0 0 auto !important;
+  background: #f5f5f5;
 }
 
 @media screen and (max-width: 768px) {
@@ -114,7 +133,7 @@
   #bengaluru .sliderWrapper .slick-list {
     scroll-snap-type: x mandatory !important;
     scroll-padding-inline: 6px !important;
-    padding: 8px 6px 12px !important;
+    padding: 14px 6px 18px !important;
   }
   .jKBbUA .cointainer .sliderWrapper .slick-track,
   .initiativesSection .sliderWrapper .slick-track,
@@ -141,8 +160,83 @@
   height: 200px !important;
   object-fit: cover !important;
   border-radius: 8px !important;
-  margin-bottom: 12px !important;
+  margin-bottom: 0 !important;
   display: block !important;
+}
+
+.jKBbUA .cointainer .sliderWrapper .sliderItem > img,
+.initiativesSection .sliderWrapper .sliderItem > img,
+#bengaluru .sliderWrapper .sliderItem > img {
+  margin-bottom: 12px !important;
+}
+
+/* Smooth Pure Horizontal Card Sliding Wave on Arrow Click (no scale/bubble) */
+.sliderWrapper .sliderItem.kt-card-glide-next {
+  animation: ktCardGlideNext 0.56s cubic-bezier(0.22, 1, 0.36, 1) var(--kt-glide-delay, 0ms) both;
+}
+
+.sliderWrapper .sliderItem.kt-card-glide-prev {
+  animation: ktCardGlidePrev 0.56s cubic-bezier(0.22, 1, 0.36, 1) var(--kt-glide-delay, 0ms) both;
+}
+
+@keyframes ktCardGlideNext {
+  0% {
+    transform: translate3d(20px, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ktCardGlidePrev {
+  0% {
+    transform: translate3d(-20px, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Tactile Saffron Ring Pulse on Arrow Click */
+.sc-dIEoRj .sliderWrapper .slick-arrow::after,
+.jKBbUA .cointainer .sliderWrapper .slick-arrow::after,
+.initiativesSection .sliderWrapper .slick-arrow::after,
+#bengaluru .sliderWrapper .slick-arrow::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 2px solid #F4821E;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sc-dIEoRj .sliderWrapper .slick-arrow.kt-arrow-pulse::after,
+.jKBbUA .cointainer .sliderWrapper .slick-arrow.kt-arrow-pulse::after,
+.initiativesSection .sliderWrapper .slick-arrow.kt-arrow-pulse::after,
+#bengaluru .sliderWrapper .slick-arrow.kt-arrow-pulse::after {
+  animation: ktArrowRipple 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes ktArrowRipple {
+  0% {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.48);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sliderWrapper .sliderItem,
+  .sliderWrapper .sliderItem.kt-card-glide-next,
+  .sliderWrapper .sliderItem.kt-card-glide-prev,
+  .sliderWrapper .slick-arrow.kt-arrow-pulse::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 
 .jKBbUA .cointainer .sliderWrapper .sliderItem > div,
