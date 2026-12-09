@@ -4333,5 +4333,908 @@ html.kt-loader-active .kt-scroll-progress {
   }
 }
 
+/* =========================================================================
+   UNIVERSAL RESPONSIVE CONSISTENCY (TEXT, TEXTURES & LAYOUT ACROSS SCREENS)
+   ========================================================================= */
 
+/* 0. Prevent stray horizontal overflow while preserving sticky/fixed layers */
+main,
+section,
+footer {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* Keep decorative dual-line saffron/black textures crisp across all widths */
+.dIzsqs .left .leaderWrap h1:after,
+.dnnknw .right strong:after,
+.jKBbUA .cointainer .bjymWrapper .bjymLeft .leftBottom .content p:after,
+.jKBbUA .cointainer .bjymWrapper .bjymRight .content p:after,
+.cLNFnR .container .right .content p:after,
+.hJzSZn .container .top:after,
+.etlfrS .container .top:after {
+  box-sizing: border-box !important;
+}
+
+/* 1. Hero Section — Smooth Laptop (1201px–1380px) & Desktop Scaling */
+@media screen and (min-width: 1201px) and (max-width: 1400px) {
+  .dyPwnr.pageCenter,
+  .dyPwnr {
+    gap: clamp(24px, 3vw, 52px) !important;
+  }
+
+  .dyPwnr .menuWrap {
+    flex: 1 1 0% !important;
+    min-width: 0 !important;
+    width: auto !important;
+  }
+
+  .jHGDop .dIzsqs {
+    gap: clamp(20px, 2.4vw, 38px) !important;
+    padding-left: clamp(14px, 2.2vw, 38px) !important;
+  }
+
+  .jHGDop .dIzsqs .left {
+    flex: 1 1 0% !important;
+    min-width: 0 !important;
+    gap: clamp(20px, 2.6vw, 48px) !important;
+  }
+
+  .jHGDop .dIzsqs .left .bannerLinkWrap {
+    flex: 0 0 clamp(185px, 17vw, 240px) !important;
+    max-width: clamp(185px, 17vw, 240px) !important;
+  }
+
+  .jHGDop .dIzsqs .left .leaderWrap {
+    flex: 1 1 0% !important;
+    min-width: 0 !important;
+    max-width: 390px !important;
+  }
+
+  .jHGDop .dIzsqs .right.desktop {
+    flex: 0 0 clamp(300px, 27vw, 390px) !important;
+    max-width: clamp(300px, 27vw, 390px) !important;
+  }
+
+  .jHGDop .dIzsqs .right.desktop .imgWrap > img:first-child {
+    max-width: 96% !important;
+    width: auto !important;
+    max-height: clamp(390px, 36vw, 500px) !important;
+    object-fit: contain !important;
+  }
+}
+
+@media screen and (min-width: 1201px) {
+  .dIzsqs .left .leaderWrap h1 {
+    font-size: clamp(29px, 2.4vw, 34px) !important;
+    line-height: 1.18 !important;
+    margin-bottom: 58px !important;
+  }
+
+  .dIzsqs .left .leaderWrap h1:after {
+    bottom: -26px !important;
+  }
+
+  .dIzsqs .left .leaderWrap > p {
+    font-size: clamp(16px, 1.3vw, 18px) !important;
+    line-height: 1.55 !important;
+    margin-bottom: 36px !important;
+  }
+}
+
+/* 2. Hero Section — Mobile (<= 768px) Same Text, Texture & Proportion as Desktop */
+@media screen and (max-width: 768px) {
+  .dyPwnr.pageCenter,
+  .dyPwnr {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+
+  .dyPwnr .menuWrap {
+    padding-top: 14px !important;
+    min-width: 0 !important;
+  }
+
+  .cttLvF .linkWrap {
+    gap: 8px !important;
+    min-width: 0 !important;
+    justify-content: flex-start !important;
+  }
+
+  .cttLvF .linkWrap > :first-child {
+    max-width: clamp(38px, 11vw, 50px) !important;
+    margin-right: 2px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .cttLvF .linkWrap a {
+    max-width: clamp(82px, 23vw, 108px) !important;
+  }
+
+  .cttLvF .linkWrap span {
+    font-size: clamp(10px, 2.8vw, 12px) !important;
+    line-height: 1.25 !important;
+    white-space: nowrap !important;
+  }
+
+  .jHGDop .dIzsqs {
+    padding-left: 0 !important;
+    padding-bottom: 28px !important;
+    gap: 0 !important;
+  }
+
+  .jHGDop .dIzsqs .left {
+    flex-direction: column-reverse !important;
+    gap: 24px !important;
+    margin-top: 12px !important;
+    margin-bottom: 0 !important;
+  }
+
+  .dIzsqs .left .leaderWrap {
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+
+  .dIzsqs .left .leaderWrap h1 {
+    font-size: clamp(23px, 5.8vw, 31px) !important;
+    line-height: 1.22 !important;
+    margin-bottom: 38px !important;
+  }
+
+  .dIzsqs .left .leaderWrap h1:after {
+    width: min(80%, 280px) !important;
+    bottom: -18px !important;
+  }
+
+  /* Match desktop portrait + background arrow graphic proportion cleanly */
+  .dIzsqs .left .leaderWrap .right.mobile {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    position: relative !important;
+    max-width: 340px !important;
+    width: 100% !important;
+    min-height: clamp(300px, 74vw, 370px) !important;
+    margin: 14px auto 22px !important;
+    padding: 0 0 22px 0 !important;
+    box-sizing: border-box !important;
+    overflow: visible !important;
+  }
+
+  .dIzsqs .left .leaderWrap .right.mobile > img:first-child {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    display: block !important;
+  }
+
+  .dIzsqs .left .leaderWrap .right.mobile .imgWrap {
+    position: absolute !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+  }
+
+  .dIzsqs .left .leaderWrap .right.mobile .imgWrap > img:first-child {
+    max-width: 78% !important;
+    width: auto !important;
+    max-height: clamp(250px, 64vw, 315px) !important;
+    object-fit: contain !important;
+    top: 12px !important;
+    margin-bottom: 42px !important;
+  }
+
+  .dIzsqs .left .leaderWrap .right.mobile .reportButton {
+    bottom: 8px !important;
+    padding: 7px 16px 7px 10px !important;
+    max-width: 226px !important;
+  }
+
+  .dIzsqs .left .leaderWrap > p {
+    margin-top: 4px !important;
+    margin-bottom: 22px !important;
+    font-size: clamp(15px, 3.8vw, 17px) !important;
+    line-height: 1.55 !important;
+  }
+
+  .dIzsqs .left .leaderWrap .urCodeWrapper {
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+  }
+
+  .dIzsqs .left .leaderWrap .urCodeWrapper > :first-child {
+    width: clamp(86px, 24vw, 116px) !important;
+    height: clamp(86px, 24vw, 116px) !important;
+    max-width: 116px !important;
+    max-height: 116px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .dIzsqs .left .leaderWrap .urCodeWrapper > div {
+    margin-left: 0 !important;
+    min-width: 0 !important;
+  }
+
+  .dIzsqs .left .leaderWrap .urCodeWrapper > div h5,
+  .dIzsqs .left .leaderWrap .urCodeWrapper > div h6 {
+    font-size: clamp(14px, 3.8vw, 16px) !important;
+    line-height: 1.35 !important;
+    margin: 0 !important;
+  }
+
+  .dIzsqs .left .bannerLinkWrap .votes h3 {
+    font-size: clamp(18px, 4.8vw, 21px) !important;
+    line-height: 1.3 !important;
+  }
+
+  .dIzsqs .left .bannerLinkWrap .votes h3 strong {
+    font-size: clamp(24px, 6.5vw, 30px) !important;
+  }
+
+  .dIzsqs .left .bannerLinkWrap .votes p {
+    font-size: clamp(14px, 3.6vw, 16px) !important;
+    line-height: 1.48 !important;
+  }
+}
+
+/* 3. Key Issues Section (.dnnknw) — Smooth Typography & Aligned Slider Arrows */
+.dnnknw .left h2,
+.sc-hOayVG .left h2 {
+  font-size: clamp(24px, 3.2vw, 44px) !important;
+  line-height: 1.18 !important;
+}
+
+.dnnknw .right strong,
+.sc-hOayVG .right strong {
+  font-size: clamp(18px, 1.8vw, 21px) !important;
+}
+
+.dnnknw .right strong:after,
+.sc-hOayVG .right strong:after {
+  width: min(245px, 75%) !important;
+}
+
+.dnnknw .right .slick-slider,
+.sc-hOayVG .right .slick-slider {
+  padding-bottom: 52px !important;
+}
+
+.dnnknw .right .slick-slide p,
+.sc-hOayVG .right .slick-slide p {
+  font-size: clamp(15px, 1.45vw, 18px) !important;
+  line-height: 1.55 !important;
+  margin-bottom: 18px !important;
+}
+
+.dnnknw .right .slick-slide p:last-child,
+.sc-hOayVG .right .slick-slide p:last-child {
+  margin-bottom: 20px !important;
+}
+
+.dnnknw .right .slick-arrow,
+.sc-hOayVG .right .slick-arrow {
+  top: auto !important;
+  bottom: 0 !important;
+  margin: 0 !important;
+}
+
+.dnnknw .right .slick-prev,
+.sc-hOayVG .right .slick-prev {
+  left: 0 !important;
+  transform: scale(-1) !important;
+}
+
+.dnnknw .right .slick-next,
+.sc-hOayVG .right .slick-next {
+  left: 92px !important;
+  transform: none !important;
+}
+
+@media screen and (max-width: 768px) {
+  .dnnknw,
+  .sc-hOayVG {
+    padding: 36px 0 28px !important;
+  }
+
+  .dnnknw .container,
+  .sc-hOayVG .container {
+    gap: 20px !important;
+    padding: 0 16px !important;
+  }
+
+  .dnnknw .left,
+  .dnnknw .right,
+  .sc-hOayVG .left,
+  .sc-hOayVG .right {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .dnnknw .right .imgWrap.mobile,
+  .sc-hOayVG .right .imgWrap.mobile {
+    display: flex !important;
+    justify-content: center !important;
+    min-height: 0 !important;
+    max-width: 100% !important;
+    padding: 24px 0 6px !important;
+  }
+
+  .dnnknw .right .imgWrap.mobile img,
+  .sc-hOayVG .right .imgWrap.mobile img {
+    padding-left: 0 !important;
+    position: relative !important;
+    right: auto !important;
+    max-width: min(100%, 400px) !important;
+    width: 100% !important;
+    height: auto !important;
+  }
+}
+
+/* 4. Meet Kunal Section (#press-coverage / .dQDszw) — Consistent Proportions & Controls */
+@media screen and (min-width: 1126px) and (max-width: 1280px) {
+  .dQDszw .container .leaderContainer .left img,
+  #press-coverage .leaderContainer .left img {
+    max-width: min(100%, 460px) !important;
+    margin-left: 0 !important;
+  }
+}
+
+.dQDszw .container .leaderContainer .right .meetKunalSlider,
+#press-coverage .leaderContainer .right .meetKunalSlider {
+  position: relative !important;
+  padding-bottom: 58px !important;
+}
+
+.dQDszw .container .leaderContainer .right .slick-prev,
+.dQDszw .container .leaderContainer .right .slick-next,
+#press-coverage .leaderContainer .right .slick-prev,
+#press-coverage .leaderContainer .right .slick-next {
+  top: auto !important;
+  bottom: 0 !important;
+}
+
+.dQDszw .container .leaderContainer .right .slick-prev,
+#press-coverage .leaderContainer .right .slick-prev {
+  left: 0 !important;
+  transform: scale(-1) !important;
+}
+
+.dQDszw .container .leaderContainer .right .slick-next,
+#press-coverage .leaderContainer .right .slick-next {
+  left: 92px !important;
+  transform: none !important;
+}
+
+@media screen and (max-width: 768px) {
+  .dQDszw,
+  #press-coverage {
+    padding: 36px 0 48px !important;
+  }
+
+  .dQDszw .container,
+  #press-coverage .container {
+    padding: 0 16px !important;
+  }
+
+  .dQDszw .container .leaderContainer,
+  #press-coverage .leaderContainer {
+    margin-top: 28px !important;
+    gap: 24px !important;
+  }
+
+  .dQDszw .container .leaderContainer .right,
+  #press-coverage .leaderContainer .right {
+    max-width: 100% !important;
+    width: 100% !important;
+    padding-bottom: 0 !important;
+  }
+
+  .dQDszw .container .leaderContainer .right h2,
+  #press-coverage .leaderContainer .right h2 {
+    font-size: clamp(22px, 5.5vw, 28px) !important;
+    margin-bottom: 14px !important;
+  }
+
+  .dQDszw .container .leaderContainer .right .sliderItem strong,
+  #press-coverage .leaderContainer .right .sliderItem strong {
+    font-size: clamp(20px, 5vw, 25px) !important;
+    line-height: 1.28 !important;
+    margin-bottom: 14px !important;
+    max-width: 100% !important;
+  }
+
+  .dQDszw .container .leaderContainer .right .sliderItem p,
+  #press-coverage .leaderContainer .right .sliderItem p {
+    font-size: clamp(15px, 3.8vw, 17px) !important;
+    line-height: 1.55 !important;
+    max-width: 100% !important;
+  }
+}
+
+/* 5. Explore Initiatives & BJYM Section — Zero Tablet Overlap & Balanced Mobile Spacing */
+.jKBbUA .cointainer h2,
+.initiativesSection .cointainer h2,
+#bengaluru h2 {
+  font-size: clamp(24px, 3.1vw, 38px) !important;
+  line-height: 1.2 !important;
+}
+
+.jKBbUA .cointainer .up p,
+#bengaluru .up p {
+  font-size: clamp(15px, 1.4vw, 18px) !important;
+  line-height: 1.55 !important;
+}
+
+@media screen and (min-width: 769px) and (max-width: 1180px) {
+  .jKBbUA .cointainer .bjymWrapper,
+  #bjym.bjymWrapper {
+    gap: clamp(18px, 3vw, 44px) !important;
+    align-items: stretch !important;
+  }
+
+  .jKBbUA .cointainer .bjymWrapper .bjymLeft,
+  #bjym .bjymLeft {
+    flex: 1 1 0% !important;
+    min-width: 0 !important;
+    position: relative !important;
+    z-index: 3 !important;
+  }
+
+  .jKBbUA .cointainer .bjymWrapper .bjymLeft .leftTop,
+  #bjym .bjymLeft .leftTop {
+    max-width: clamp(230px, 33vw, 440px) !important;
+    margin-bottom: clamp(40px, 5.5vw, 84px) !important;
+  }
+
+  .jKBbUA .cointainer .bjymWrapper .bjymLeft .leftTop h2,
+  #bjym .bjymLeft .leftTop h2 {
+    font-size: clamp(26px, 3.1vw, 40px) !important;
+    line-height: 1.15 !important;
+    margin-bottom: 18px !important;
+  }
+
+  .jKBbUA .cointainer .bjymWrapper .bjymLeft .leftBottom .content,
+  #bjym .bjymLeft .leftBottom .content {
+    max-width: clamp(185px, 22vw, 230px) !important;
+    margin-bottom: clamp(32px, 5vw, 70px) !important;
+  }
+
+  .jKBbUA .cointainer .bjymWrapper .TSimage,
+  .bjymWrapper .TSimage {
+    max-width: clamp(240px, 33vw, 470px) !important;
+    z-index: 2 !important;
+    pointer-events: none;
+  }
+
+  .jKBbUA .cointainer .bjymWrapper .bjymRight,
+  #bjym .bjymRight {
+    flex: 0 0 clamp(185px, 23vw, 250px) !important;
+    max-width: clamp(185px, 23vw, 250px) !important;
+    gap: clamp(28px, 4vw, 56px) !important;
+    margin-bottom: clamp(28px, 4vw, 56px) !important;
+    position: relative !important;
+    z-index: 3 !important;
+  }
+
+  .jKBbUA .cointainer .bjymWrapper h3,
+  #bjym h3 {
+    font-size: clamp(16px, 1.7vw, 18px) !important;
+  }
+
+  .jKBbUA .cointainer .bjymWrapper p,
+  #bjym p {
+    font-size: clamp(14px, 1.35vw, 16px) !important;
+    line-height: 1.5 !important;
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .jKBbUA,
+  .initiativesSection {
+    padding-top: 38px !important;
+  }
+
+  .jKBbUA .cointainer .bjymWrapper .bjymLeft .leftTop,
+  #bjym .bjymLeft .leftTop {
+    max-width: 100% !important;
+    margin-bottom: 26px !important;
+  }
+
+  .jKBbUA .cointainer .bjymWrapper .bjymLeft .leftTop h2,
+  #bjym .bjymLeft .leftTop h2 {
+    font-size: clamp(26px, 6.2vw, 34px) !important;
+    line-height: 1.18 !important;
+    margin-bottom: 12px !important;
+  }
+
+  .jKBbUA .cointainer .bjymWrapper .bjymLeft .leftBottom .content,
+  #bjym .bjymLeft .leftBottom .content {
+    margin-bottom: 12px !important;
+  }
+}
+
+/* 6. Gallery Section (#videos / .gkPqiL) — Fluid Tablet Sizing */
+.gkPqiL .container h2 {
+  font-size: clamp(24px, 3.4vw, 45px) !important;
+  line-height: 1.18 !important;
+}
+
+@media screen and (min-width: 769px) and (max-width: 1100px) {
+  .gkPqiL {
+    padding: 36px 0 56px !important;
+  }
+
+  .sliderWrapper .sliders.sliderOneWrapper {
+    width: calc(100% - clamp(24px, 5vw, 80px)) !important;
+    margin-right: clamp(24px, 5vw, 80px) !important;
+  }
+
+  .sliderWrapper .sliders.sliderTwoWrapper,
+  .gkPqiL .container .sliderWrapper .sliderTwoWrapper {
+    width: calc(100% - clamp(24px, 5vw, 80px)) !important;
+    margin-left: clamp(24px, 5vw, 80px) !important;
+  }
+
+  .sliderWrapper .sliders .slideItem img,
+  .sliderWrapper .sliders .slideItem video {
+    width: clamp(240px, 31vw, 350px) !important;
+    height: clamp(162px, 21vw, 236px) !important;
+  }
+}
+
+/* 7. Initiatives Dark Section (#myBlog / .cLNFnR) — Never Crush Columns on Narrow Screens */
+@media screen and (min-width: 769px) and (max-width: 1250px) {
+  #myBlog.has-initiatives .container .right,
+  #myBlog.has-initiatives .container .right.has-cols-1,
+  #myBlog.has-initiatives .container .right.has-cols-2,
+  #myBlog.has-initiatives .container .right.has-cols-3,
+  section.sc-jTIKuF.has-initiatives .container .right {
+    margin-left: clamp(190px, 23vw, 300px) !important;
+    max-width: calc(100% - clamp(200px, 24vw, 316px)) !important;
+  }
+
+  #myBlog .initiativesColumns.cols-2,
+  section.sc-jTIKuF .initiativesColumns.cols-2,
+  #myBlog .initiativesColumns.cols-3,
+  section.sc-jTIKuF .initiativesColumns.cols-3 {
+    column-gap: clamp(24px, 3.5vw, 48px) !important;
+  }
+}
+
+@media screen and (max-width: 768px) {
+  #myBlog.has-initiatives .container .right,
+  #myBlog.has-initiatives .container .right.has-cols-1,
+  #myBlog.has-initiatives .container .right.has-cols-2,
+  #myBlog.has-initiatives .container .right.has-cols-3,
+  section.sc-jTIKuF.has-initiatives .container .right {
+    margin-left: clamp(56px, 15vw, 108px) !important;
+    max-width: calc(100% - clamp(62px, 16vw, 114px)) !important;
+  }
+
+  #myBlog .initiativesColumns,
+  #myBlog .initiativesColumns.cols-2,
+  #myBlog .initiativesColumns.cols-3,
+  section.sc-jTIKuF .initiativesColumns,
+  section.sc-jTIKuF .initiativesColumns.cols-2,
+  section.sc-jTIKuF .initiativesColumns.cols-3 {
+    grid-template-columns: minmax(0, 1fr) !important;
+    row-gap: 24px !important;
+  }
+
+  .cLNFnR .container .right .content h3 {
+    font-size: clamp(17px, 4.4vw, 22px) !important;
+    line-height: 1.3 !important;
+  }
+
+  .cLNFnR .container .right .content p {
+    font-size: clamp(13.5px, 3.5vw, 15px) !important;
+    line-height: 1.45 !important;
+    padding-bottom: 18px !important;
+  }
+}
+
+/* 8. Report Card Section (#reportCardId / .bsGuHH) — Harmonious Outline & Solid Typography */
+@media screen and (min-width: 769px) {
+  .bsGuHH,
+  #reportCardId {
+    padding: clamp(56px, 7vw, 100px) 0 !important;
+  }
+
+  .bsGuHH .container .theWrap .the,
+  #reportCardId .theWrap .the {
+    font-size: clamp(68px, 10.2vw, 156px) !important;
+    line-height: 0.94 !important;
+    color: #f1f0f1 !important;
+    text-shadow: 0 0 2px #272727, 0 0 4px rgba(39, 39, 39, 0.78) !important;
+  }
+
+  .bsGuHH .container .report h4,
+  #reportCardId .report h4 {
+    font-size: clamp(68px, 10.2vw, 156px) !important;
+    line-height: 0.86 !important;
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .bsGuHH .container .theWrap .the,
+  #reportCardId .theWrap .the {
+    font-size: clamp(42px, 11.5vw, 66px) !important;
+    line-height: 1 !important;
+    color: #f1f0f1 !important;
+    text-shadow: 0 0 1.5px #272727, 0 0 3px rgba(39, 39, 39, 0.85) !important;
+  }
+
+  .bsGuHH .container .report h4,
+  #reportCardId .report h4 {
+    font-size: clamp(46px, 12.5vw, 72px) !important;
+    line-height: 0.96 !important;
+  }
+}
+
+/* 9. Contact Section (#contact-me) — Unified Across Homepage & All Subpages */
+#contact-me,
+.htpZlO,
+.ljGClc,
+section.sc-fwdjSP,
+section.sc-iUeHef {
+  overflow: hidden !important;
+  position: relative !important;
+  padding: clamp(42px, 6.5vw, 100px) 0 !important;
+}
+
+#contact-me .container,
+.htpZlO .container,
+.ljGClc .container {
+  position: relative !important;
+  max-width: 1180px !important;
+  margin: 0 auto !important;
+  box-sizing: border-box !important;
+}
+
+#contact-me .container .left,
+.htpZlO .container .left,
+.ljGClc .container .left {
+  position: absolute !important;
+  left: clamp(6px, 1.5vw, 20px) !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  margin: 0 !important;
+  width: auto !important;
+  max-width: none !important;
+  pointer-events: none;
+  z-index: 1;
+}
+
+#contact-me .container .left h2,
+.htpZlO .container .left h2,
+.ljGClc .container .left h2 {
+  writing-mode: vertical-lr !important;
+  transform: rotate(180deg) !important;
+  font-size: clamp(42px, 8.2vw, 126px) !important;
+  letter-spacing: clamp(4px, 0.85vw, 10px) !important;
+  line-height: 1 !important;
+  margin: 0 !important;
+  white-space: nowrap !important;
+  color: #2b2b2b !important;
+  text-shadow: 0 0 3px #bababa, 0 0 6px rgba(186, 186, 186, 0.45) !important;
+}
+
+#contact-me .container .right,
+.htpZlO .container .right,
+.ljGClc .container .right {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-start !important;
+  margin-left: clamp(110px, 16vw, 220px) !important;
+  width: auto !important;
+  gap: clamp(24px, 4vw, 50px) !important;
+  position: relative;
+  z-index: 2;
+}
+
+#contact-me .container .right .getInTouch,
+.htpZlO .container .right .getInTouch,
+.ljGClc .container .right .getInTouch {
+  margin-left: 0 !important;
+  flex: 1 1 52% !important;
+  width: auto !important;
+  max-width: 490px !important;
+  min-width: 0 !important;
+  padding-left: 0 !important;
+  padding-right: clamp(20px, 3vw, 50px) !important;
+  padding-bottom: 20px !important;
+  border-right: 1px solid #707070 !important;
+  border-bottom: 0 !important;
+  box-sizing: border-box !important;
+}
+
+#contact-me .container .right .letsTalk,
+.htpZlO .container .right .letsTalk,
+.ljGClc .container .right .letsTalk {
+  flex: 1 1 48% !important;
+  width: auto !important;
+  min-width: 0 !important;
+  padding-left: 0 !important;
+  box-sizing: border-box !important;
+}
+
+#contact-me .container .right .letsTalk div:last-child,
+.htpZlO .container .right .letsTalk div:last-child,
+.ljGClc .container .right .letsTalk div:last-child {
+  max-width: 100% !important;
+}
+
+#contact-me .cMqNhI input {
+  height: clamp(48px, 5vw, 61px) !important;
+  margin-bottom: clamp(16px, 2vw, 28px) !important;
+  font-size: clamp(15px, 1.5vw, 18px) !important;
+  box-sizing: border-box !important;
+}
+
+#contact-me .gNjMtr.secondary button span {
+  font-size: clamp(17px, 2vw, 24px) !important;
+}
+
+@media screen and (max-width: 978px) {
+  #contact-me .container .right,
+  .htpZlO .container .right,
+  .ljGClc .container .right {
+    flex-direction: column !important;
+    margin-left: clamp(58px, 14vw, 140px) !important;
+    gap: 28px !important;
+  }
+
+  #contact-me .container .right .getInTouch,
+  .htpZlO .container .right .getInTouch,
+  .ljGClc .container .right .getInTouch {
+    flex: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding-right: 0 !important;
+    padding-bottom: 28px !important;
+    border-right: 0 !important;
+    border-bottom: 1px solid #707070 !important;
+  }
+
+  #contact-me .container .right .letsTalk,
+  .htpZlO .container .right .letsTalk,
+  .ljGClc .container .right .letsTalk {
+    flex: none !important;
+    width: 100% !important;
+    padding-left: 0 !important;
+  }
+}
+
+@media screen and (max-width: 768px) {
+  #contact-me .container .right,
+  .htpZlO .container .right,
+  .ljGClc .container .right {
+    margin-left: clamp(54px, 15vw, 92px) !important;
+  }
+
+  #contact-me .container .right .getInTouch h3,
+  #contact-me .container .right .letsTalk h3 {
+    font-size: clamp(20px, 5vw, 24px) !important;
+    margin-bottom: 18px !important;
+  }
+
+  #contact-me .container .right .letsTalk div {
+    margin-bottom: 22px !important;
+  }
+
+  #contact-me .container .right .letsTalk div p,
+  #contact-me .container .right .letsTalk div strong {
+    font-size: clamp(15px, 3.8vw, 18px) !important;
+    line-height: 1.5 !important;
+  }
+}
+
+/* 10. Subpage Hero Banners & Featured Cards — Consistent Text & Background Texture */
+.dmmQpj,
+.fUTiHf,
+.kfwrMj,
+.gjPHXb,
+.ehCuvo,
+.gsISzE {
+  background-size: cover !important;
+  background-position: center top !important;
+  background-repeat: no-repeat !important;
+}
+
+@media screen and (min-width: 769px) and (max-width: 1180px) {
+  .dmmQpj,
+  .fUTiHf,
+  .kfwrMj,
+  .gjPHXb,
+  .ehCuvo,
+  .gsISzE {
+    min-height: clamp(460px, 58vw, 760px) !important;
+  }
+
+  .efEiml,
+  .ewTFfr,
+  .hkMflI,
+  .gabcVr,
+  .lbTEZT,
+  .jBfVdt {
+    max-width: calc(100% - 32px) !important;
+    padding: clamp(20px, 2.5vw, 30px) !important;
+    gap: clamp(20px, 4vw, 60px) !important;
+  }
+
+  .efEiml .content,
+  .ewTFfr .content,
+  .hkMflI .content,
+  .gabcVr .content,
+  .lbTEZT .content,
+  .jBfVdt .content {
+    padding-left: clamp(18px, 3.5vw, 64px) !important;
+  }
+
+  .efEiml .highlightsAndMedia,
+  .ewTFfr .highlightsAndMedia,
+  .hkMflI .highlightsAndMedia,
+  .gabcVr .highlightsAndMedia,
+  .lbTEZT .highlightsAndMedia,
+  .jBfVdt .highlightsAndMedia {
+    margin-left: clamp(16px, 3vw, 60px) !important;
+  }
+
+  .ljYxmi,
+  .eloLXY,
+  .dGZdJR,
+  .dWfWPo,
+  .iEdBFK,
+  .fwTBcH {
+    margin: 0 clamp(24px, 7vw, 11vw) !important;
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .dmmQpj,
+  .fUTiHf,
+  .kfwrMj,
+  .gjPHXb,
+  .ehCuvo,
+  .gsISzE {
+    background-size: cover !important;
+    min-height: auto !important;
+  }
+
+  .ljYxmi,
+  .eloLXY,
+  .dGZdJR,
+  .dWfWPo,
+  .iEdBFK,
+  .fwTBcH {
+    margin: 0 16px !important;
+  }
+}
+
+/* 11. Footer Top Layout — Smooth Tablet & Mobile Alignment */
+@media screen and (max-width: 1050px) {
+  footer .container .top .desc {
+    max-width: 100% !important;
+  }
+
+  footer .container .top .footerLinks {
+    width: 100% !important;
+    gap: clamp(24px, 5vw, 48px) !important;
+  }
+}
+
+@media screen and (max-width: 768px) {
+  footer .container .top .footerLinks {
+    gap: 24px !important;
+  }
+
+  footer .container .top .footerLinks div ul li {
+    margin-bottom: 14px !important;
+  }
+}
 
