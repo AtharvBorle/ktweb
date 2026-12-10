@@ -7,7 +7,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png?v=20261127v1" />
   <link rel="shortcut icon" href="/favicon.ico?v=20261127v1" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261127v1" />
-  <link rel="stylesheet" href="css/admin.css?v=20261126v7" />
+  <link rel="stylesheet" href="css/admin.css?v=20261210v1" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400;700&family=IBM+Plex+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
@@ -269,7 +269,7 @@
         <section class="tabSection" id="tab-general">
           <div class="cardBox">
             <h3>General & Header Branding Settings</h3>
-            <form id="settingsForm">
+            <form id="settingsForm" novalidate>
               <div class="formGrid">
                 <div class="formGroup">
                   <label>Candidate Name</label>
@@ -290,7 +290,8 @@
 
                 <div class="formGroup">
                   <label>Upload Party Logo (BJP)</label>
-                  <input type="file" id="settingBjpLogoFile" accept="image/*" />
+                  <input type="file" id="settingBjpLogoFile" accept=".jpg,.jpeg,.png,.webp,.gif,.svg,image/jpeg,image/png,image/webp,image/gif,image/svg+xml" />
+                  <small class="uploadFormatHint" style="display: block; color: #64748b; font-size: 12px; margin-top: 4px;">Supported formats: JPG, JPEG, PNG, WEBP, GIF, SVG • Max file size: 50 MB</small>
                   <input type="hidden" id="settingBjpLogoPath" />
                   <div>
                     <img id="settingBjpLogoPreview" class="imagePreview" src="" />
@@ -299,7 +300,8 @@
                 </div>
                 <div class="formGroup">
                   <label>Upload Candidate Logo / Signature</label>
-                  <input type="file" id="settingCandLogoFile" accept="image/*" />
+                  <input type="file" id="settingCandLogoFile" accept=".jpg,.jpeg,.png,.webp,.gif,.svg,image/jpeg,image/png,image/webp,image/gif,image/svg+xml" />
+                  <small class="uploadFormatHint" style="display: block; color: #64748b; font-size: 12px; margin-top: 4px;">Supported formats: JPG, JPEG, PNG, WEBP, GIF, SVG • Max file size: 50 MB</small>
                   <input type="hidden" id="settingCandLogoPath" />
                   <div>
                     <img id="settingCandLogoPreview" class="imagePreview" src="" />
@@ -314,11 +316,13 @@
                 </div>
                 <div class="formGroup">
                   <label>Contact Email</label>
-                  <input type="email" id="settingContactEmail" />
+                  <input type="email" id="settingContactEmail" placeholder="e.g. office@kunaltilak.in" />
+                  <small class="uploadFormatHint" style="display: block; color: #64748b; font-size: 12px; margin-top: 4px;">Enter a valid email address (e.g. office@kunaltilak.in)</small>
                 </div>
                 <div class="formGroup">
                   <label>Contact Phone</label>
-                  <input type="text" id="settingContactPhone" />
+                  <input type="tel" id="settingContactPhone" placeholder="e.g. +91 9876543210" />
+                  <small class="uploadFormatHint" style="display: block; color: #64748b; font-size: 12px; margin-top: 4px;">Format: +91 followed by 10-digit Indian mobile number (e.g. +91 9876543210)</small>
                 </div>
                 <div class="formGroup fullWidth">
                   <label>Office Address</label>
@@ -345,7 +349,8 @@
 
                 <div class="formGroup fullWidth" style="margin-top: 15px; padding-top: 15px; border-top: 1px dashed #e2e8f0;">
                   <label>Upload Sub-Pages Header Banner Image (In Parliament & Blogs Header)</label>
-                  <input type="file" id="settingSubpageBannerFile" accept="image/*" />
+                  <input type="file" id="settingSubpageBannerFile" accept=".jpg,.jpeg,.png,.webp,.gif,.svg,image/jpeg,image/png,image/webp,image/gif,image/svg+xml" />
+                  <small class="uploadFormatHint" style="display: block; color: #64748b; font-size: 12px; margin-top: 4px;">Supported formats: JPG, JPEG, PNG, WEBP, GIF, SVG • Max file size: 50 MB</small>
                   <input type="hidden" id="settingSubpageBannerPath" />
                   <div>
                     <img id="settingSubpageBannerPreview" class="imagePreview" src="" />
@@ -376,7 +381,8 @@
               <div class="formGrid">
                 <div class="formGroup">
                   <label>Upload Candidate Hero Cutout Image</label>
-                  <input type="file" id="heroPortraitFile" accept="image/*" />
+                  <input type="file" id="heroPortraitFile" accept=".jpg,.jpeg,.png,.webp,.gif,.svg,image/jpeg,image/png,image/webp,image/gif,image/svg+xml" />
+                  <small class="uploadFormatHint" style="display: block; color: #64748b; font-size: 12px; margin-top: 4px;">Supported formats: JPG, JPEG, PNG, WEBP, GIF, SVG • Max file size: 50 MB</small>
                   <input type="hidden" id="heroPortraitPath" />
                   <div>
                     <img id="heroPortraitPreview" class="imagePreview" src="" />
@@ -385,7 +391,8 @@
                 </div>
                 <div class="formGroup">
                   <label>Upload Hero Background Graphic Image</label>
-                  <input type="file" id="heroBgFile" accept="image/*" />
+                  <input type="file" id="heroBgFile" accept=".jpg,.jpeg,.png,.webp,.gif,.svg,image/jpeg,image/png,image/webp,image/gif,image/svg+xml" />
+                  <small class="uploadFormatHint" style="display: block; color: #64748b; font-size: 12px; margin-top: 4px;">Supported formats: JPG, JPEG, PNG, WEBP, GIF, SVG • Max file size: 50 MB</small>
                   <input type="hidden" id="heroBgPath" />
                   <div>
                     <img id="heroBgPreview" class="imagePreview" src="" />
@@ -415,7 +422,8 @@
               </div>
               <div class="formGroup">
                 <label>Upload Left Section Graphic Image</label>
-                <input type="file" id="hlSectionImgFile" accept="image/*" />
+                <input type="file" id="hlSectionImgFile" accept=".jpg,.jpeg,.png,.webp,.gif,.svg,image/jpeg,image/png,image/webp,image/gif,image/svg+xml" />
+                <small class="uploadFormatHint" style="display: block; color: #64748b; font-size: 12px; margin-top: 4px;">Supported formats: JPG, JPEG, PNG, WEBP, GIF, SVG • Max file size: 50 MB</small>
                 <input type="hidden" id="hlSectionImgPath" />
                 <div class="imagePreviewBox" id="hlSectionImgBox" style="display: none;">
                   <img id="hlSectionImgPreview" class="imagePreview" src="" alt="Section Graphic Preview" />
@@ -490,7 +498,8 @@
               </div>
               <div class="formGroup">
                 <label>Upload Leader Portrait Image</label>
-                <input type="file" id="meetLeaderImgFile" accept="image/*" />
+                <input type="file" id="meetLeaderImgFile" accept=".jpg,.jpeg,.png,.webp,.gif,.svg,image/jpeg,image/png,image/webp,image/gif,image/svg+xml" />
+                <small class="uploadFormatHint" style="display: block; color: #64748b; font-size: 12px; margin-top: 4px;">Supported formats: JPG, JPEG, PNG, WEBP, GIF, SVG • Max file size: 50 MB</small>
                 <input type="hidden" id="meetLeaderImgPath" />
                 <div>
                   <img id="meetLeaderImgPreview" class="imagePreview" src="" />
@@ -619,7 +628,8 @@
               </div>
               <div class="formGroup">
                 <label>Upload Center Cutout Image</label>
-                <input type="file" id="orgMainImgFile" accept="image/*" />
+                <input type="file" id="orgMainImgFile" accept=".jpg,.jpeg,.png,.webp,.gif,.svg,image/jpeg,image/png,image/webp,image/gif,image/svg+xml" />
+                <small class="uploadFormatHint" style="display: block; color: #64748b; font-size: 12px; margin-top: 4px;">Supported formats: JPG, JPEG, PNG, WEBP, GIF, SVG • Max file size: 50 MB</small>
                 <input type="hidden" id="orgMainImgPath" />
                 <div>
                   <img id="orgMainImgPreview" class="imagePreview" src="" />
@@ -664,7 +674,8 @@
                 </div>
                 <div class="formGroup fullWidth" id="galleryImageUploadGroup">
                   <label>Upload Image <span style="color: #ef4444;">*</span></label>
-                  <input type="file" id="galleryImageFile" accept="image/*" />
+                  <input type="file" id="galleryImageFile" accept=".jpg,.jpeg,.png,.webp,.gif,.svg,image/jpeg,image/png,image/webp,image/gif,image/svg+xml" />
+                  <small class="uploadFormatHint" style="display: block; color: #64748b; font-size: 12px; margin-top: 4px;">Supported formats: JPG, JPEG, PNG, WEBP, GIF, SVG • Max file size: 50 MB</small>
                   <input type="hidden" id="galleryImagePath" />
                   <div class="imagePreviewBox" style="display: none; margin-top: 10px;">
                     <img id="galleryImagePreview" class="imagePreview" src="" />
@@ -787,8 +798,8 @@
                   <label>Topic Photos (Carousel Images &amp; Captions)</label>
                   <div class="sectorPhotoToolbar">
                     <div class="sectorPhotoUploadBtnWrap">
-                      <input type="file" id="corpPhotoUploadInput" accept="image/*" multiple />
-                      <small style="display: block; color: #64748b; font-size: 12px; margin-top: 4px;">Upload one or more photos (.jpg, .png, .webp, .gif). Multiple photos auto-rotate in the detail carousel.</small>
+                      <input type="file" id="corpPhotoUploadInput" accept=".jpg,.jpeg,.png,.webp,.gif,.svg,image/jpeg,image/png,image/webp,image/gif,image/svg+xml" multiple />
+                      <small class="uploadFormatHint" style="display: block; color: #64748b; font-size: 12px; margin-top: 4px;">Supported formats: JPG, JPEG, PNG, WEBP, GIF, SVG • Max file size: 50 MB. Multiple photos auto-rotate in the detail carousel.</small>
                     </div>
                     <div class="sectorPhotoUrlAdder">
                       <input type="text" id="corpPhotoUrlInput" placeholder="Or paste image path/URL (e.g. /uploads/... or /_next/static/media/...)" />
@@ -924,8 +935,8 @@
                   <label>Topic Photos (Carousel Images &amp; Captions)</label>
                   <div class="sectorPhotoToolbar">
                     <div class="sectorPhotoUploadBtnWrap">
-                      <input type="file" id="constPhotoUploadInput" accept="image/*" multiple />
-                      <small style="display: block; color: #64748b; font-size: 12px; margin-top: 4px;">Upload one or more photos (.jpg, .png, .webp, .gif). Multiple photos auto-rotate in the detail carousel.</small>
+                      <input type="file" id="constPhotoUploadInput" accept=".jpg,.jpeg,.png,.webp,.gif,.svg,image/jpeg,image/png,image/webp,image/gif,image/svg+xml" multiple />
+                      <small class="uploadFormatHint" style="display: block; color: #64748b; font-size: 12px; margin-top: 4px;">Supported formats: JPG, JPEG, PNG, WEBP, GIF, SVG • Max file size: 50 MB. Multiple photos auto-rotate in the detail carousel.</small>
                     </div>
                     <div class="sectorPhotoUrlAdder">
                       <input type="text" id="constPhotoUrlInput" placeholder="Or paste image path/URL (e.g. /uploads/... or /_next/static/media/...)" />
@@ -1068,8 +1079,8 @@
                   <label>Topic Photos (Carousel Images &amp; Captions)</label>
                   <div class="sectorPhotoToolbar">
                     <div class="sectorPhotoUploadBtnWrap">
-                      <input type="file" id="sectorPhotoUploadInput" accept="image/*" multiple />
-                      <small style="display: block; color: #64748b; font-size: 12px; margin-top: 4px;">Upload one or more photos (.jpg, .png, .webp, .gif). Multiple photos auto-rotate in the detail carousel.</small>
+                      <input type="file" id="sectorPhotoUploadInput" accept=".jpg,.jpeg,.png,.webp,.gif,.svg,image/jpeg,image/png,image/webp,image/gif,image/svg+xml" multiple />
+                      <small class="uploadFormatHint" style="display: block; color: #64748b; font-size: 12px; margin-top: 4px;">Supported formats: JPG, JPEG, PNG, WEBP, GIF, SVG • Max file size: 50 MB. Multiple photos auto-rotate in the detail carousel.</small>
                     </div>
                     <div class="sectorPhotoUrlAdder">
                       <input type="text" id="sectorPhotoUrlInput" placeholder="Or paste image path/URL (e.g. /uploads/... or /_next/static/media/...)" />
@@ -1321,7 +1332,7 @@
   </div>
 
   <script src="js/admin.service.js?v=20261130v1"></script>
-  <script src="js/admin.ui.js?v=20261130v1"></script>
-  <script src="js/admin.js?v=20261201v1"></script>
+  <script src="js/admin.ui.js?v=20261210v3"></script>
+  <script src="js/admin.js?v=20261210v2"></script>
 </body>
 </html>

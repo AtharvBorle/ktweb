@@ -152,6 +152,256 @@ class AdminUIManager {
     }
   }
 
+  getMaxUploadSizeBytes() {
+    return 50 * 1024 * 1024; // 50 MB
+  }
+
+  getFileExtension(nameOrPath) {
+    if (!nameOrPath) return '';
+    const clean = String(nameOrPath).split('?')[0].split('#')[0].trim().toLowerCase();
+    const dotIdx = clean.lastIndexOf('.');
+    return dotIdx !== -1 ? clean.slice(dotIdx) : '';
+  }
+
+  /**
+   * Validates selected image files against supported formats and max 50 MB size.
+   * Returns an error message string if invalid, or '' if valid.
+   */
+  validateImageUploadFile(file) {
+    if (!file) return 'No image file selected.';
+    const ext = this.getFileExtension(file.name);
+    const allowedExts = ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.svg'];
+    const allowedMimes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/svg+xml'];
+    const mime = (file.type || '').trim().toLowerCase();
+
+    if (!allowedExts.includes(ext) || (mime && !allowedMimes.includes(mime))) {
+      const label = ext || mime || 'unknown';
+      return `Unsupported image format (${label}). Allowed formats: JPG, JPEG, PNG, WEBP, GIF, SVG.`;
+    }
+    const maxBytes = this.getMaxUploadSizeBytes();
+    if (typeof file.size === 'number' && file.size > maxBytes) {
+      const mb = (file.size / (1024 * 1024)).toFixed(1);
+      return `Image "${file.name}" (${mb} MB) exceeds the maximum allowed size of 50 MB. Please choose a smaller file.`;
+    }
+    return '';
+  }
+
+  validatePdfUploadFile(file) {
+    if (!file) return 'No PDF file selected.';
+    const ext = this.getFileExtension(file.name);
+    const mime = (file.type || '').trim().toLowerCase();
+    if (ext !== '.pdf' || (mime && mime !== 'application/pdf')) {
+      return `Invalid file format (${ext || mime || 'unknown'}). Only PDF (.pdf) files are allowed.`;
+    }
+    const maxBytes = this.getMaxUploadSizeBytes();
+    if (typeof file.size === 'number' && file.size > maxBytes) {
+      const mb = (file.size / (1024 * 1024)).toFixed(1);
+      return `PDF "${file.name}" (${mb} MB) exceeds the maximum allowed size of 50 MB.`;
+    }
+    return '';
+  }
+
+  clearUploadFieldError(fileInput) {
+    if (!fileInput) return;
+    fileInput.style.borderColor = '';
+    fileInput.classList.remove('is-field-invalid', 'is-field-valid');
+    const container = fileInput.closest('.formGroup') || fileInput.parentElement;
+    if (!container) return;
+    const errEl = container.querySelector('.fieldUploadError[data-for="' + fileInput.id + '"]');
+    if (errEl) {
+      errEl.textContent = '';
+      errEl.style.display = 'none';
+    }
+  }
+
+  setFieldValidState(inputEl) {
+    if (!inputEl) return;
+    this.clearUploadFieldError(inputEl);
+    inputEl.classList.add('is-field-valid');
+  }
+
+  showUploadFieldError(fileInput, msg) {
+    if (!fileInput) {
+      alert(msg);
+      return;
+    }
+    this.clearUploadFieldError(fileInput);
+    fileInput.classList.add('is-field-invalid');
+    const container = fileInput.closest('.formGroup') || fileInput.parentElement;
+    if (!container) {
+      alert(msg);
+      return;
+    }
+    let errEl = container.querySelector('.fieldUploadError[data-for="' + fileInput.id + '"]');
+    if (!errEl) {
+      errEl = document.createElement('div');
+      errEl.className = 'fieldUploadError';
+      errEl.setAttribute('data-for', fileInput.id);
+      errEl.setAttribute('role', 'alert');
+      errEl.style.cssText = 'margin-top:8px; padding:8px 11px; border-radius:6px; background:#fef2f2; border:1px solid #fecaca; color:#b91c1c; font-size:12.5px; font-weight:500; line-height:1.45;';
+      const hintEl = fileInput.nextElementSibling && fileInput.nextElementSibling.classList && fileInput.nextElementSibling.classList.contains('uploadFormatHint')
+        ? fileInput.nextElementSibling
+        : fileInput;
+      hintEl.insertAdjacentElement('afterend', errEl);
+    }
+    errEl.textContent = msg;
+    errEl.style.display = 'block';
+  }
+
+  /**
+   * Validates Header & Branding Contact Email.
+   * Rejects malformed emails, spaces/.., and gibberish extensions like .insdsdsd.
+   */
+  validateContactEmail(rawEmail) {
+    const val = String(rawEmail || '').trim();
+    if (!val) {
+      return 'Please enter a valid Contact Email address (e.g. office@kunaltilak.in).';
+    }
+    const emailRe = /^[a-zA-Z0-9](?:[a-zA-Z0-9._%+-]{0,62}[a-zA-Z0-9])?@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*\.[a-zA-Z]{2,8}$/;
+    if (val.length > 100 || !emailRe.test(val) || val.includes('..')) {
+      return 'Invalid Contact Email format. Please enter a valid email address (e.g. office@kunaltilak.in).';
+    }
+    const domainPart = val.split('@')[1] || '';
+    const tld = domainPart.split('.').pop() || '';
+    if (
+      /(.)\1{4,}/.test(val) ||
+      /[bcdfghjklmnpqrstvwxyz]{5,}/i.test(domainPart) ||
+      /[bcdfghjklmnpqrstvwxyz]{4,}/i.test(tld)
+    ) {
+      return `Invalid email domain or extension (${domainPart}). Please enter a valid email address (e.g. office@kunaltilak.in).`;
+    }
+    return '';
+  }
+
+  /**
+   * Validates Header & Branding Contact Phone for India (+91 + 10-digit mobile starting 6-9).
+   * Rejects letters, unsupported special symbols, wrong country codes, and invalid digit lengths.
+   */
+  validateContactPhone(rawPhone) {
+    const val = String(rawPhone || '').trim();
+    if (!val) {
+      return 'Please enter a valid Contact Phone number (e.g. +91 9876543210).';
+    }
+    if (!/^\+?[\d\s-]+$/.test(val) || val.indexOf('+') > 0 || (val.match(/\+/g) || []).length > 1) {
+      return 'Invalid characters in Contact Phone. Only digits, optional +91 country code, spaces, and hyphens are allowed.';
+    }
+    const digits = val.replace(/\D/g, '');
+    let local = '';
+    if (val.startsWith('+')) {
+      if (!digits.startsWith('91') || digits.length !== 12) {
+        return 'Invalid country code or length. Use +91 followed by a 10-digit mobile number (e.g. +91 9876543210).';
+      }
+      local = digits.slice(2);
+    } else if (digits.length === 10) {
+      local = digits;
+    } else if (digits.length === 11 && digits.startsWith('0')) {
+      local = digits.slice(1);
+    } else if (digits.length === 12 && digits.startsWith('91')) {
+      local = digits.slice(2);
+    } else {
+      return 'Invalid mobile number length. Enter a 10-digit Indian mobile number (e.g. +91 9876543210 or 9876543210).';
+    }
+    if (!/^[6-9]\d{9}$/.test(local) || /^(\d)\1{9}$/.test(local)) {
+      return 'Invalid mobile number. Enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9.';
+    }
+    return '';
+  }
+
+  getPhoneMaxDigitsLimit(rawPhone) {
+    const trimmed = String(rawPhone || '').trimStart();
+    if (trimmed.startsWith('+')) return 12; // +91 + 10 local mobile digits
+    return 10; // strictly 10 local mobile digits
+  }
+
+  setupContactSettingsValidation() {
+    const emailEl = document.getElementById('settingContactEmail');
+    const phoneEl = document.getElementById('settingContactPhone');
+
+    const applyLiveState = (el, validator, alwaysShowLive) => {
+      const err = validator(el.value);
+      if (!err) {
+        this.setFieldValidState(el);
+      } else if (alwaysShowLive || el.dataset.touchedValidation === '1') {
+        this.showUploadFieldError(el, err);
+      } else {
+        this.clearUploadFieldError(el);
+      }
+    };
+
+    if (emailEl && emailEl.dataset.contactValidationBound !== '1') {
+      emailEl.dataset.contactValidationBound = '1';
+      emailEl.addEventListener('input', () => applyLiveState(emailEl, (v) => this.validateContactEmail(v), false));
+      emailEl.addEventListener('blur', () => {
+        emailEl.dataset.touchedValidation = '1';
+        applyLiveState(emailEl, (v) => this.validateContactEmail(v), true);
+      });
+    }
+
+    if (phoneEl && phoneEl.dataset.contactValidationBound !== '1') {
+      phoneEl.dataset.contactValidationBound = '1';
+
+      // Block letters, unsupported symbols, and extra digits once 10 mobile digits are entered
+      phoneEl.addEventListener('keydown', (e) => {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        const navKeys = ['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Tab', 'Home', 'End', 'Enter'];
+        if (navKeys.includes(e.key) || e.key.length > 1) return;
+
+        const selStart = phoneEl.selectionStart ?? phoneEl.value.length;
+        const selEnd = phoneEl.selectionEnd ?? phoneEl.value.length;
+        const selectedText = phoneEl.value.slice(selStart, selEnd);
+
+        if (!/^[0-9+\s-]$/.test(e.key)) {
+          e.preventDefault();
+          return;
+        }
+        if (e.key === '+' && (selStart > 0 || (phoneEl.value.includes('+') && !selectedText.includes('+')))) {
+          e.preventDefault();
+          return;
+        }
+        if (/^[0-9]$/.test(e.key)) {
+          const remainingVal = phoneEl.value.slice(0, selStart) + phoneEl.value.slice(selEnd);
+          const remainingDigits = remainingVal.replace(/\D/g, '');
+          const futurePreview = phoneEl.value.slice(0, selStart) + e.key + phoneEl.value.slice(selEnd);
+          const maxDigits = this.getPhoneMaxDigitsLimit(futurePreview);
+          if (remainingDigits.length >= maxDigits) {
+            e.preventDefault();
+          }
+        }
+      });
+
+      // Fallback guard for mobile/IME input insertion beyond 10 digits or disallowed chars
+      phoneEl.addEventListener('beforeinput', (e) => {
+        if (!e.data || e.inputType === 'deleteContentBackward' || e.inputType === 'deleteContentForward') return;
+        const selStart = phoneEl.selectionStart ?? phoneEl.value.length;
+        const selEnd = phoneEl.selectionEnd ?? phoneEl.value.length;
+        if (!/^[0-9+\s-]+$/.test(e.data)) {
+          e.preventDefault();
+          return;
+        }
+        const addedDigits = e.data.replace(/\D/g, '');
+        if (addedDigits.length > 0 && e.data.length === 1) {
+          const remainingVal = phoneEl.value.slice(0, selStart) + phoneEl.value.slice(selEnd);
+          const remainingDigits = remainingVal.replace(/\D/g, '');
+          const futurePreview = phoneEl.value.slice(0, selStart) + e.data + phoneEl.value.slice(selEnd);
+          const maxDigits = this.getPhoneMaxDigitsLimit(futurePreview);
+          if (remainingDigits.length >= maxDigits) {
+            e.preventDefault();
+          }
+        }
+      });
+
+      phoneEl.addEventListener('input', () => {
+        phoneEl.dataset.touchedValidation = '1';
+        applyLiveState(phoneEl, (v) => this.validateContactPhone(v), true);
+      });
+
+      phoneEl.addEventListener('blur', () => {
+        phoneEl.dataset.touchedValidation = '1';
+        applyLiveState(phoneEl, (v) => this.validateContactPhone(v), true);
+      });
+    }
+  }
+
   isValidVideoExtension(nameOrPath) {
     if (!nameOrPath) return false;
     const clean = String(nameOrPath).split('?')[0].split('#')[0].trim().toLowerCase();
@@ -295,6 +545,16 @@ class AdminUIManager {
       this.setVal('settingShortBio', s.shortBio);
       this.setVal('settingContactEmail', s.contactEmail);
       this.setVal('settingContactPhone', s.contactPhone);
+      const emailIn = document.getElementById('settingContactEmail');
+      if (emailIn) {
+        if (!this.validateContactEmail(emailIn.value)) this.setFieldValidState(emailIn);
+        else this.clearUploadFieldError(emailIn);
+      }
+      const phoneIn = document.getElementById('settingContactPhone');
+      if (phoneIn) {
+        if (!this.validateContactPhone(phoneIn.value)) this.setFieldValidState(phoneIn);
+        else this.clearUploadFieldError(phoneIn);
+      }
       this.setVal('settingOfficeAddress', s.officeAddress);
       this.setVal('settingWhatsappChannel', s.whatsappChannel);
 
@@ -992,18 +1252,19 @@ class AdminUIManager {
   }
 
   setupUploadHandlers() {
+    this.setupContactSettingsValidation();
     const uploadMappings = [
-      { file: 'settingBjpLogoFile', path: 'settingBjpLogoPath', preview: 'settingBjpLogoPreview' },
-      { file: 'settingCandLogoFile', path: 'settingCandLogoPath', preview: 'settingCandLogoPreview' },
-      { file: 'settingSubpageBannerFile', path: 'settingSubpageBannerPath', preview: 'settingSubpageBannerPreview' },
-      { file: 'heroPortraitFile', path: 'heroPortraitPath', preview: 'heroPortraitPreview' },
-      { file: 'heroBgFile', path: 'heroBgPath', preview: 'heroBgPreview' },
-      { file: 'reportCardPdfFile', path: 'reportCardPdfPath', preview: null },
-      { file: 'reportCardPdfUploadFile', path: 'reportCardPdfUploadPath', preview: null, statusEl: 'reportCardFileStatus', nameEl: 'reportCardFileNameDisplay' },
-      { file: 'hlSectionImgFile', path: 'hlSectionImgPath', preview: 'hlSectionImgPreview' },
-      { file: 'meetLeaderImgFile', path: 'meetLeaderImgPath', preview: 'meetLeaderImgPreview' },
-      { file: 'orgMainImgFile', path: 'orgMainImgPath', preview: 'orgMainImgPreview' },
-      { file: 'galleryImageFile', path: 'galleryImagePath', preview: 'galleryImagePreview' },
+      { file: 'settingBjpLogoFile', path: 'settingBjpLogoPath', preview: 'settingBjpLogoPreview', isImage: true },
+      { file: 'settingCandLogoFile', path: 'settingCandLogoPath', preview: 'settingCandLogoPreview', isImage: true },
+      { file: 'settingSubpageBannerFile', path: 'settingSubpageBannerPath', preview: 'settingSubpageBannerPreview', isImage: true },
+      { file: 'heroPortraitFile', path: 'heroPortraitPath', preview: 'heroPortraitPreview', isImage: true },
+      { file: 'heroBgFile', path: 'heroBgPath', preview: 'heroBgPreview', isImage: true },
+      { file: 'reportCardPdfFile', path: 'reportCardPdfPath', preview: null, isPdf: true },
+      { file: 'reportCardPdfUploadFile', path: 'reportCardPdfUploadPath', preview: null, isPdf: true, statusEl: 'reportCardFileStatus', nameEl: 'reportCardFileNameDisplay' },
+      { file: 'hlSectionImgFile', path: 'hlSectionImgPath', preview: 'hlSectionImgPreview', isImage: true },
+      { file: 'meetLeaderImgFile', path: 'meetLeaderImgPath', preview: 'meetLeaderImgPreview', isImage: true },
+      { file: 'orgMainImgFile', path: 'orgMainImgPath', preview: 'orgMainImgPreview', isImage: true },
+      { file: 'galleryImageFile', path: 'galleryImagePath', preview: 'galleryImagePreview', isImage: true },
       { file: 'galleryVideoFile', path: 'galleryVideoPath', preview: null, isVideo: true }
     ];
 
@@ -1012,6 +1273,7 @@ class AdminUIManager {
       if (fileInput) {
         fileInput.addEventListener('change', async (e) => {
           const file = e.target.files[0];
+          this.clearUploadFieldError(fileInput);
           if (!file) {
             if (mapping.isVideo) this.validateGalleryVideoInputs();
             return;
@@ -1028,12 +1290,34 @@ class AdminUIManager {
               this.showGalleryVideoError(errMsg, 'file');
               return;
             }
+            if (typeof file.size === 'number' && file.size > this.getMaxUploadSizeBytes()) {
+              const mb = (file.size / (1024 * 1024)).toFixed(1);
+              if (typeof window.removeUploadedVideo === 'function') window.removeUploadedVideo();
+              else fileInput.value = '';
+              this.showGalleryVideoError(`Video "${file.name}" (${mb} MB) exceeds the maximum allowed size of 50 MB.`, 'file');
+              return;
+            }
             this.validateGalleryVideoInputs();
+          } else if (mapping.isPdf) {
+            const pdfErr = this.validatePdfUploadFile(file);
+            if (pdfErr) {
+              fileInput.value = '';
+              this.showUploadFieldError(fileInput, pdfErr);
+              return;
+            }
+          } else if (mapping.isImage) {
+            const imgErr = this.validateImageUploadFile(file);
+            if (imgErr) {
+              fileInput.value = '';
+              this.showUploadFieldError(fileInput, imgErr);
+              return;
+            }
           }
 
           const result = await window.adminService.uploadFile(file, mapping.isVideo ? 'video' : '');
           if (result.success && result.data && result.data.url) {
             const url = result.data.url;
+            this.clearUploadFieldError(fileInput);
             this.setVal(mapping.path, url);
             if (mapping.preview) this.setPreview(mapping.preview, url);
             if (mapping.isVideo) {
@@ -1055,11 +1339,11 @@ class AdminUIManager {
               if (nEl) nEl.innerText = file.name;
             }
           } else {
+            fileInput.value = '';
             if (mapping.isVideo) {
-              fileInput.value = '';
               this.showGalleryVideoError((result && result.message) || 'Video upload failed. Please ensure the file is a valid .mp4, .webm, .mov, or .ogg video.', 'file');
             } else {
-              alert(result.message || 'File upload failed');
+              this.showUploadFieldError(fileInput, (result && result.message) || 'File upload failed');
             }
           }
         });
@@ -1075,7 +1359,10 @@ window.removeUploadedImage = function(pathId, previewId, fileId) {
   window.adminUI.setVal(pathId, '');
   window.adminUI.setPreview(previewId, '');
   const fileInput = document.getElementById(fileId);
-  if (fileInput) fileInput.value = '';
+  if (fileInput) {
+    fileInput.value = '';
+    window.adminUI.clearUploadFieldError(fileInput);
+  }
 };
 
 window.removeUploadedVideo = function() {
