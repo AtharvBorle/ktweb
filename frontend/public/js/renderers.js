@@ -505,8 +505,13 @@ class UIRenderers {
 
     const votesCount = document.querySelector('.votes h3, .bannerLinkWrap .votes h3');
     if (votesCount && (s.votesCount || h.votesCount)) {
-      const val = s.votesCount || h.votesCount;
-      votesCount.innerHTML = `<strong>${this.escapeHtml(val)}</strong> LAKH VOTES`;
+      const rawVal = String(s.votesCount || h.votesCount).trim();
+      const lakhMatch = rawVal.match(/^(.*?)\s+(lakh\s+votes?)$/i);
+      if (lakhMatch) {
+        votesCount.innerHTML = `<strong>${this.escapeHtml(lakhMatch[1])}</strong> ${this.escapeHtml(lakhMatch[2].toUpperCase())}`;
+      } else {
+        votesCount.innerHTML = `<strong>${this.escapeHtml(rawVal)}</strong> LAKH VOTES`;
+      }
     }
 
     const votesDesc = document.querySelector('.votes p, .bannerLinkWrap .votes p');
