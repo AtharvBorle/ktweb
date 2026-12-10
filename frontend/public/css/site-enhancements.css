@@ -5018,7 +5018,7 @@ section.sc-iUeHef {
 .ljGClc .container .left h2 {
   writing-mode: vertical-lr !important;
   transform: rotate(180deg) !important;
-  font-size: clamp(42px, 6.2vw, 114px) !important;
+  font-size: clamp(42px, 5.75vw, 102px) !important;
   letter-spacing: clamp(4px, 0.52vw, 9px) !important;
   line-height: 1 !important;
   margin: 0 !important;
@@ -5662,21 +5662,22 @@ section.sc-iUeHef {
   /* Explore Initiatives (#bengaluru) + BJYM (#bjym): proportional 3-card track & balanced columns */
   .jKBbUA,
   .initiativesSection {
-    padding-top: clamp(48px, 4.5vw, 84px) !important;
+    padding-top: clamp(32px, 3vw, 54px) !important;
   }
 
   .jKBbUA .cointainer h2,
   .initiativesSection .cointainer h2,
   #bengaluru h2 {
-    font-size: clamp(30px, 2.78vw, 52px) !important;
-    line-height: 1.18 !important;
+    font-size: clamp(28px, 2.85vw, 52px) !important;
+    line-height: 1.16 !important;
   }
 
   .jKBbUA .cointainer .up p,
   #bengaluru .up p {
-    font-size: clamp(15px, 1.25vw, 23px) !important;
-    margin-left: clamp(120px, 15vw, 280px) !important;
-    max-width: clamp(420px, 36vw, 680px) !important;
+    font-size: clamp(14px, 1.11vw, 21px) !important;
+    line-height: 1.52 !important;
+    margin-left: 0 !important;
+    max-width: clamp(330px, 28.5vw, 520px) !important;
   }
 
   .jKBbUA .cointainer .sliderWrapper,
@@ -5695,8 +5696,8 @@ section.sc-iUeHef {
 
   .jKBbUA .cointainer .sliderWrapper .sliderItem,
   .initiativesSection .sliderWrapper .sliderItem {
-    width: clamp(295px, 24.8vw, 468px) !important;
-    max-width: clamp(295px, 24.8vw, 468px) !important;
+    width: clamp(272px, 23.8vw, 448px) !important;
+    max-width: clamp(272px, 23.8vw, 448px) !important;
     padding: clamp(13px, 1.11vw, 21px) !important;
   }
 
@@ -5958,6 +5959,12 @@ section.sc-iUeHef {
   }
 }
 
+@media screen and (min-width: 769px) and (max-width: 1200px) {
+  footer .container .bottom {
+    padding-bottom: 90px !important;
+  }
+}
+
 @media screen and (max-width: 768px) {
   footer .container .bottom {
     padding-bottom: 84px !important;
@@ -5975,6 +5982,83 @@ section.sc-iUeHef {
   background: #f5f5f5 !important;
   border-top: 3px solid #F4821E !important;
   border-bottom: 2px solid #212121 !important;
+}
+
+/* Initiatives Header (#bengaluru > h2 & .up): Full-Width Top Divider Line + Compact Title & Subtitle */
+.jKBbUA > .cointainer,
+#bengaluru {
+  position: relative !important;
+  padding-top: clamp(28px, 2.9vw, 50px) !important;
+}
+
+.jKBbUA > .cointainer::before,
+#bengaluru::before {
+  content: "" !important;
+  position: absolute !important;
+  top: 0 !important;
+  left: clamp(20px, 2.22vw, 44px) !important;
+  right: clamp(20px, 2.22vw, 44px) !important;
+  height: 4px !important;
+  background: #ffffff !important;
+  border-top: 3px solid #F4821E !important;
+  border-bottom: 2px solid #212121 !important;
+  box-sizing: content-box !important;
+}
+
+.jKBbUA > .cointainer > h2,
+#bengaluru > h2,
+.initiativesSection > .cointainer > h2 {
+  max-width: clamp(390px, 33.3vw, 630px) !important;
+  padding-bottom: 0 !important;
+  margin-bottom: clamp(14px, 1.4vw, 24px) !important;
+}
+
+.jKBbUA > .cointainer > .up,
+#bengaluru > .up,
+.initiativesSection > .cointainer > .up {
+  display: block !important;
+  margin-bottom: clamp(24px, 2.4vw, 42px) !important;
+}
+
+.jKBbUA > .cointainer > .up p,
+#bengaluru > .up p,
+.initiativesSection > .cointainer > .up p {
+  margin-left: 0 !important;
+  max-width: clamp(330px, 28.5vw, 520px) !important;
+}
+
+@media screen and (max-width: 768px) {
+  .jKBbUA > .cointainer,
+  #bengaluru {
+    padding-top: 22px !important;
+  }
+
+  .jKBbUA > .cointainer::before,
+  #bengaluru::before {
+    left: 18px !important;
+    right: 18px !important;
+  }
+
+  .jKBbUA > .cointainer > h2,
+  #bengaluru > h2,
+  .initiativesSection > .cointainer > h2 {
+    max-width: 100% !important;
+    padding-bottom: 0 !important;
+    margin-bottom: 12px !important;
+  }
+
+  .jKBbUA > .cointainer > .up,
+  #bengaluru > .up,
+  .initiativesSection > .cointainer > .up {
+    margin-bottom: 20px !important;
+  }
+
+  .jKBbUA > .cointainer > .up p,
+  #bengaluru > .up p,
+  .initiativesSection > .cointainer > .up p {
+    margin-left: 0 !important;
+    max-width: 100% !important;
+  }
 }
 
 
