@@ -4976,7 +4976,7 @@ footer {
   }
 }
 
-/* 9. Contact Section (#contact-me) — Unified Across Homepage & All Subpages */
+/* 9. Contact Section (#contact-me) — Balanced Fluid Proportions Across All Screens */
 #contact-me,
 .htpZlO,
 .ljGClc,
@@ -4984,15 +4984,18 @@ section.sc-fwdjSP,
 section.sc-iUeHef {
   overflow: hidden !important;
   position: relative !important;
-  padding: clamp(42px, 6.5vw, 100px) 0 !important;
+  padding: clamp(44px, 5.2vw, 98px) 0 !important;
 }
 
 #contact-me .container,
 .htpZlO .container,
 .ljGClc .container {
   position: relative !important;
-  max-width: 1180px !important;
+  max-width: clamp(1020px, 85vw, 1760px) !important;
+  width: 100% !important;
   margin: 0 auto !important;
+  padding-left: clamp(16px, 2.22vw, 44px) !important;
+  padding-right: clamp(16px, 2.22vw, 44px) !important;
   box-sizing: border-box !important;
 }
 
@@ -5000,7 +5003,7 @@ section.sc-iUeHef {
 .htpZlO .container .left,
 .ljGClc .container .left {
   position: absolute !important;
-  left: clamp(6px, 1.5vw, 20px) !important;
+  left: clamp(16px, 2.22vw, 44px) !important;
   top: 50% !important;
   transform: translateY(-50%) !important;
   margin: 0 !important;
@@ -5015,8 +5018,8 @@ section.sc-iUeHef {
 .ljGClc .container .left h2 {
   writing-mode: vertical-lr !important;
   transform: rotate(180deg) !important;
-  font-size: clamp(42px, 8.2vw, 126px) !important;
-  letter-spacing: clamp(4px, 0.85vw, 10px) !important;
+  font-size: clamp(42px, 6.2vw, 114px) !important;
+  letter-spacing: clamp(4px, 0.52vw, 9px) !important;
   line-height: 1 !important;
   margin: 0 !important;
   white-space: nowrap !important;
@@ -5029,10 +5032,10 @@ section.sc-iUeHef {
 .ljGClc .container .right {
   display: flex !important;
   flex-direction: row !important;
-  align-items: flex-start !important;
-  margin-left: clamp(110px, 16vw, 220px) !important;
+  align-items: stretch !important;
+  margin-left: clamp(92px, 12.2vw, 230px) !important;
   width: auto !important;
-  gap: clamp(24px, 4vw, 50px) !important;
+  gap: clamp(24px, 3.2vw, 60px) !important;
   position: relative;
   z-index: 2;
 }
@@ -5041,43 +5044,84 @@ section.sc-iUeHef {
 .htpZlO .container .right .getInTouch,
 .ljGClc .container .right .getInTouch {
   margin-left: 0 !important;
-  flex: 1 1 52% !important;
+  flex: 1 1 54% !important;
   width: auto !important;
-  max-width: 490px !important;
+  max-width: clamp(360px, 33vw, 620px) !important;
   min-width: 0 !important;
   padding-left: 0 !important;
-  padding-right: clamp(20px, 3vw, 50px) !important;
-  padding-bottom: 20px !important;
+  padding-right: clamp(24px, 3.2vw, 60px) !important;
+  padding-bottom: 0 !important;
   border-right: 1px solid #707070 !important;
   border-bottom: 0 !important;
   box-sizing: border-box !important;
 }
 
+#contact-me .container .right .getInTouch h3,
+.htpZlO .container .right .getInTouch h3,
+.ljGClc .container .right .getInTouch h3,
+#contact-me .container .right .letsTalk h3,
+.htpZlO .container .right .letsTalk h3,
+.ljGClc .container .right .letsTalk h3 {
+  font-size: clamp(20px, 1.67vw, 31px) !important;
+  line-height: 1.25 !important;
+  margin-bottom: clamp(18px, 1.8vw, 32px) !important;
+}
+
 #contact-me .container .right .letsTalk,
 .htpZlO .container .right .letsTalk,
 .ljGClc .container .right .letsTalk {
-  flex: 1 1 48% !important;
+  flex: 1 1 46% !important;
   width: auto !important;
+  max-width: clamp(300px, 29vw, 550px) !important;
   min-width: 0 !important;
   padding-left: 0 !important;
   box-sizing: border-box !important;
 }
 
+#contact-me .container .right .letsTalk div {
+  margin-bottom: clamp(24px, 2.8vw, 52px) !important;
+}
+
 #contact-me .container .right .letsTalk div:last-child,
 .htpZlO .container .right .letsTalk div:last-child,
 .ljGClc .container .right .letsTalk div:last-child {
+  margin-bottom: 0 !important;
   max-width: 100% !important;
 }
 
+#contact-me .container .right .letsTalk div strong {
+  font-size: clamp(15px, 1.25vw, 23px) !important;
+  line-height: 1.45 !important;
+  margin-bottom: clamp(8px, 0.85vw, 14px) !important;
+}
+
+#contact-me .container .right .letsTalk div p,
+.htpZlO .container .right .letsTalk div p,
+.ljGClc .container .right .letsTalk div p {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: clamp(8px, 0.8vw, 15px) !important;
+  font-size: clamp(15px, 1.25vw, 23px) !important;
+  line-height: 1.55 !important;
+}
+
 #contact-me .cMqNhI input {
-  height: clamp(48px, 5vw, 61px) !important;
-  margin-bottom: clamp(16px, 2vw, 28px) !important;
-  font-size: clamp(15px, 1.5vw, 18px) !important;
+  height: clamp(44px, 3.6vw, 64px) !important;
+  margin-bottom: clamp(14px, 1.4vw, 24px) !important;
+  font-size: clamp(14px, 1.18vw, 21px) !important;
+  padding: 0 clamp(14px, 1.25vw, 24px) !important;
   box-sizing: border-box !important;
 }
 
+#contact-me .getInTouch .sc-bcPKhP.secondary,
+#contact-me .getInTouch .sc-bcPKhP.secondary button {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: clamp(46px, 3.7vw, 66px) !important;
+}
+
 #contact-me .gNjMtr.secondary button span {
-  font-size: clamp(17px, 2vw, 24px) !important;
+  font-size: clamp(16px, 1.39vw, 25px) !important;
 }
 
 @media screen and (max-width: 978px) {
@@ -5085,7 +5129,7 @@ section.sc-iUeHef {
   .htpZlO .container .right,
   .ljGClc .container .right {
     flex-direction: column !important;
-    margin-left: clamp(58px, 14vw, 140px) !important;
+    margin-left: clamp(58px, 14vw, 130px) !important;
     gap: 28px !important;
   }
 
@@ -5106,15 +5150,36 @@ section.sc-iUeHef {
   .ljGClc .container .right .letsTalk {
     flex: none !important;
     width: 100% !important;
+    max-width: 100% !important;
     padding-left: 0 !important;
   }
 }
 
 @media screen and (max-width: 768px) {
+  #contact-me .container,
+  .htpZlO .container,
+  .ljGClc .container {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+
+  #contact-me .container .left,
+  .htpZlO .container .left,
+  .ljGClc .container .left {
+    left: 12px !important;
+  }
+
+  #contact-me .container .left h2,
+  .htpZlO .container .left h2,
+  .ljGClc .container .left h2 {
+    font-size: clamp(36px, 10vw, 54px) !important;
+    letter-spacing: clamp(3px, 1.2vw, 6px) !important;
+  }
+
   #contact-me .container .right,
   .htpZlO .container .right,
   .ljGClc .container .right {
-    margin-left: clamp(54px, 15vw, 92px) !important;
+    margin-left: clamp(48px, 13.5vw, 84px) !important;
   }
 
   #contact-me .container .right .getInTouch h3,
@@ -5129,8 +5194,24 @@ section.sc-iUeHef {
 
   #contact-me .container .right .letsTalk div p,
   #contact-me .container .right .letsTalk div strong {
-    font-size: clamp(15px, 3.8vw, 18px) !important;
+    font-size: clamp(15px, 3.8vw, 17px) !important;
     line-height: 1.5 !important;
+  }
+
+  #contact-me .cMqNhI input {
+    height: 46px !important;
+    margin-bottom: 14px !important;
+    font-size: 14.5px !important;
+    padding: 0 14px !important;
+  }
+
+  #contact-me .getInTouch .sc-bcPKhP.secondary,
+  #contact-me .getInTouch .sc-bcPKhP.secondary button {
+    height: 48px !important;
+  }
+
+  #contact-me .gNjMtr.secondary button span {
+    font-size: 17px !important;
   }
 }
 
@@ -5238,18 +5319,19 @@ section.sc-iUeHef {
   }
 }
 
-/* 12. Large & Ultrawide Screens (>= 1201px): Eliminate Excessive Side Gaps & Edge-Dock Hero Sidebar */
+/* 12. Fluid Ratio-Locked Desktop & Large Screen Layout (>= 1201px, anchored to 1440px laptop reference) */
 @media screen and (min-width: 1201px) {
-  /* Full-width Hero container with edge-docked white right bar (zero grey side gap outside sidebar) */
+  /* Hero: edge-to-edge right sidebar docking + proportional 3-column stage */
   .jHGDop .dyPwnr.pageCenter,
   section.sc-jNRKYE .sc-hlDEJj.pageCenter {
     display: flex !important;
-    max-width: 100% !important;
     width: 100% !important;
+    max-width: 100% !important;
     margin: 0 !important;
-    padding-left: clamp(28px, 4.5vw, 84px) !important;
+    padding-left: clamp(32px, 4.17vw, 96px) !important;
     padding-right: 0 !important;
-    gap: clamp(24px, 3vw, 56px) !important;
+    gap: clamp(24px, 3.2vw, 68px) !important;
+    justify-content: space-between !important;
     box-sizing: border-box !important;
   }
 
@@ -5258,46 +5340,188 @@ section.sc-iUeHef {
     min-width: 0 !important;
     width: auto !important;
     max-width: 100% !important;
+    padding-top: clamp(14px, 1.39vw, 28px) !important;
+  }
+
+  .jHGDop .cttLvF,
+  .dyPwnr .menuWrap > .cttLvF {
+    margin-bottom: clamp(16px, 1.4vw, 28px) !important;
+  }
+
+  .cttLvF .linkWrap > :first-child {
+    max-width: clamp(54px, 4.86vw, 92px) !important;
+  }
+
+  .cttLvF .linkWrap a {
+    max-width: clamp(92px, 7.92vw, 150px) !important;
+  }
+
+  .cttLvF .linkWrap span {
+    font-size: clamp(11.5px, 0.97vw, 18px) !important;
+    line-height: 1.3 !important;
+  }
+
+  .cttLvF .primary {
+    max-width: clamp(140px, 11.4vw, 215px) !important;
+  }
+
+  .cttLvF .primary button {
+    padding: clamp(9px, 0.76vw, 14px) clamp(14px, 1.11vw, 22px) !important;
+  }
+
+  .cttLvF .primary button .btn-text {
+    font-size: clamp(13.5px, 1.11vw, 21px) !important;
   }
 
   .jHGDop .sNxBf {
-    flex: 0 0 80px !important;
-    width: 80px !important;
-    max-width: 80px !important;
+    flex: 0 0 clamp(68px, 5.56vw, 104px) !important;
+    width: clamp(68px, 5.56vw, 104px) !important;
+    max-width: clamp(68px, 5.56vw, 104px) !important;
     margin-left: auto !important;
+    padding-top: clamp(16px, 1.39vw, 28px) !important;
+  }
+
+  .sNxBf .container .socialMedia ul {
+    gap: clamp(12px, 1.04vw, 20px) !important;
+    padding-bottom: clamp(48px, 5.2vw, 92px) !important;
+  }
+
+  .sNxBf .container .socialMedia ul li {
+    max-width: clamp(24px, 2.08vw, 38px) !important;
   }
 
   .jHGDop .dIzsqs {
+    display: flex !important;
+    align-items: flex-end !important;
     width: 100% !important;
-    padding-left: clamp(12px, 2vw, 36px) !important;
-    gap: clamp(28px, 3.8vw, 68px) !important;
+    padding-left: clamp(18px, 3.12vw, 60px) !important;
+    padding-bottom: clamp(48px, 5.2vw, 96px) !important;
+    gap: clamp(24px, 2.78vw, 54px) !important;
     justify-content: space-between !important;
+    box-sizing: border-box !important;
   }
 
   .jHGDop .dIzsqs .left {
     flex: 1 1 0% !important;
     min-width: 0 !important;
-    gap: clamp(28px, 4.2vw, 72px) !important;
+    align-self: flex-start !important;
+    margin-top: clamp(16px, 2.2vw, 44px) !important;
+    gap: clamp(26px, 4.16vw, 78px) !important;
     justify-content: flex-start !important;
   }
 
   .jHGDop .dIzsqs .left .bannerLinkWrap {
-    flex: 0 0 clamp(210px, 17vw, 270px) !important;
-    max-width: clamp(210px, 17vw, 270px) !important;
+    flex: 0 0 clamp(190px, 17.36vw, 330px) !important;
+    max-width: clamp(190px, 17.36vw, 330px) !important;
+  }
+
+  .dIzsqs .left .bannerLinkWrap .bannerLink {
+    margin-bottom: clamp(32px, 3.47vw, 64px) !important;
+  }
+
+  .dIzsqs .left .bannerLinkWrap .bannerLink ul li {
+    margin-bottom: clamp(16px, 1.6vw, 28px) !important;
+  }
+
+  .dIzsqs .left .bannerLinkWrap .bannerLink ul li a {
+    font-size: clamp(13.5px, 1.11vw, 20px) !important;
+    line-height: 1.38 !important;
+  }
+
+  .dIzsqs .left .bannerLinkWrap .votes h3 {
+    font-size: clamp(17.5px, 1.46vw, 27px) !important;
+    line-height: 1.35 !important;
+  }
+
+  .dIzsqs .left .bannerLinkWrap .votes h3 strong {
+    font-size: clamp(24px, 2.08vw, 39px) !important;
+  }
+
+  .dIzsqs .left .bannerLinkWrap .votes p {
+    font-size: clamp(13.5px, 1.11vw, 20px) !important;
+    line-height: 1.42 !important;
   }
 
   .jHGDop .dIzsqs .left .leaderWrap {
     flex: 1 1 0% !important;
     min-width: 0 !important;
-    max-width: clamp(400px, 34vw, 540px) !important;
+    max-width: clamp(320px, 28.5vw, 540px) !important;
   }
 
+  .dIzsqs .left .leaderWrap h1 {
+    font-size: clamp(26px, 2.36vw, 44px) !important;
+    line-height: 1.16 !important;
+    margin-bottom: clamp(44px, 4.2vw, 78px) !important;
+  }
+
+  .dIzsqs .left .leaderWrap h1:after {
+    bottom: clamp(-24px, -2vw, -36px) !important;
+  }
+
+  .dIzsqs .left .leaderWrap > p {
+    font-size: clamp(15px, 1.25vw, 23px) !important;
+    line-height: 1.52 !important;
+    margin-bottom: clamp(28px, 3.1vw, 58px) !important;
+  }
+
+  .dIzsqs .left .leaderWrap .urCodeWrapper > :first-child {
+    width: clamp(96px, 8.33vw, 156px) !important;
+    height: clamp(96px, 8.33vw, 156px) !important;
+    max-width: none !important;
+    max-height: none !important;
+  }
+
+  .dIzsqs .left .leaderWrap .urCodeWrapper > div h5,
+  .dIzsqs .left .leaderWrap .urCodeWrapper > div h6 {
+    font-size: clamp(14.5px, 1.25vw, 22px) !important;
+    line-height: 1.25 !important;
+  }
+
+  /* Ratio-locked Hero Portrait Column (keeps Kunal's portrait anchored at the exact same vertical ratio on all screens) */
   .jHGDop .dIzsqs .right.desktop {
-    flex: 0 0 clamp(340px, 28vw, 460px) !important;
-    max-width: clamp(340px, 28vw, 460px) !important;
+    flex: 0 0 clamp(320px, 27.8vw, 520px) !important;
+    max-width: clamp(320px, 27.8vw, 520px) !important;
+    width: 100% !important;
+    min-height: clamp(410px, 37.5vw, 700px) !important;
+    align-self: flex-end !important;
+    padding-bottom: clamp(18px, 2.08vw, 38px) !important;
+    margin: 0 !important;
   }
 
-  /* Expand all homepage & footer containers harmoniously on wide monitors */
+  .jHGDop .dIzsqs .right.desktop > img:first-child {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    display: block !important;
+  }
+
+  .jHGDop .dIzsqs .right.desktop .imgWrap > img:first-child {
+    width: 94% !important;
+    max-width: 94% !important;
+    max-height: clamp(360px, 32.5vw, 600px) !important;
+    height: auto !important;
+    object-fit: contain !important;
+    top: clamp(10px, 1.04vw, 20px) !important;
+    margin-bottom: clamp(40px, 4vw, 74px) !important;
+  }
+
+  .jHGDop .dIzsqs .right.desktop .reportButton {
+    bottom: clamp(16px, 1.7vw, 32px) !important;
+    padding: clamp(7px, 0.7vw, 13px) clamp(14px, 1.4vw, 24px) clamp(7px, 0.7vw, 13px) clamp(10px, 0.9vw, 16px) !important;
+    max-width: clamp(200px, 18vw, 320px) !important;
+  }
+
+  .jHGDop .dIzsqs .right.desktop .reportButton .textWrapper .btnImgWrap {
+    min-width: clamp(32px, 2.7vw, 50px) !important;
+    width: clamp(32px, 2.7vw, 50px) !important;
+    height: clamp(32px, 2.7vw, 50px) !important;
+  }
+
+  .jHGDop .dIzsqs .right.desktop .reportButton .textWrapper .btn-text {
+    font-size: clamp(13px, 1.11vw, 20px) !important;
+  }
+
+  /* Unified 85vw Ratio-Scaled Content Container across all Sections, Subpages & Footer */
   .pageCenter,
   .dnnknw .container,
   .sc-hOayVG .container,
@@ -5319,79 +5543,395 @@ section.sc-iUeHef {
   footer .container,
   .hJzSZn .container,
   .etlfrS .container {
-    max-width: min(1600px, 100%) !important;
+    max-width: clamp(1020px, 85vw, 1760px) !important;
     width: 100% !important;
     margin-left: auto !important;
     margin-right: auto !important;
-    padding-left: clamp(28px, 4.5vw, 80px) !important;
-    padding-right: clamp(28px, 4.5vw, 80px) !important;
+    padding-left: clamp(20px, 2.22vw, 44px) !important;
+    padding-right: clamp(20px, 2.22vw, 44px) !important;
     box-sizing: border-box !important;
   }
 
-  /* Keep Gallery inner pageCenter flush with its parent container padding */
   .gkPqiL .container .pageCenter {
     padding-left: 0 !important;
     padding-right: 0 !important;
   }
 
-  /* Balance Key Issues, Meet Kunal & BJYM inner column widths on wide screens */
+  /* Key Issues (.dnnknw): proportional columns, typography & controls */
+  .dnnknw,
+  .sc-hOayVG {
+    padding: clamp(56px, 5.5vw, 104px) 0 clamp(44px, 4.2vw, 78px) !important;
+  }
+
+  .dnnknw .container,
+  .sc-hOayVG .container {
+    gap: clamp(28px, 2.64vw, 52px) !important;
+  }
+
   .dnnknw .left,
   .sc-hOayVG .left {
     flex: 1 1 52% !important;
-    max-width: 680px !important;
+    max-width: clamp(460px, 42.3vw, 800px) !important;
+  }
+
+  .dnnknw .left h2,
+  .sc-hOayVG .left h2 {
+    font-size: clamp(30px, 2.9vw, 54px) !important;
+    line-height: 1.15 !important;
+  }
+
+  .dnnknw .left .imgWrap,
+  .sc-hOayVG .left .imgWrap {
+    min-height: clamp(340px, 33vw, 620px) !important;
+    max-width: 100% !important;
   }
 
   .dnnknw .right,
   .sc-hOayVG .right {
     flex: 1 1 44% !important;
-    max-width: 620px !important;
+    max-width: clamp(400px, 35.4vw, 670px) !important;
+  }
+
+  .dnnknw .right strong,
+  .sc-hOayVG .right strong {
+    font-size: clamp(17.5px, 1.46vw, 27px) !important;
+    margin: clamp(24px, 2.4vw, 44px) 0 !important;
+  }
+
+  .dnnknw .right .slick-slide p,
+  .sc-hOayVG .right .slick-slide p {
+    font-size: clamp(15px, 1.25vw, 23px) !important;
+    line-height: 1.52 !important;
+    margin-bottom: clamp(18px, 1.8vw, 32px) !important;
+  }
+
+  /* Meet Kunal (#press-coverage): proportional image + text */
+  .dQDszw,
+  #press-coverage {
+    padding: clamp(44px, 4.16vw, 78px) 0 !important;
+  }
+
+  .dQDszw .container .leaderContainer,
+  #press-coverage .leaderContainer {
+    gap: clamp(28px, 3.5vw, 66px) !important;
+    margin-top: clamp(40px, 4.16vw, 76px) !important;
+  }
+
+  .dQDszw .container .leaderContainer .left,
+  #press-coverage .leaderContainer .left {
+    flex: 0 0 46% !important;
+    max-width: 46% !important;
+  }
+
+  .dQDszw .container .leaderContainer .left img,
+  #press-coverage .leaderContainer .left img {
+    width: 100% !important;
+    max-width: clamp(380px, 33.3vw, 630px) !important;
+    margin-left: clamp(-28px, -1.7vw, -12px) !important;
+    height: auto !important;
   }
 
   .dQDszw .container .leaderContainer .right,
   #press-coverage .leaderContainer .right {
-    max-width: clamp(540px, 46vw, 680px) !important;
+    flex: 1 1 50% !important;
+    max-width: clamp(430px, 39vw, 740px) !important;
     width: 100% !important;
+  }
+
+  .dQDszw .container .leaderContainer .right h2,
+  #press-coverage .leaderContainer .right h2 {
+    font-size: clamp(24px, 2.08vw, 39px) !important;
+    margin-bottom: clamp(20px, 2.08vw, 38px) !important;
+  }
+
+  .dQDszw .container .leaderContainer .right .sliderItem strong,
+  #press-coverage .leaderContainer .right .sliderItem strong {
+    font-size: clamp(24px, 2.08vw, 39px) !important;
+    line-height: 1.2 !important;
+    margin-bottom: clamp(20px, 2.08vw, 38px) !important;
+    max-width: 100% !important;
+  }
+
+  .dQDszw .container .leaderContainer .right .sliderItem p,
+  #press-coverage .leaderContainer .right .sliderItem p {
+    font-size: clamp(15px, 1.25vw, 23px) !important;
+    line-height: 1.52 !important;
+    max-width: 100% !important;
+  }
+
+  /* Explore Initiatives (#bengaluru) + BJYM (#bjym): proportional 3-card track & balanced columns */
+  .jKBbUA,
+  .initiativesSection {
+    padding-top: clamp(48px, 4.5vw, 84px) !important;
+  }
+
+  .jKBbUA .cointainer h2,
+  .initiativesSection .cointainer h2,
+  #bengaluru h2 {
+    font-size: clamp(30px, 2.78vw, 52px) !important;
+    line-height: 1.18 !important;
+  }
+
+  .jKBbUA .cointainer .up p,
+  #bengaluru .up p {
+    font-size: clamp(15px, 1.25vw, 23px) !important;
+    margin-left: clamp(120px, 15vw, 280px) !important;
+    max-width: clamp(420px, 36vw, 680px) !important;
+  }
+
+  .jKBbUA .cointainer .sliderWrapper,
+  .initiativesSection .sliderWrapper,
+  #bengaluru .sliderWrapper {
+    max-width: 100% !important;
+    width: 100% !important;
+    margin: 0 0 clamp(32px, 3.05vw, 56px) 0 !important;
+    padding: 12px clamp(16px, 1.6vw, 32px) clamp(32px, 3.05vw, 56px) !important;
+  }
+
+  .jKBbUA .cointainer .sliderWrapper .slick-track,
+  .initiativesSection .sliderWrapper .slick-track {
+    gap: clamp(18px, 1.75vw, 32px) !important;
+  }
+
+  .jKBbUA .cointainer .sliderWrapper .sliderItem,
+  .initiativesSection .sliderWrapper .sliderItem {
+    width: clamp(295px, 24.8vw, 468px) !important;
+    max-width: clamp(295px, 24.8vw, 468px) !important;
+    padding: clamp(13px, 1.11vw, 21px) !important;
+  }
+
+  .jKBbUA .cointainer .sliderWrapper .sliderItem img,
+  .initiativesSection .sliderWrapper .sliderItem img,
+  #bengaluru .sliderWrapper .sliderItem img {
+    height: clamp(170px, 13.9vw, 262px) !important;
+  }
+
+  .jKBbUA .cointainer .sliderWrapper .sliderItem strong,
+  .initiativesSection .sliderWrapper .sliderItem strong {
+    font-size: clamp(16px, 1.32vw, 25px) !important;
+  }
+
+  .jKBbUA .cointainer .sliderWrapper .sliderItem .sliderTopicTitle,
+  .initiativesSection .sliderWrapper .sliderItem .sliderTopicTitle {
+    font-size: clamp(12.5px, 1.01vw, 19px) !important;
+    min-height: clamp(34px, 2.78vw, 52px) !important;
+  }
+
+  .jKBbUA .cointainer .sliderWrapper .sliderItem p,
+  .initiativesSection .sliderWrapper .sliderItem p {
+    font-size: clamp(12.5px, 0.97vw, 18.5px) !important;
+  }
+
+  .jKBbUA .cointainer .bjymWrapper,
+  #bjym.bjymWrapper {
+    max-width: 100% !important;
+    width: 100% !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    gap: clamp(32px, 4.16vw, 76px) !important;
   }
 
   .jKBbUA .cointainer .bjymWrapper .bjymLeft .leftTop,
   #bjym .bjymLeft .leftTop {
-    max-width: clamp(460px, 36vw, 560px) !important;
+    max-width: clamp(390px, 33.3vw, 630px) !important;
+    margin-bottom: clamp(64px, 6.2vw, 118px) !important;
+  }
+
+  .jKBbUA .cointainer .bjymWrapper .bjymLeft .leftTop h2,
+  #bjym .bjymLeft .leftTop h2 {
+    font-size: clamp(32px, 3.05vw, 56px) !important;
+    line-height: 1.15 !important;
+  }
+
+  .jKBbUA .cointainer .bjymWrapper .bjymLeft .leftBottom .content,
+  #bjym .bjymLeft .leftBottom .content {
+    max-width: clamp(190px, 16vw, 305px) !important;
+    margin-bottom: clamp(50px, 5.2vw, 96px) !important;
+  }
+
+  .jKBbUA .cointainer .bjymWrapper h3,
+  #bjym h3 {
+    font-size: clamp(15.5px, 1.25vw, 23px) !important;
+  }
+
+  .jKBbUA .cointainer .bjymWrapper p,
+  #bjym p {
+    font-size: clamp(14px, 1.11vw, 21px) !important;
+    line-height: 1.52 !important;
+    max-width: clamp(320px, 27.8vw, 520px) !important;
+  }
+
+  .jKBbUA .cointainer .bjymWrapper .TSimage,
+  .bjymWrapper .TSimage {
+    max-width: clamp(390px, 34vw, 640px) !important;
   }
 
   .jKBbUA .cointainer .bjymWrapper .bjymRight,
   #bjym .bjymRight {
-    max-width: clamp(250px, 21vw, 310px) !important;
+    max-width: clamp(210px, 18vw, 340px) !important;
+    gap: clamp(36px, 4.16vw, 76px) !important;
+    margin-bottom: clamp(38px, 4.16vw, 76px) !important;
   }
 
-  #contact-me .container .right,
-  .htpZlO .container .right,
-  .ljGClc .container .right {
-    margin-left: clamp(160px, 15vw, 240px) !important;
+  /* Gallery (#videos): proportional slide items & staggered row margins */
+  .gkPqiL {
+    padding: clamp(54px, 5.5vw, 102px) 0 !important;
   }
 
-  #contact-me .container .right .getInTouch,
-  .htpZlO .container .right .getInTouch,
-  .ljGClc .container .right .getInTouch {
-    max-width: clamp(480px, 38vw, 580px) !important;
+  .gkPqiL .container h2 {
+    font-size: clamp(32px, 3.12vw, 58px) !important;
+    margin: 0 0 clamp(30px, 3vw, 56px) !important;
+    max-width: 100% !important;
   }
 
+  #videos .slick-list {
+    min-height: clamp(190px, 17vw, 315px) !important;
+  }
+
+  .sliderWrapper .sliders.sliderOneWrapper {
+    width: calc(100% - clamp(48px, 5.5vw, 104px)) !important;
+    margin-right: clamp(48px, 5.5vw, 104px) !important;
+  }
+
+  .sliderWrapper .sliders.sliderTwoWrapper,
+  .gkPqiL .container .sliderWrapper .sliderTwoWrapper {
+    width: calc(100% - clamp(48px, 5.5vw, 104px)) !important;
+    margin-left: clamp(48px, 5.5vw, 104px) !important;
+    margin-top: clamp(16px, 1.5vw, 28px) !important;
+  }
+
+  .sliderWrapper .sliders .slideItem img,
+  .sliderWrapper .sliders .slideItem video {
+    width: clamp(275px, 24.5vw, 455px) !important;
+    height: clamp(184px, 16.3vw, 304px) !important;
+  }
+
+  /* Dark Initiatives (#myBlog): proportional display heading + columns */
+  .cLNFnR {
+    padding: clamp(64px, 6.8vw, 128px) 0 !important;
+  }
+
+  #myBlog.has-initiatives .container .left h2,
+  section.sc-jTIKuF.has-initiatives .container .left h2 {
+    font-size: clamp(105px, 9.7vw, 178px) !important;
+  }
+
+  #myBlog.has-initiatives .container .right.has-cols-1,
+  section.sc-jTIKuF.has-initiatives .container .right.has-cols-1,
   #myBlog.has-initiatives .container .right.has-cols-2,
   section.sc-jTIKuF.has-initiatives .container .right.has-cols-2,
   #myBlog.has-initiatives .container .right.has-cols-3,
   section.sc-jTIKuF.has-initiatives .container .right.has-cols-3 {
-    max-width: min(1160px, calc(100% - 280px)) !important;
+    margin-left: clamp(200px, 17.4vw, 330px) !important;
+    max-width: calc(100% - clamp(200px, 17.4vw, 330px)) !important;
   }
 
-  /* Subpages: remove huge 13vw (500px+) side margins on wide monitors */
+  #myBlog .initiativesColumns.cols-2,
+  section.sc-jTIKuF .initiativesColumns.cols-2,
+  #myBlog .initiativesColumns.cols-3,
+  section.sc-jTIKuF .initiativesColumns.cols-3 {
+    column-gap: clamp(28px, 3.2vw, 60px) !important;
+  }
+
+  .cLNFnR .container .right .content {
+    margin-bottom: clamp(40px, 4.16vw, 76px) !important;
+  }
+
+  .cLNFnR .container .right .content h3 {
+    font-size: clamp(20px, 1.8vw, 34px) !important;
+    line-height: 1.2 !important;
+  }
+
+  .cLNFnR .container .right .content p {
+    font-size: clamp(13.5px, 1.11vw, 21px) !important;
+    line-height: 1.5 !important;
+    padding-bottom: clamp(18px, 1.8vw, 32px) !important;
+    margin-bottom: clamp(14px, 1.3vw, 24px) !important;
+  }
+
+  .cLNFnR .container .right .content a {
+    font-size: clamp(13.5px, 1.11vw, 21px) !important;
+  }
+
+  /* Report Card (#reportCardId): display type + download card buttons scaled together */
+  .bsGuHH,
+  #reportCardId {
+    padding: clamp(64px, 6.8vw, 125px) 0 !important;
+  }
+
+  .bsGuHH .container .theWrap .the,
+  #reportCardId .theWrap .the,
+  .bsGuHH .container .report h4,
+  #reportCardId .report h4 {
+    font-size: clamp(106px, 10.8vw, 196px) !important;
+  }
+
+  .bsGuHH .container .theWrap .small {
+    max-width: clamp(240px, 21.5vw, 400px) !important;
+    font-size: clamp(17px, 1.52vw, 28px) !important;
+  }
+
+  .bsGuHH .container .report .reportCardWrapper,
+  #reportCardId .reportCardWrapper {
+    gap: clamp(12px, 1.1vw, 22px) !important;
+  }
+
+  .bsGuHH .container .report div a.last,
+  #reportCardId .reportCardWrapper a.last {
+    width: clamp(168px, 13.2vw, 248px) !important;
+    max-width: clamp(168px, 13.2vw, 248px) !important;
+    min-height: clamp(56px, 4.58vw, 84px) !important;
+    padding: clamp(8px, 0.7vw, 14px) clamp(14px, 1.25vw, 24px) !important;
+    font-size: clamp(13px, 0.97vw, 18.5px) !important;
+  }
+
+  /* Footer (hJzSZn): proportional columns & bottom credit row */
+  footer .container .top,
+  .hJzSZn .container .top {
+    gap: clamp(36px, 4.86vw, 88px) !important;
+    padding-bottom: clamp(36px, 3.5vw, 64px) !important;
+  }
+
+  footer .container .top .desc,
+  .hJzSZn .container .top .desc {
+    max-width: clamp(230px, 18.5vw, 345px) !important;
+  }
+
+  footer .container .top .desc h4,
+  .hJzSZn .container .top .desc h4 {
+    font-size: clamp(20px, 1.67vw, 30px) !important;
+  }
+
+  footer .container .top .desc p,
+  .hJzSZn .container .top .desc p,
+  footer .container .top .footerLinks div ul li a,
+  .hJzSZn .container .top .footerLinks div ul li a {
+    font-size: clamp(12.5px, 0.97vw, 18px) !important;
+    line-height: 1.52 !important;
+  }
+
+  footer .container .top .footerLinks,
+  .hJzSZn .container .top .footerLinks {
+    width: calc(100% - clamp(266px, 23.36vw, 433px)) !important;
+    gap: clamp(36px, 4.86vw, 88px) !important;
+  }
+
+  footer .container .bottom .left,
+  .hJzSZn .container .bottom .left,
+  .kt-credit-link {
+    font-size: clamp(12.5px, 0.97vw, 17px) !important;
+  }
+
+  /* Subpages: unified 85vw frame & proportional card widths */
   .cKTtcS.pageCenter,
   .gKahgk.pageCenter,
   .fPFdwb.pageCenter,
   .dCKJoW.pageCenter,
   .jCkstx.pageCenter,
   .hrAyN.pageCenter {
-    max-width: min(1600px, 100%) !important;
-    padding-left: clamp(28px, 4.5vw, 80px) !important;
-    padding-right: clamp(28px, 4.5vw, 80px) !important;
+    max-width: clamp(1020px, 85vw, 1760px) !important;
+    padding-left: clamp(20px, 2.22vw, 44px) !important;
+    padding-right: clamp(20px, 2.22vw, 44px) !important;
   }
 
   .efEiml,
@@ -5400,7 +5940,7 @@ section.sc-iUeHef {
   .gabcVr,
   .lbTEZT,
   .jBfVdt {
-    max-width: min(1440px, calc(100% - clamp(56px, 9vw, 160px))) !important;
+    max-width: calc(clamp(1020px, 85vw, 1760px) - clamp(40px, 4.44vw, 88px)) !important;
   }
 
   .ljYxmi,
@@ -5409,13 +5949,32 @@ section.sc-iUeHef {
   .dWfWPo,
   .iEdBFK,
   .fwTBcH {
-    max-width: min(1600px, 100%) !important;
+    max-width: clamp(1020px, 85vw, 1760px) !important;
     width: 100% !important;
     margin: 0 auto !important;
-    padding-left: clamp(28px, 4.5vw, 80px) !important;
-    padding-right: clamp(28px, 4.5vw, 80px) !important;
+    padding-left: clamp(20px, 2.22vw, 44px) !important;
+    padding-right: clamp(20px, 2.22vw, 44px) !important;
     box-sizing: border-box !important;
   }
+}
+
+@media screen and (max-width: 768px) {
+  footer .container .bottom {
+    padding-bottom: 84px !important;
+  }
+}
+
+/* Match Meet Kunal (.dQDszw / #press-coverage) divider line thickness cleanly to Initiatives divider */
+.dQDszw .container .blackLine,
+#press-coverage .container .blackLine,
+.dQDszw .container .leaderContainer .left .blackLine,
+#press-coverage .leaderContainer .left .blackLine {
+  box-sizing: content-box !important;
+  height: 4px !important;
+  padding-bottom: 0 !important;
+  background: #f5f5f5 !important;
+  border-top: 3px solid #F4821E !important;
+  border-bottom: 2px solid #212121 !important;
 }
 
 
