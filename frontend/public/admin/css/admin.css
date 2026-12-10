@@ -398,18 +398,19 @@ body {
 
 .formGroup input[type="text"],
 .formGroup input[type="email"],
+.formGroup input[type="tel"],
 .formGroup input[type="url"],
 .formGroup input[type="password"],
 .formGroup select,
 .formGroup textarea {
   width: 100%;
   padding: 11px 14px;
-  border: 1px solid #cbd5e1;
+  border: 1.5px solid #cbd5e1;
   border-radius: 6px;
   font-size: 14px;
   font-family: 'IBM Plex Sans', sans-serif;
   color: #1e293b;
-  transition: border-color 0.2s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .formGroup input:focus,
@@ -418,6 +419,20 @@ body {
   outline: none;
   border-color: var(--admin-primary);
   box-shadow: 0 0 0 3px rgba(244,130,30,0.15);
+}
+
+.formGroup input.is-field-valid,
+.formGroup input.is-field-valid:focus {
+  border: 1.5px solid #16a34a !important;
+  border-color: #16a34a !important;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.18) !important;
+}
+
+.formGroup input.is-field-invalid,
+.formGroup input.is-field-invalid:focus {
+  border: 1.5px solid #dc2626 !important;
+  border-color: #dc2626 !important;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.16) !important;
 }
 
 .formGroup textarea {

@@ -26,6 +26,50 @@ class ContentService {
 
   async updateSettings(settingsData) {
     const sanitized = sanitizer.sanitizeObject(settingsData);
+    if (Object.prototype.hasOwnProperty.call(sanitized, 'contactEmail')) {
+      const email = String(sanitized.contactEmail || '').trim();
+      const emailRe = /^[a-zA-Z0-9](?:[a-zA-Z0-9._%+-]{0,62}[a-zA-Z0-9])?@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*\.[a-zA-Z]{2,8}$/;
+      const domainPart = email.split('@')[1] || '';
+      const tld = domainPart.split('.').pop() || '';
+      if (
+        !email ||
+        email.length > 100 ||
+        !emailRe.test(email) ||
+        email.includes('..') ||
+        /(.)\1{4,}/.test(email) ||
+        /[bcdfghjklmnpqrstvwxyz]{5,}/i.test(domainPart) ||
+        /[bcdfghjklmnpqrstvwxyz]{4,}/i.test(tld)
+      ) {
+        throw new BadRequestError('Please enter a valid Contact Email address (e.g. office@kunaltilak.in).');
+      }
+      sanitized.contactEmail = email;
+    }
+    if (Object.prototype.hasOwnProperty.call(sanitized, 'contactPhone')) {
+      const phone = String(sanitized.contactPhone || '').trim();
+      if (!phone || !/^\+?[\d\s-]+$/.test(phone) || phone.indexOf('+') > 0 || (phone.match(/\+/g) || []).length > 1) {
+        throw new BadRequestError('Invalid characters in Contact Phone. Only digits, optional +91 country code, spaces, and hyphens are allowed.');
+      }
+      const digits = phone.replace(/\D/g, '');
+      let local = '';
+      if (phone.startsWith('+')) {
+        if (!digits.startsWith('91') || digits.length !== 12) {
+          throw new BadRequestError('Invalid Contact Phone length or country code. Use +91 followed by a 10-digit mobile number.');
+        }
+        local = digits.slice(2);
+      } else if (digits.length === 10) {
+        local = digits;
+      } else if (digits.length === 11 && digits.startsWith('0')) {
+        local = digits.slice(1);
+      } else if (digits.length === 12 && digits.startsWith('91')) {
+        local = digits.slice(2);
+      } else {
+        throw new BadRequestError('Invalid Contact Phone length. Enter a 10-digit Indian mobile number.');
+      }
+      if (!/^[6-9]\d{9}$/.test(local) || /^(\d)\1{9}$/.test(local)) {
+        throw new BadRequestError('Please enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9.');
+      }
+      sanitized.contactPhone = phone;
+    }
     const updated = dataRepo.updateSettings(sanitized);
     if (typeof sanitized.shortBio === 'string' && sanitized.shortBio.trim() !== '') {
       dataRepo.updateHero({ heroBio: sanitized.shortBio.trim() });

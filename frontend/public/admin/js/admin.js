@@ -214,6 +214,52 @@ function setupFormSubmissions() {
   if (settingsForm) {
     settingsForm.addEventListener('submit', async (e) => {
       e.preventDefault();
+      const emailEl = document.getElementById('settingContactEmail');
+      const phoneEl = document.getElementById('settingContactPhone');
+
+      // Validate required fields cleanly
+      const requiredIds = ['settingCandidateName', 'settingDesignation', 'settingVotesCount', 'settingVotesDescription', 'settingShortBio'];
+      let firstInvalid = null;
+      requiredIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          if (!el.value.trim()) {
+            window.adminUI.showUploadFieldError(el, 'This field is required.');
+            if (!firstInvalid) firstInvalid = el;
+          } else {
+            window.adminUI.clearUploadFieldError(el);
+          }
+        }
+      });
+
+      const emailErr = window.adminUI.validateContactEmail(emailEl ? emailEl.value : '');
+      if (emailEl) {
+        emailEl.dataset.touchedValidation = '1';
+        if (emailErr) {
+          window.adminUI.showUploadFieldError(emailEl, emailErr);
+          if (!firstInvalid) firstInvalid = emailEl;
+        } else {
+          window.adminUI.clearUploadFieldError(emailEl);
+        }
+      }
+
+      const phoneErr = window.adminUI.validateContactPhone(phoneEl ? phoneEl.value : '');
+      if (phoneEl) {
+        phoneEl.dataset.touchedValidation = '1';
+        if (phoneErr) {
+          window.adminUI.showUploadFieldError(phoneEl, phoneErr);
+          if (!firstInvalid) firstInvalid = phoneEl;
+        } else {
+          window.adminUI.clearUploadFieldError(phoneEl);
+        }
+      }
+
+      if (firstInvalid) {
+        firstInvalid.focus();
+        firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
       const payload = {
         candidateName: window.adminUI.getVal('settingCandidateName'),
         designation: window.adminUI.getVal('settingDesignation'),
@@ -1002,16 +1048,19 @@ function setupFormSubmissions() {
       if (!files.length) return;
       setSectorFeedback('', '');
 
-      const validImageRe = /\.(jpe?g|png|webp|gif)$/i;
       const uploadedCount = [];
+      const errors = [];
       if (sectorPhotoUploadStatus) {
         sectorPhotoUploadStatus.style.display = 'block';
         sectorPhotoUploadStatus.innerText = `Uploading ${files.length} photo(s)...`;
       }
 
       for (const file of files) {
-        if (!validImageRe.test(file.name) && (!file.type || !file.type.startsWith('image/'))) {
-          setSectorFeedback(`Skipped "${file.name}": only image files (.jpg, .png, .webp, .gif) are allowed.`, '');
+        const imgErr = window.adminUI && typeof window.adminUI.validateImageUploadFile === 'function'
+          ? window.adminUI.validateImageUploadFile(file)
+          : (!/\.(jpe?g|png|webp|gif|svg)$/i.test(file.name) ? 'Unsupported image format. Allowed formats: JPG, JPEG, PNG, WEBP, GIF, SVG.' : '');
+        if (imgErr) {
+          errors.push(imgErr);
           continue;
         }
         const uploadRes = await window.adminService.uploadFile(file, 'image');
@@ -1022,7 +1071,7 @@ function setupFormSubmissions() {
           });
           uploadedCount.push(file.name);
         } else {
-          setSectorFeedback((uploadRes && uploadRes.message) || `Upload failed for "${file.name}".`, '');
+          errors.push((uploadRes && uploadRes.message) || `Upload failed for "${file.name}".`);
         }
       }
 
@@ -1031,7 +1080,9 @@ function setupFormSubmissions() {
       }
       sectorPhotoUploadInput.value = '';
       window.adminUI.renderSectorPhotosList();
-      if (uploadedCount.length) {
+      if (errors.length) {
+        setSectorFeedback(errors[0], uploadedCount.length ? `Uploaded ${uploadedCount.length} photo(s). Click "Save Topic" to publish changes.` : '');
+      } else if (uploadedCount.length) {
         setSectorFeedback('', `Uploaded ${uploadedCount.length} photo(s). Click "Save Topic" to publish changes.`);
       }
     });
@@ -1262,15 +1313,18 @@ function setupFormSubmissions() {
         const files = Array.from(e.target.files || []);
         if (!files.length) return;
         setFeedback('', '');
-        const validImageRe = /\.(jpe?g|png|webp|gif)$/i;
         const uploaded = [];
+        const errors = [];
         if (photoStatusEl) {
           photoStatusEl.style.display = 'block';
           photoStatusEl.innerText = `Uploading ${files.length} photo(s)...`;
         }
         for (const file of files) {
-          if (!validImageRe.test(file.name) && (!file.type || !file.type.startsWith('image/'))) {
-            setFeedback(`Skipped "${file.name}": only image files are allowed.`, '');
+          const imgErr = window.adminUI && typeof window.adminUI.validateImageUploadFile === 'function'
+            ? window.adminUI.validateImageUploadFile(file)
+            : (!/\.(jpe?g|png|webp|gif|svg)$/i.test(file.name) ? 'Unsupported image format. Allowed formats: JPG, JPEG, PNG, WEBP, GIF, SVG.' : '');
+          if (imgErr) {
+            errors.push(imgErr);
             continue;
           }
           const uploadRes = await window.adminService.uploadFile(file, 'image');
@@ -1278,13 +1332,17 @@ function setupFormSubmissions() {
             window.adminUI.sectionDraftPhotos[prefix].push({ src: uploadRes.data.url, caption: '' });
             uploaded.push(file.name);
           } else {
-            setFeedback((uploadRes && uploadRes.message) || `Upload failed for "${file.name}".`, '');
+            errors.push((uploadRes && uploadRes.message) || `Upload failed for "${file.name}".`);
           }
         }
         if (photoStatusEl) photoStatusEl.style.display = 'none';
         photoUploadIn.value = '';
         renderPhotos();
-        if (uploaded.length) setFeedback('', `Uploaded ${uploaded.length} photo(s). Click "Save Topic" to publish.`);
+        if (errors.length) {
+          setFeedback(errors[0], uploaded.length ? `Uploaded ${uploaded.length} photo(s). Click "Save Topic" to publish.` : '');
+        } else if (uploaded.length) {
+          setFeedback('', `Uploaded ${uploaded.length} photo(s). Click "Save Topic" to publish.`);
+        }
       });
     }
 
