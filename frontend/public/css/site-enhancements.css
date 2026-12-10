@@ -5463,4 +5463,345 @@ section.sc-iUeHef {
   }
 }
 
+/* 13. Large Desktop Monitors & LED Displays (>= 1601px, 2K 2560px, 4K 3840px)
+       Keep <= 1600px laptops untouched; adapt proportions smoothly without stretching or face cropping */
+@media screen and (min-width: 1601px) {
+  /* Hero: keep full-bleed background & edge-docked sidebar while aligning content stage with page sections */
+  .jHGDop,
+  section.sc-jNRKYE.jHGDop {
+    position: relative !important;
+  }
+
+  .jHGDop .sNxBf {
+    position: absolute !important;
+    top: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    height: 100% !important;
+    width: clamp(80px, 4vw, 96px) !important;
+    max-width: none !important;
+    flex: none !important;
+    z-index: 5 !important;
+  }
+
+  .jHGDop .dyPwnr.pageCenter,
+  section.sc-jNRKYE .sc-hlDEJj.pageCenter {
+    max-width: min(1600px, calc(100% - 96px)) !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    padding-left: clamp(32px, 4vw, 80px) !important;
+    padding-right: clamp(96px, 6.5vw, 140px) !important;
+  }
+
+  .jHGDop .dIzsqs {
+    gap: clamp(36px, 4vw, 88px) !important;
+    justify-content: space-between !important;
+    align-items: flex-end !important;
+  }
+
+  .jHGDop .dIzsqs .left {
+    gap: clamp(32px, 4vw, 80px) !important;
+    align-items: flex-start !important;
+  }
+
+  .jHGDop .dIzsqs .left .bannerLinkWrap {
+    flex: 0 0 clamp(220px, 14vw, 310px) !important;
+    max-width: clamp(220px, 14vw, 310px) !important;
+  }
+
+  .jHGDop .dIzsqs .left .leaderWrap {
+    max-width: clamp(460px, 28vw, 660px) !important;
+  }
+
+  .jHGDop .dIzsqs .right.desktop {
+    flex: 0 0 clamp(400px, 24vw, 560px) !important;
+    max-width: clamp(400px, 24vw, 560px) !important;
+    padding-bottom: 0 !important;
+  }
+
+  .jHGDop .dIzsqs .right.desktop > img:first-child {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+  }
+
+  .jHGDop .dIzsqs .right.desktop .imgWrap > img:first-child {
+    max-width: 96% !important;
+    width: auto !important;
+    max-height: clamp(480px, 32vw, 700px) !important;
+    height: auto !important;
+    object-fit: contain !important;
+  }
+
+  /* Avoid double padding on #bengaluru outer section when inner .cointainer handles alignment */
+  #bengaluru {
+    max-width: 100% !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  /* Fit exactly 4 unclipped cards inside Initiatives carousel with clean arrow gutters */
+  #bengaluru .sliderWrapper {
+    padding: 15px 32px 40px !important;
+  }
+
+  .jKBbUA .cointainer .sliderWrapper .sliderItem,
+  .initiativesSection .sliderWrapper .sliderItem,
+  #bengaluru .sliderWrapper .sliderItem {
+    width: calc((100% - 75px) / 4) !important;
+    max-width: calc((100% - 75px) / 4) !important;
+  }
+
+  /* Meet Kunal: eliminate hollow middle gap on wide monitors */
+  .dQDszw .container .leaderContainer,
+  #press-coverage .leaderContainer {
+    justify-content: center !important;
+    gap: clamp(56px, 5vw, 120px) !important;
+    align-items: center !important;
+  }
+
+  .dQDszw .container .leaderContainer .left,
+  #press-coverage .leaderContainer .left {
+    flex: 0 0 clamp(440px, 27vw, 600px) !important;
+    max-width: clamp(440px, 27vw, 600px) !important;
+  }
+
+  .dQDszw .container .leaderContainer .left img,
+  #press-coverage .leaderContainer .left img {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    object-fit: contain !important;
+  }
+
+  .dQDszw .container .leaderContainer .right,
+  #press-coverage .leaderContainer .right {
+    flex: 1 1 0% !important;
+    max-width: clamp(580px, 36vw, 800px) !important;
+  }
+
+  /* Key Issues: keep left emblem natural aspect ratio and align columns */
+  .dnnknw .container,
+  .sc-hOayVG .container {
+    align-items: center !important;
+    gap: clamp(48px, 4.5vw, 96px) !important;
+  }
+
+  .dnnknw .left .imgWrap img,
+  .sc-hOayVG .left .imgWrap img {
+    max-width: 100% !important;
+    height: auto !important;
+    object-fit: contain !important;
+  }
+
+  /* Gallery: remove off-center left shift and soften horizontal marquee edges */
+  .gkPqiL .container .sliderWrapper,
+  .gkPqiL .container .sliderWrapper .sliders.sliderOneWrapper,
+  .gkPqiL .container .sliderWrapper .sliders.sliderTwoWrapper {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+
+  .gkPqiL .container .sliderWrapper .sliders.sliderOneWrapper,
+  .gkPqiL .container .sliderWrapper .sliders.sliderTwoWrapper {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 3%, #000 97%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 3%, #000 97%, transparent 100%);
+  }
+
+  /* Footer: keep nav columns balanced instead of drifting apart */
+  footer .container .top {
+    gap: clamp(48px, 6vw, 110px) !important;
+  }
+
+  footer .container .top .desc {
+    max-width: clamp(290px, 22vw, 400px) !important;
+  }
+
+  footer .container .top .footerLinks {
+    max-width: clamp(560px, 44vw, 760px) !important;
+  }
+
+  /* Subpage hero banners: frame faces cleanly without horizontal squeeze */
+  .dmmQpj,
+  .fUTiHf,
+  .kfwrMj,
+  .gjPHXb,
+  .ehCuvo,
+  .gsISzE {
+    min-height: clamp(790px, 42vw, 880px) !important;
+    background-position: center 14% !important;
+  }
+}
+
+/* 2K & Ultrawide Desktop Monitors (2000px – 2999px, e.g. 2560x1440) */
+@media screen and (min-width: 2000px) {
+  .jHGDop .dyPwnr.pageCenter,
+  section.sc-jNRKYE .sc-hlDEJj.pageCenter,
+  .pageCenter,
+  .dnnknw .container,
+  .sc-hOayVG .container,
+  .dQDszw .container,
+  #press-coverage .container,
+  .jKBbUA .cointainer,
+  .initiativesSection .cointainer,
+  .bjymWrapper,
+  .gkPqiL .container,
+  #myBlog .container,
+  .cLNFnR .container,
+  .bsGuHH .container,
+  #reportCardId .container,
+  #contact-me .container,
+  .htpZlO .container,
+  .ljGClc .container,
+  footer .container,
+  .hJzSZn .container,
+  .etlfrS .container,
+  .cKTtcS.pageCenter,
+  .gKahgk.pageCenter,
+  .fPFdwb.pageCenter,
+  .dCKJoW.pageCenter,
+  .jCkstx.pageCenter,
+  .hrAyN.pageCenter {
+    max-width: min(1920px, 84vw) !important;
+  }
+
+  .gkPqiL .container .pageCenter {
+    max-width: 100% !important;
+  }
+
+  .dIzsqs .left .leaderWrap h1 {
+    font-size: clamp(34px, 1.85vw, 46px) !important;
+    margin-bottom: 62px !important;
+  }
+
+  .dIzsqs .left .leaderWrap > p {
+    font-size: clamp(17px, 0.95vw, 21px) !important;
+  }
+
+  .dIzsqs .left .bannerLinkWrap .bannerLink ul li a {
+    font-size: clamp(15px, 0.85vw, 18px) !important;
+  }
+
+  .jKBbUA .cointainer .sliderWrapper .sliderItem img,
+  .initiativesSection .sliderWrapper .sliderItem img,
+  #bengaluru .sliderWrapper .sliderItem img,
+  .kt-slider-img-wrap {
+    height: clamp(200px, 11.5vw, 250px) !important;
+  }
+
+  .sliderWrapper .sliders .slideItem img,
+  .sliderWrapper .sliders .slideItem video {
+    width: clamp(290px, 14vw, 360px) !important;
+    height: clamp(190px, 9.2vw, 240px) !important;
+  }
+
+  /* Subpages: prevent banner photo zoom from slicing faces on 2K/4K displays */
+  .dmmQpj,
+  .fUTiHf,
+  .kfwrMj,
+  .gjPHXb,
+  .ehCuvo,
+  .gsISzE {
+    background-color: #212121 !important;
+    background-size: min(100%, 2160px) auto !important;
+    background-position: center 12% !important;
+    min-height: clamp(820px, 34vw, 940px) !important;
+  }
+
+  .efEiml,
+  .ewTFfr,
+  .hkMflI,
+  .gabcVr,
+  .lbTEZT,
+  .jBfVdt {
+    max-width: min(1440px, 78vw) !important;
+  }
+
+  .ljYxmi,
+  .eloLXY,
+  .dGZdJR,
+  .dWfWPo,
+  .iEdBFK,
+  .fwTBcH {
+    max-width: min(1320px, 76vw) !important;
+    margin: 0 auto !important;
+  }
+}
+
+/* 4K LED Displays & Extra-Wide Screens (>= 3000px, e.g. 3840x2160) */
+@media screen and (min-width: 3000px) {
+  .jHGDop .dyPwnr.pageCenter,
+  section.sc-jNRKYE .sc-hlDEJj.pageCenter,
+  .pageCenter,
+  .dnnknw .container,
+  .sc-hOayVG .container,
+  .dQDszw .container,
+  #press-coverage .container,
+  .jKBbUA .cointainer,
+  .initiativesSection .cointainer,
+  .bjymWrapper,
+  .gkPqiL .container,
+  #myBlog .container,
+  .cLNFnR .container,
+  .bsGuHH .container,
+  #reportCardId .container,
+  #contact-me .container,
+  .htpZlO .container,
+  .ljGClc .container,
+  footer .container,
+  .hJzSZn .container,
+  .etlfrS .container,
+  .cKTtcS.pageCenter,
+  .gKahgk.pageCenter,
+  .fPFdwb.pageCenter,
+  .dCKJoW.pageCenter,
+  .jCkstx.pageCenter,
+  .hrAyN.pageCenter {
+    max-width: min(2240px, 72vw) !important;
+  }
+
+  .jHGDop,
+  section.sc-jNRKYE.jHGDop {
+    padding-bottom: 48px !important;
+  }
+
+  .dIzsqs .left .leaderWrap h1 {
+    font-size: clamp(40px, 1.35vw, 52px) !important;
+    margin-bottom: 68px !important;
+  }
+
+  .dIzsqs .left .leaderWrap > p {
+    font-size: clamp(19px, 0.7vw, 23px) !important;
+  }
+
+  .jHGDop .dIzsqs .right.desktop {
+    flex: 0 0 600px !important;
+    max-width: 600px !important;
+  }
+
+  .jHGDop .dIzsqs .right.desktop .imgWrap > img:first-child {
+    max-height: 760px !important;
+  }
+
+  .efEiml,
+  .ewTFfr,
+  .hkMflI,
+  .gabcVr,
+  .lbTEZT,
+  .jBfVdt {
+    max-width: 1540px !important;
+  }
+
+  .ljYxmi,
+  .eloLXY,
+  .dGZdJR,
+  .dWfWPo,
+  .iEdBFK,
+  .fwTBcH {
+    max-width: 1420px !important;
+  }
+}
+
 

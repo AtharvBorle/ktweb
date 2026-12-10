@@ -182,11 +182,12 @@ function initAdditiveScrollReveal() {
     const remaining = document.querySelectorAll('.kt-scroll-reveal:not(.is-revealed)');
     if (!remaining.length) {
       window.removeEventListener('scroll', onScrollSweep);
+      window.removeEventListener('resize', onScrollSweep);
       return;
     }
     remaining.forEach((el) => {
       const rect = el.getBoundingClientRect();
-      if (rect.top < window.innerHeight * 0.96) {
+      if (rect.top < window.innerHeight * 1.05) {
         revealEl(el);
         observer.unobserve(el);
       }
@@ -201,6 +202,7 @@ function initAdditiveScrollReveal() {
   };
 
   window.addEventListener('scroll', onScrollSweep, { passive: true });
+  window.addEventListener('resize', onScrollSweep, { passive: true });
 }
 
 // =========================================================================
