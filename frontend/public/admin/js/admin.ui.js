@@ -693,6 +693,7 @@ class AdminUIManager {
     }
   }
   populateTables(data) {
+    this.syncDynamicSectorCategoryControls(data.initiativePillars || []);
     this.renderDashboardSectorSummary(data.sectorInitiatives || []);
     this.renderInitiativePillarsTable(data.initiativePillars || []);
     this.renderKeyHighlightsTable(data.keyHighlights || []);
@@ -711,7 +712,7 @@ class AdminUIManager {
     const grid = document.getElementById('dashboardSectorSummaryGrid');
     if (!grid) return;
     const allItems = Array.isArray(items) ? items : [];
-    const keys = ['education', 'health', 'sports', 'leadership', 'politics', 'initiatives'];
+    const keys = ['education', 'health', 'sports', 'leadership', 'politics', 'initiatives', ...this.getCustomCategoryKeys().map(c => c.key)];
     grid.innerHTML = keys.map(k => {
       const meta = this.getSectorMeta(k);
       const catItems = allItems.filter(it => this.normalizeSectorKey(it.sector) === k);
@@ -809,6 +810,73 @@ class AdminUIManager {
     return s;
   }
 
+  getCustomCategoryKeys(pillarsList) {
+    const core = new Set(['education', 'health', 'sports', 'leadership', 'politics', 'initiatives', 'constituency', 'corporation']);
+    const pillars = Array.isArray(pillarsList)
+      ? pillarsList
+      : ((this.currentData && Array.isArray(this.currentData.initiativePillars)) ? this.currentData.initiativePillars : []);
+    const seen = new Set();
+    const out = [];
+    pillars.forEach(p => {
+      if (!p || p.active === false) return;
+      const linkStr = String(p.link || '').trim();
+      if (/^\/(constituency-projects|policy-and-parliamentary-work)(\/|$)/i.test(linkStr)) return;
+      const linkSlug = linkStr.startsWith('/initiatives/') ? linkStr.replace(/^\/initiatives\//i, '').replace(/\/+$/, '') : '';
+      const titleSlug = String(p.title || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+      const key = this.normalizeSectorKey(p.key || linkSlug || titleSlug);
+      if (key && !core.has(key) && !seen.has(key)) {
+        seen.add(key);
+        out.push({ key, label: p.title || key, href: linkStr || `/initiatives/${key}` });
+      }
+    });
+    return out;
+  }
+
+  syncDynamicSectorCategoryControls(pillars) {
+    const customList = this.getCustomCategoryKeys(pillars);
+    const selectEl = document.getElementById('sectorPageSelect');
+    if (selectEl) {
+      const prevVal = selectEl.value;
+      selectEl.querySelectorAll('option[data-custom-sector="1"]').forEach(o => o.remove());
+      customList.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c.key;
+        opt.textContent = c.label;
+        opt.setAttribute('data-custom-sector', '1');
+        selectEl.appendChild(opt);
+      });
+      if (prevVal && Array.from(selectEl.options).some(o => o.value === prevVal)) {
+        selectEl.value = prevVal;
+      }
+    }
+    const filterBar = document.getElementById('sectorCategoryFilterBar');
+    if (filterBar) {
+      filterBar.querySelectorAll('.sectorFilterPill[data-custom-sector="1"]').forEach(el => el.remove());
+      customList.forEach(c => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'sectorFilterPill' + (this.activeSectorFilter === c.key ? ' active' : '');
+        btn.setAttribute('data-filter', c.key);
+        btn.setAttribute('data-custom-sector', '1');
+        btn.innerHTML = `${this.escapeHtml(c.label)} <span class="sectorPillCount" id="sectorCount-${this.escapeHtml(c.key)}">0</span>`;
+        filterBar.appendChild(btn);
+      });
+    }
+    const blogFilterBar = document.getElementById('blogCategoryFilterBar');
+    if (blogFilterBar) {
+      blogFilterBar.querySelectorAll('.sectorFilterPill[data-custom-sector="1"]').forEach(el => el.remove());
+      customList.forEach(c => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'sectorFilterPill' + (this.activeBlogFilter === c.key ? ' active' : '');
+        btn.setAttribute('data-blog-filter', c.key);
+        btn.setAttribute('data-custom-sector', '1');
+        btn.innerHTML = `${this.escapeHtml(c.label)} <span class="sectorPillCount" id="blogFilterCount-${this.escapeHtml(c.key)}">0</span>`;
+        blogFilterBar.appendChild(btn);
+      });
+    }
+  }
+
   getSectorMeta(sectorKey) {
     const key = this.normalizeSectorKey(sectorKey);
     const map = {
@@ -821,7 +889,15 @@ class AdminUIManager {
       constituency: { label: 'Constituency Initiatives', href: '/constituency-projects/' },
       corporation: { label: 'Corporation Initiatives', href: '/policy-and-parliamentary-work/' }
     };
-    return map[key] || { label: sectorKey || 'Category', href: '/initiatives/education' };
+    if (map[key]) return map[key];
+    const pillars = (this.currentData && Array.isArray(this.currentData.initiativePillars)) ? this.currentData.initiativePillars : [];
+    const matched = pillars.find(p => {
+      const pk = this.normalizeSectorKey(p.key || '');
+      const ts = String(p.title || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+      return pk === key || ts === key;
+    });
+    if (matched) return { label: matched.title || sectorKey, href: matched.link || `/initiatives/${key}` };
+    return { label: sectorKey || 'Category', href: key ? `/initiatives/${key}` : '/initiatives/education' };
   }
 
   renderPhotoListFor(containerId, photosArray) {
@@ -1026,7 +1102,8 @@ class AdminUIManager {
   }
 
   updateSectorFilterCounts(allItems) {
-    const blogKeys = new Set(['education', 'health', 'sports', 'leadership', 'politics', 'initiatives']);
+    const customKeys = this.getCustomCategoryKeys().map(c => c.key);
+    const blogKeys = new Set(['education', 'health', 'sports', 'leadership', 'politics', 'initiatives', ...customKeys]);
     const blogOnlyItems = allItems.filter(it => blogKeys.has(this.normalizeSectorKey(it.sector)));
     const counts = {
       all: blogOnlyItems.length,
@@ -1037,6 +1114,7 @@ class AdminUIManager {
       politics: 0,
       initiatives: 0
     };
+    customKeys.forEach(k => { counts[k] = 0; });
     allItems.forEach(item => {
       const k = this.normalizeSectorKey(item.sector);
       if (counts[k] !== undefined) counts[k] += 1;
@@ -1089,7 +1167,7 @@ class AdminUIManager {
     this.syncSectorCategoryIntroBox();
 
     const activeFilter = this.activeSectorFilter || 'all';
-    const blogKeysSet = new Set(['education', 'health', 'sports', 'leadership', 'politics', 'initiatives']);
+    const blogKeysSet = new Set(['education', 'health', 'sports', 'leadership', 'politics', 'initiatives', ...this.getCustomCategoryKeys().map(c => c.key)]);
     const blogItems = allItems.filter(item => blogKeysSet.has(this.normalizeSectorKey(item.sector)));
     const filtered = activeFilter === 'all'
       ? blogItems
@@ -1193,6 +1271,7 @@ class AdminUIManager {
       constituency: 0,
       corporation: 0
     };
+    this.getCustomCategoryKeys().forEach(c => { counts[c.key] = 0; });
 
     allItems.forEach(item => {
       if (selectedSet.has(String(item.id))) counts.selected += 1;

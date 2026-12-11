@@ -1739,6 +1739,54 @@ tr.blogSelectedRow {
   background: #fffaf5;
 }
 
+/* Password Visibility Toggle Controls */
+.pwInputWrap {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.pwInputWrap input {
+  width: 100%;
+  padding-right: 42px !important;
+  box-sizing: border-box;
+}
+
+.pwToggleBtn {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.16s ease, background-color 0.16s ease;
+}
+
+.pwToggleBtn:hover {
+  color: #1e293b;
+  background: #f1f5f9;
+}
+
+.pwToggleBtn:focus-visible {
+  outline: 2px solid #4f46e5;
+  outline-offset: 1px;
+}
+
+.pwToggleBtn[aria-pressed="true"] {
+  color: #4f46e5;
+}
+
+
 
 
 

@@ -55,7 +55,7 @@ class DataRepository {
           youtubeUrl: "https://youtube.com",
           linkedinUrl: "https://www.linkedin.com/in/kunal-tilak/",
           twitterUrl: "https://x.com/kunalstilak",
-          subpageHeaderBanner: "/assets/images/aboutDetailBanner.png",
+          subpageHeaderBanner: "/uploads/Screenshot_2026-12-05_144345_1796462280315_95005.png",
           parliamentPageTitle: "Policy & Parliamentary Work of Kunal Tilak",
           parliamentIntroText: "Kunal Tilak has been a proactive and dedicated representative in the Assembly:",
           parliamentAttendance: "92%",

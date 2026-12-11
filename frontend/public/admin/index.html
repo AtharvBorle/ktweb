@@ -7,7 +7,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png?v=20261127v1" />
   <link rel="shortcut icon" href="/favicon.ico?v=20261127v1" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261127v1" />
-  <link rel="stylesheet" href="css/admin.css?v=20261211v2" />
+  <link rel="stylesheet" href="css/admin.css?v=20261211v3" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400;700&family=IBM+Plex+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
@@ -28,7 +28,10 @@
         </div>
         <div class="formGroup">
           <label>Password</label>
-          <input type="password" id="loginPassword" placeholder="••••••••" required autocomplete="current-password" />
+          <div class="pwInputWrap">
+            <input type="password" id="loginPassword" placeholder="••••••••" required autocomplete="current-password" />
+            <button type="button" class="pwToggleBtn" data-pw-toggle="loginPassword" aria-label="Show password" aria-pressed="false" title="Show password"></button>
+          </div>
         </div>
         <button type="submit" class="btnLogin">Login to Dashboard &rarr;</button>
       </form>
@@ -349,7 +352,7 @@
                 <div class="formGroup"><label>LinkedIn URL</label><input type="url" id="settingLinkedinUrl" /></div>
 
                 <div class="formGroup fullWidth" style="margin-top: 15px; padding-top: 15px; border-top: 1px dashed #e2e8f0;">
-                  <label>Upload Sub-Pages Header Banner Image (In Parliament & Blogs Header)</label>
+                  <label>Upload Sub-Pages Header Banner Image (Corporation Initiatives, Constituency Initiatives, Category Pages, Blog &amp; Blogs &amp; Articles)</label>
                   <input type="file" id="settingSubpageBannerFile" accept=".jpg,.jpeg,.png,.webp,.gif,.svg,image/jpeg,image/png,image/webp,image/gif,image/svg+xml" />
                   <small class="uploadFormatHint" style="display: block; color: #64748b; font-size: 12px; margin-top: 4px;">Supported formats: JPG, JPEG, PNG, WEBP, GIF, SVG • Max file size: 50 MB</small>
                   <input type="hidden" id="settingSubpageBannerPath" />
@@ -1407,15 +1410,24 @@
       <form id="changePasswordForm">
         <div class="formGroup" style="margin-bottom: 16px;">
           <label style="display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 6px;">Current Password</label>
-          <input type="password" id="currentAdminPassword" required autocomplete="current-password" style="width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box;" />
+          <div class="pwInputWrap">
+            <input type="password" id="currentAdminPassword" required autocomplete="current-password" style="width: 100%; padding: 10px 42px 10px 12px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box;" />
+            <button type="button" class="pwToggleBtn" data-pw-toggle="currentAdminPassword" aria-label="Show current password" aria-pressed="false" title="Show password"></button>
+          </div>
         </div>
         <div class="formGroup" style="margin-bottom: 16px;">
           <label style="display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 6px;">New Password</label>
-          <input type="password" id="newAdminPassword" required minlength="8" placeholder="At least 8 characters" autocomplete="new-password" style="width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box;" />
+          <div class="pwInputWrap">
+            <input type="password" id="newAdminPassword" required minlength="8" placeholder="At least 8 characters" autocomplete="new-password" style="width: 100%; padding: 10px 42px 10px 12px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box;" />
+            <button type="button" class="pwToggleBtn" data-pw-toggle="newAdminPassword" aria-label="Show new password" aria-pressed="false" title="Show password"></button>
+          </div>
         </div>
         <div class="formGroup" style="margin-bottom: 24px;">
           <label style="display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 6px;">Confirm New Password</label>
-          <input type="password" id="confirmAdminPassword" required minlength="8" placeholder="Re-enter new password" autocomplete="new-password" style="width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box;" />
+          <div class="pwInputWrap">
+            <input type="password" id="confirmAdminPassword" required minlength="8" placeholder="Re-enter new password" autocomplete="new-password" style="width: 100%; padding: 10px 42px 10px 12px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box;" />
+            <button type="button" class="pwToggleBtn" data-pw-toggle="confirmAdminPassword" aria-label="Show confirm new password" aria-pressed="false" title="Show password"></button>
+          </div>
         </div>
         <div style="display: flex; justify-content: flex-end; gap: 10px;">
           <button type="button" id="btnCancelChangePassword" style="padding: 10px 18px; background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; border-radius: 6px; font-weight: 600; cursor: pointer;">Cancel</button>
@@ -1444,7 +1456,7 @@
   </div>
 
   <script src="js/admin.service.js?v=20261130v1"></script>
-  <script src="js/admin.ui.js?v=20261211v5"></script>
-  <script src="js/admin.js?v=20261211v3"></script>
+  <script src="js/admin.ui.js?v=20261211v7"></script>
+  <script src="js/admin.js?v=20261211v4"></script>
 </body>
 </html>

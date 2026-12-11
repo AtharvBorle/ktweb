@@ -40,6 +40,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Dynamic Universal /initiatives/:slug Template Handler
   if (path.includes('/initiatives/')) {
     const slug = path.split('/initiatives/')[1].replace(/\/index\.html$/, '').replace(/\/$/, '');
+    if (slug && !document.querySelector('.efEiml')) {
+      window.location.replace(`/initiatives/?category=${encodeURIComponent(slug)}`);
+      return;
+    }
     window.uiRenderers.renderDynamicInitiativePage(slug, data);
   } else {
     // Dynamic Subpage Intro Header Text (for legacy subpages if directly loaded)
