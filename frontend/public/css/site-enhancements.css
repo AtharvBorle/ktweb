@@ -5804,20 +5804,65 @@ section.sc-iUeHef {
   #bengaluru .sliderWrapper {
     max-width: 100% !important;
     width: 100% !important;
+    overflow: visible !important;
     margin: 0 0 clamp(32px, 3.05vw, 56px) 0 !important;
-    padding: 12px clamp(16px, 1.6vw, 32px) clamp(32px, 3.05vw, 56px) !important;
+    padding: 12px 0 clamp(32px, 3.05vw, 56px) !important;
+  }
+
+  .jKBbUA .cointainer .sliderWrapper .slick-slider,
+  .initiativesSection .sliderWrapper .slick-slider,
+  #bengaluru .sliderWrapper .slick-slider {
+    overflow: visible !important;
+    position: relative !important;
+  }
+
+  .jKBbUA .cointainer .sliderWrapper .slick-list,
+  .initiativesSection .sliderWrapper .slick-list,
+  #bengaluru .sliderWrapper .slick-list {
+    padding: 10px 0 18px !important;
+    scroll-snap-type: x mandatory !important;
   }
 
   .jKBbUA .cointainer .sliderWrapper .slick-track,
   .initiativesSection .sliderWrapper .slick-track {
-    gap: clamp(18px, 1.75vw, 32px) !important;
+    --init-gap: clamp(18px, 1.75vw, 28px);
+    width: 100% !important;
+    gap: var(--init-gap) !important;
+    align-items: stretch !important;
+    padding: 4px 0 !important;
   }
 
   .jKBbUA .cointainer .sliderWrapper .sliderItem,
   .initiativesSection .sliderWrapper .sliderItem {
-    width: clamp(272px, 23.8vw, 448px) !important;
-    max-width: clamp(272px, 23.8vw, 448px) !important;
+    flex: 0 0 calc((100% - (2 * var(--init-gap))) / 3) !important;
+    width: calc((100% - (2 * var(--init-gap))) / 3) !important;
+    max-width: none !important;
+    scroll-snap-align: start !important;
+    border: 1px solid rgba(15, 23, 42, 0.06) !important;
     padding: clamp(13px, 1.11vw, 21px) !important;
+  }
+
+  .sc-dIEoRj .sliderWrapper .slick-arrow,
+  .jKBbUA .cointainer .sliderWrapper .slick-arrow,
+  .initiativesSection .sliderWrapper .slick-arrow,
+  #bengaluru .sliderWrapper .slick-arrow {
+    top: 50% !important;
+  }
+
+  .sc-dIEoRj .sliderWrapper .slick-arrow.slick-prev,
+  .jKBbUA .cointainer .sliderWrapper .slick-arrow.slick-prev,
+  .initiativesSection .sliderWrapper .slick-arrow.slick-prev,
+  #bengaluru .sliderWrapper .slick-arrow.slick-prev {
+    left: clamp(-60px, -4.1vw, -48px) !important;
+    right: auto !important;
+  }
+
+  .sc-dIEoRj .sliderWrapper .slick-arrow.slick-next,
+  .jKBbUA .cointainer .sliderWrapper .slick-arrow.slick-next,
+  .initiativesSection .sliderWrapper .slick-arrow.slick-next,
+  #bengaluru .sliderWrapper .slick-arrow.slick-next {
+    left: auto !important;
+    right: clamp(-60px, -4.1vw, -48px) !important;
   }
 
   .jKBbUA .cointainer .sliderWrapper .sliderItem img,
@@ -6179,5 +6224,78 @@ section.sc-iUeHef {
     max-width: 100% !important;
   }
 }
+
+/* Tablet (769px-1125px) Explore Initiatives Slider: clean card alignment & arrows outside cards */
+@media screen and (min-width: 769px) and (max-width: 1125px) {
+  .jKBbUA .cointainer .sliderWrapper,
+  .initiativesSection .sliderWrapper,
+  #bengaluru .sliderWrapper {
+    overflow: visible !important;
+    padding: 12px 52px clamp(28px, 3vw, 44px) !important;
+  }
+
+  .jKBbUA .cointainer .sliderWrapper .slick-slider,
+  .initiativesSection .sliderWrapper .slick-slider,
+  #bengaluru .sliderWrapper .slick-slider {
+    overflow: visible !important;
+    position: relative !important;
+  }
+
+  .jKBbUA .cointainer .sliderWrapper .slick-list,
+  .initiativesSection .sliderWrapper .slick-list,
+  #bengaluru .sliderWrapper .slick-list {
+    padding: 10px 0 16px !important;
+    scroll-snap-type: x mandatory !important;
+  }
+
+  .jKBbUA .cointainer .sliderWrapper .slick-track,
+  .initiativesSection .sliderWrapper .slick-track {
+    --init-gap: clamp(16px, 2vw, 24px);
+    width: 100% !important;
+    gap: var(--init-gap) !important;
+    align-items: stretch !important;
+  }
+
+  .jKBbUA .cointainer .sliderWrapper .sliderItem,
+  .initiativesSection .sliderWrapper .sliderItem {
+    flex: 0 0 calc((100% - var(--init-gap)) / 2) !important;
+    width: calc((100% - var(--init-gap)) / 2) !important;
+    max-width: none !important;
+    scroll-snap-align: start !important;
+    border: 1px solid rgba(15, 23, 42, 0.06) !important;
+  }
+
+  .sc-dIEoRj .sliderWrapper .slick-arrow,
+  .jKBbUA .cointainer .sliderWrapper .slick-arrow,
+  .initiativesSection .sliderWrapper .slick-arrow,
+  #bengaluru .sliderWrapper .slick-arrow {
+    top: 50% !important;
+  }
+
+  .sc-dIEoRj .sliderWrapper .slick-arrow.slick-prev,
+  .jKBbUA .cointainer .sliderWrapper .slick-arrow.slick-prev,
+  .initiativesSection .sliderWrapper .slick-arrow.slick-prev,
+  #bengaluru .sliderWrapper .slick-arrow.slick-prev {
+    left: -52px !important;
+    right: auto !important;
+  }
+
+  .sc-dIEoRj .sliderWrapper .slick-arrow.slick-next,
+  .jKBbUA .cointainer .sliderWrapper .slick-arrow.slick-next,
+  .initiativesSection .sliderWrapper .slick-arrow.slick-next,
+  #bengaluru .sliderWrapper .slick-arrow.slick-next {
+    left: auto !important;
+    right: -52px !important;
+  }
+}
+
+@media screen and (min-width: 1025px) and (max-width: 1125px) {
+  .jKBbUA .cointainer .sliderWrapper .sliderItem,
+  .initiativesSection .sliderWrapper .sliderItem {
+    flex: 0 0 calc((100% - (2 * var(--init-gap))) / 3) !important;
+    width: calc((100% - (2 * var(--init-gap))) / 3) !important;
+  }
+}
+
 
 

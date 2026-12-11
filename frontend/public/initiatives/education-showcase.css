@@ -460,7 +460,7 @@
 /* Keep vertical hero category title & card height consistent across short and long labels (Blogs, Sports, Constituency, Corporation) */
 @media screen and (min-width: 769px) {
   .efEiml {
-    min-height: clamp(300px, 24vw, 355px) !important;
+    min-height: clamp(360px, 28vw, 430px) !important;
   }
 
   .efEiml .featured {
@@ -474,6 +474,16 @@
     font-size: clamp(36px, 3.6vw, 54px);
     line-height: 1.05;
     white-space: nowrap;
+  }
+
+  .efEiml .featured span.kt-vertical-ultra-short {
+    letter-spacing: clamp(20px, 2.2vw, 34px) !important;
+    padding-top: clamp(10px, 1.1vw, 17px);
+  }
+
+  .efEiml .featured span.kt-vertical-short {
+    letter-spacing: clamp(10px, 1vw, 16px) !important;
+    padding-top: clamp(5px, 0.5vw, 8px);
   }
 
   .efEiml .mediaSplit {
