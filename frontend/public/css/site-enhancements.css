@@ -4367,7 +4367,15 @@ footer {
 }
 
 .jKBbUA .cointainer .bjymWrapper .bjymLeft .leftBottom .content p:after,
-.jKBbUA .cointainer .bjymWrapper .bjymRight .content p:after,
+.jKBbUA .cointainer .bjymWrapper .bjymRight .content p:after {
+  box-sizing: content-box !important;
+  height: 4px !important;
+  padding: 0 !important;
+  background: #ffffff !important;
+  border-top: 3px solid #F4821E !important;
+  border-bottom: 2px solid #212121 !important;
+}
+
 .cLNFnR .container .right .content p:after,
 .hJzSZn .container .top:after,
 .etlfrS .container .top:after {
@@ -4603,8 +4611,24 @@ footer {
 /* 3. Key Issues Section (.dnnknw) — Smooth Typography & Aligned Slider Arrows */
 .dnnknw .left h2,
 .sc-hOayVG .left h2 {
+  position: relative !important;
+  padding-top: clamp(20px, 2vw, 28px) !important;
   font-size: clamp(24px, 3.2vw, 44px) !important;
   line-height: 1.18 !important;
+}
+
+.dnnknw .left h2::before,
+.sc-hOayVG .left h2::before {
+  content: "" !important;
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 4px !important;
+  background: #ffffff !important;
+  border-top: 3px solid #F4821E !important;
+  border-bottom: 2px solid #212121 !important;
+  box-sizing: content-box !important;
 }
 
 .dnnknw .right strong,
@@ -4636,15 +4660,28 @@ footer {
 
 .dnnknw .right .slick-arrow,
 .sc-hOayVG .right .slick-arrow {
+  width: 80px !important;
+  height: 36px !important;
   top: auto !important;
   bottom: 0 !important;
   margin: 0 !important;
+  padding: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.dnnknw .right .slick-arrow::before,
+.sc-hOayVG .right .slick-arrow::before {
+  display: none !important;
+  content: none !important;
 }
 
 .dnnknw .right .slick-prev,
 .sc-hOayVG .right .slick-prev {
   left: 0 !important;
   transform: scale(-1) !important;
+  transform-origin: center center !important;
 }
 
 .dnnknw .right .slick-next,
@@ -4656,12 +4693,12 @@ footer {
 @media screen and (max-width: 768px) {
   .dnnknw,
   .sc-hOayVG {
-    padding: 24px 0 18px !important;
+    padding: 24px 0 34px !important;
   }
 
   .dnnknw .container,
   .sc-hOayVG .container {
-    gap: 20px !important;
+    gap: 16px !important;
     padding: 0 16px !important;
   }
 
@@ -4673,23 +4710,52 @@ footer {
     max-width: 100% !important;
   }
 
-  .dnnknw .right .imgWrap.mobile,
-  .sc-hOayVG .right .imgWrap.mobile {
-    display: flex !important;
-    justify-content: center !important;
-    min-height: 0 !important;
-    max-width: 100% !important;
-    padding: 24px 0 6px !important;
+  .dnnknw .left h2,
+  .sc-hOayVG .left h2 {
+    padding-top: 22px !important;
   }
 
-  .dnnknw .right .imgWrap.mobile img,
-  .sc-hOayVG .right .imgWrap.mobile img {
+  .dnnknw .left .imgWrap.desktop,
+  .sc-hOayVG .left .imgWrap.desktop {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    min-height: 0 !important;
+    max-width: 100% !important;
+    margin-top: 18px !important;
+    padding: 4px 0 !important;
+  }
+
+  .dnnknw .left .imgWrap.desktop img,
+  .sc-hOayVG .left .imgWrap.desktop img {
     padding-left: 0 !important;
     position: relative !important;
     right: auto !important;
-    max-width: min(100%, 400px) !important;
+    max-width: min(100%, 360px) !important;
     width: 100% !important;
     height: auto !important;
+    display: block !important;
+  }
+
+  .dnnknw .right .imgWrap.mobile,
+  .sc-hOayVG .right .imgWrap.mobile {
+    display: none !important;
+  }
+
+  .dnnknw .right strong,
+  .sc-hOayVG .right strong {
+    padding-top: 22px !important;
+    margin: 8px 0 16px !important;
+  }
+
+  .dnnknw .right strong:after,
+  .sc-hOayVG .right strong:after {
+    top: 0 !important;
+  }
+
+  .dnnknw .right .slick-slider,
+  .sc-hOayVG .right .slick-slider {
+    padding-bottom: 50px !important;
   }
 }
 

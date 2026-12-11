@@ -647,19 +647,19 @@ class AdminUIManager {
     // 3. Organization Form
     if (data.organization || data.settings) {
       const org = data.organization || {};
-      const s = data.settings || {};
-      this.setVal('orgSectionTitle', org.sectionTitle || s.bjymSectionTitle);
-      this.setVal('orgMainDesc', org.mainDesc || s.bjymMainDesc);
-      const img = org.mainImage || s.bjymMainImage || '';
+      const pick = (key) => (Object.prototype.hasOwnProperty.call(org, key) && org[key] !== undefined && org[key] !== null ? org[key] : '');
+      this.setVal('orgSectionTitle', pick('sectionTitle'));
+      this.setVal('orgMainDesc', pick('mainDesc'));
+      const img = pick('mainImage');
       this.setVal('orgMainImgPath', img);
       this.setPreview('orgMainImgPreview', img);
 
-      this.setVal('orgCard1Title', org.card1Title || s.bjymCard1Title);
-      this.setVal('orgCard1Desc', org.card1Desc || s.bjymCard1Desc);
-      this.setVal('orgCard2Title', org.card2Title || s.bjymCard2Title);
-      this.setVal('orgCard2Desc', org.card2Desc || s.bjymCard2Desc);
-      this.setVal('orgCard3Title', org.card3Title || s.bjymCard3Title);
-      this.setVal('orgCard3Desc', org.card3Desc || s.bjymCard3Desc);
+      this.setVal('orgCard1Title', pick('card1Title'));
+      this.setVal('orgCard1Desc', pick('card1Desc'));
+      this.setVal('orgCard2Title', pick('card2Title'));
+      this.setVal('orgCard2Desc', pick('card2Desc'));
+      this.setVal('orgCard3Title', pick('card3Title'));
+      this.setVal('orgCard3Desc', pick('card3Desc'));
     }
   }
   populateTables(data) {
