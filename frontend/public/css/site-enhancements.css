@@ -1267,7 +1267,7 @@ a.reportButton .textWrapper .btn-text {
     align-items: stretch !important;
     gap: 18px !important;
     padding-left: 10px !important;
-    padding-bottom: 44px !important;
+    padding-bottom: 24px !important;
     width: 100% !important;
     box-sizing: border-box !important;
   }
@@ -1418,7 +1418,7 @@ a.reportButton .textWrapper .btn-text {
 @media screen and (min-width: 769px) and (max-width: 1100px) {
   .dnnknw,
   .sc-hOayVG {
-    padding: 56px 0 48px !important;
+    padding: 32px 0 22px !important;
   }
 
   .dnnknw .container,
@@ -1511,7 +1511,7 @@ a.reportButton .textWrapper .btn-text {
 @media screen and (min-width: 769px) and (max-width: 1125px) {
   .dQDszw,
   #press-coverage {
-    padding: 48px 0 56px !important;
+    padding: 26px 0 38px !important;
   }
 
   .dQDszw .container .leaderContainer,
@@ -1521,7 +1521,7 @@ a.reportButton .textWrapper .btn-text {
     align-items: flex-start !important;
     justify-content: space-between !important;
     gap: clamp(20px, 3vw, 40px) !important;
-    margin-top: 36px !important;
+    margin-top: 24px !important;
   }
 
   .dQDszw .container .leaderContainer .left,
@@ -4345,9 +4345,27 @@ footer {
   box-sizing: border-box;
 }
 
-/* Keep decorative dual-line saffron/black textures crisp across all widths */
+/* Keep decorative dual-line saffron/black textures crisp with open inner gap across all widths */
 .dIzsqs .left .leaderWrap h1:after,
 .dnnknw .right strong:after,
+.sc-hOayVG .right strong:after {
+  box-sizing: content-box !important;
+  height: 4px !important;
+  padding: 0 !important;
+  border-top: 3px solid #F4821E !important;
+  border-bottom: 2px solid #212121 !important;
+}
+
+.dIzsqs .left .leaderWrap h1:after {
+  background: #f5f5f5 !important;
+}
+
+.dnnknw .right strong:after,
+.sc-hOayVG .right strong:after {
+  background: #ffffff !important;
+  top: -20px !important;
+}
+
 .jKBbUA .cointainer .bjymWrapper .bjymLeft .leftBottom .content p:after,
 .jKBbUA .cointainer .bjymWrapper .bjymRight .content p:after,
 .cLNFnR .container .right .content p:after,
@@ -4459,7 +4477,7 @@ footer {
 
   .jHGDop .dIzsqs {
     padding-left: 0 !important;
-    padding-bottom: 28px !important;
+    padding-bottom: 18px !important;
     gap: 0 !important;
   }
 
@@ -4601,19 +4619,19 @@ footer {
 
 .dnnknw .right .slick-slider,
 .sc-hOayVG .right .slick-slider {
-  padding-bottom: 52px !important;
+  padding-bottom: clamp(40px, 3.3vw, 56px) !important;
 }
 
 .dnnknw .right .slick-slide p,
 .sc-hOayVG .right .slick-slide p {
   font-size: clamp(15px, 1.45vw, 18px) !important;
   line-height: 1.55 !important;
-  margin-bottom: 18px !important;
+  margin-bottom: 16px !important;
 }
 
 .dnnknw .right .slick-slide p:last-child,
 .sc-hOayVG .right .slick-slide p:last-child {
-  margin-bottom: 20px !important;
+  margin-bottom: 12px !important;
 }
 
 .dnnknw .right .slick-arrow,
@@ -4638,7 +4656,7 @@ footer {
 @media screen and (max-width: 768px) {
   .dnnknw,
   .sc-hOayVG {
-    padding: 36px 0 28px !important;
+    padding: 24px 0 18px !important;
   }
 
   .dnnknw .container,
@@ -4713,7 +4731,7 @@ footer {
 @media screen and (max-width: 768px) {
   .dQDszw,
   #press-coverage {
-    padding: 36px 0 48px !important;
+    padding: 24px 0 34px !important;
   }
 
   .dQDszw .container,
@@ -4723,8 +4741,8 @@ footer {
 
   .dQDszw .container .leaderContainer,
   #press-coverage .leaderContainer {
-    margin-top: 28px !important;
-    gap: 24px !important;
+    margin-top: 20px !important;
+    gap: 20px !important;
   }
 
   .dQDszw .container .leaderContainer .right,
@@ -4770,7 +4788,7 @@ footer {
   line-height: 1.55 !important;
 }
 
-@media screen and (min-width: 769px) and (max-width: 1180px) {
+@media screen and (min-width: 769px) and (max-width: 1200px) {
   .jKBbUA .cointainer .bjymWrapper,
   #bjym.bjymWrapper {
     gap: clamp(18px, 3vw, 44px) !important;
@@ -4787,13 +4805,18 @@ footer {
 
   .jKBbUA .cointainer .bjymWrapper .bjymLeft .leftTop,
   #bjym .bjymLeft .leftTop {
-    max-width: clamp(230px, 33vw, 440px) !important;
-    margin-bottom: clamp(40px, 5.5vw, 84px) !important;
+    max-width: clamp(360px, 52vw, 620px) !important;
+    margin-bottom: clamp(36px, 5vw, 76px) !important;
+  }
+
+  .jKBbUA .cointainer .bjymWrapper .bjymLeft .leftTop p,
+  #bjym .bjymLeft .leftTop p {
+    max-width: clamp(230px, 31vw, 410px) !important;
   }
 
   .jKBbUA .cointainer .bjymWrapper .bjymLeft .leftTop h2,
   #bjym .bjymLeft .leftTop h2 {
-    font-size: clamp(26px, 3.1vw, 40px) !important;
+    font-size: clamp(20px, 2.35vw, 32px) !important;
     line-height: 1.15 !important;
     margin-bottom: 18px !important;
   }
@@ -5227,7 +5250,7 @@ section.sc-iUeHef {
   background-repeat: no-repeat !important;
 }
 
-@media screen and (min-width: 769px) and (max-width: 1180px) {
+@media screen and (min-width: 769px) and (max-width: 1200px) {
   .dmmQpj,
   .fUTiHf,
   .kfwrMj,
@@ -5395,7 +5418,7 @@ section.sc-iUeHef {
     align-items: flex-end !important;
     width: 100% !important;
     padding-left: clamp(18px, 3.12vw, 60px) !important;
-    padding-bottom: clamp(48px, 5.2vw, 96px) !important;
+    padding-bottom: clamp(18px, 2.1vw, 36px) !important;
     gap: clamp(24px, 2.78vw, 54px) !important;
     justify-content: space-between !important;
     box-sizing: border-box !important;
@@ -5451,11 +5474,11 @@ section.sc-iUeHef {
   .dIzsqs .left .leaderWrap h1 {
     font-size: clamp(26px, 2.36vw, 44px) !important;
     line-height: 1.16 !important;
-    margin-bottom: clamp(44px, 4.2vw, 78px) !important;
+    margin-bottom: clamp(40px, 3.6vw, 66px) !important;
   }
 
   .dIzsqs .left .leaderWrap h1:after {
-    bottom: clamp(-24px, -2vw, -36px) !important;
+    bottom: clamp(-24px, -2vw, -32px) !important;
   }
 
   .dIzsqs .left .leaderWrap > p {
@@ -5482,9 +5505,9 @@ section.sc-iUeHef {
     flex: 0 0 clamp(320px, 27.8vw, 520px) !important;
     max-width: clamp(320px, 27.8vw, 520px) !important;
     width: 100% !important;
-    min-height: clamp(410px, 37.5vw, 700px) !important;
+    min-height: clamp(390px, 35.8vw, 665px) !important;
     align-self: flex-end !important;
-    padding-bottom: clamp(18px, 2.08vw, 38px) !important;
+    padding-bottom: clamp(14px, 1.5vw, 28px) !important;
     margin: 0 !important;
   }
 
@@ -5557,10 +5580,10 @@ section.sc-iUeHef {
     padding-right: 0 !important;
   }
 
-  /* Key Issues (.dnnknw): proportional columns, typography & controls */
+  /* Key Issues (.dnnknw): proportional columns, typography & tight vertical rhythm */
   .dnnknw,
   .sc-hOayVG {
-    padding: clamp(56px, 5.5vw, 104px) 0 clamp(44px, 4.2vw, 78px) !important;
+    padding: clamp(28px, 2.8vw, 52px) 0 clamp(14px, 1.6vw, 28px) !important;
   }
 
   .dnnknw .container,
@@ -5582,7 +5605,10 @@ section.sc-iUeHef {
 
   .dnnknw .left .imgWrap,
   .sc-hOayVG .left .imgWrap {
-    min-height: clamp(340px, 33vw, 620px) !important;
+    display: flex !important;
+    align-items: flex-end !important;
+    min-height: 0 !important;
+    margin-top: clamp(14px, 1.6vw, 28px) !important;
     max-width: 100% !important;
   }
 
@@ -5595,26 +5621,26 @@ section.sc-iUeHef {
   .dnnknw .right strong,
   .sc-hOayVG .right strong {
     font-size: clamp(17.5px, 1.46vw, 27px) !important;
-    margin: clamp(24px, 2.4vw, 44px) 0 !important;
+    margin: clamp(18px, 1.8vw, 32px) 0 !important;
   }
 
   .dnnknw .right .slick-slide p,
   .sc-hOayVG .right .slick-slide p {
     font-size: clamp(15px, 1.25vw, 23px) !important;
     line-height: 1.52 !important;
-    margin-bottom: clamp(18px, 1.8vw, 32px) !important;
+    margin-bottom: clamp(14px, 1.4vw, 26px) !important;
   }
 
-  /* Meet Kunal (#press-coverage): proportional image + text */
+  /* Meet Kunal (#press-coverage): proportional image + text with tight top divider band */
   .dQDszw,
   #press-coverage {
-    padding: clamp(44px, 4.16vw, 78px) 0 !important;
+    padding: clamp(22px, 2.2vw, 42px) 0 clamp(32px, 3.2vw, 58px) !important;
   }
 
   .dQDszw .container .leaderContainer,
   #press-coverage .leaderContainer {
     gap: clamp(28px, 3.5vw, 66px) !important;
-    margin-top: clamp(40px, 4.16vw, 76px) !important;
+    margin-top: clamp(22px, 2.2vw, 42px) !important;
   }
 
   .dQDszw .container .leaderContainer .left,
@@ -5677,7 +5703,7 @@ section.sc-iUeHef {
     font-size: clamp(14px, 1.11vw, 21px) !important;
     line-height: 1.52 !important;
     margin-left: 0 !important;
-    max-width: clamp(330px, 28.5vw, 520px) !important;
+    max-width: clamp(460px, 42vw, 760px) !important;
   }
 
   .jKBbUA .cointainer .sliderWrapper,
@@ -5734,13 +5760,13 @@ section.sc-iUeHef {
 
   .jKBbUA .cointainer .bjymWrapper .bjymLeft .leftTop,
   #bjym .bjymLeft .leftTop {
-    max-width: clamp(390px, 33.3vw, 630px) !important;
-    margin-bottom: clamp(64px, 6.2vw, 118px) !important;
+    max-width: clamp(540px, 50vw, 940px) !important;
+    margin-bottom: clamp(44px, 4.6vw, 86px) !important;
   }
 
   .jKBbUA .cointainer .bjymWrapper .bjymLeft .leftTop h2,
   #bjym .bjymLeft .leftTop h2 {
-    font-size: clamp(32px, 3.05vw, 56px) !important;
+    font-size: clamp(30px, 2.85vw, 52px) !important;
     line-height: 1.15 !important;
   }
 
@@ -5984,11 +6010,11 @@ section.sc-iUeHef {
   border-bottom: 2px solid #212121 !important;
 }
 
-/* Initiatives Header (#bengaluru > h2 & .up): Full-Width Top Divider Line + Compact Title & Subtitle */
+/* Initiatives Header (#bengaluru > h2 & .up): Full-Width Top Divider Line + Compact 2-Line Title & Subtitle */
 .jKBbUA > .cointainer,
 #bengaluru {
   position: relative !important;
-  padding-top: clamp(28px, 2.9vw, 50px) !important;
+  padding-top: clamp(20px, 2.1vw, 36px) !important;
 }
 
 .jKBbUA > .cointainer::before,
@@ -6008,23 +6034,23 @@ section.sc-iUeHef {
 .jKBbUA > .cointainer > h2,
 #bengaluru > h2,
 .initiativesSection > .cointainer > h2 {
-  max-width: clamp(390px, 33.3vw, 630px) !important;
+  max-width: clamp(540px, 52vw, 960px) !important;
   padding-bottom: 0 !important;
-  margin-bottom: clamp(14px, 1.4vw, 24px) !important;
+  margin-bottom: clamp(10px, 1vw, 18px) !important;
 }
 
 .jKBbUA > .cointainer > .up,
 #bengaluru > .up,
 .initiativesSection > .cointainer > .up {
   display: block !important;
-  margin-bottom: clamp(24px, 2.4vw, 42px) !important;
+  margin-bottom: clamp(14px, 1.4vw, 24px) !important;
 }
 
 .jKBbUA > .cointainer > .up p,
 #bengaluru > .up p,
 .initiativesSection > .cointainer > .up p {
   margin-left: 0 !important;
-  max-width: clamp(330px, 28.5vw, 520px) !important;
+  max-width: clamp(460px, 42vw, 760px) !important;
 }
 
 @media screen and (max-width: 768px) {
