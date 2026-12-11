@@ -1096,6 +1096,29 @@ class UIRenderers {
       };
 
       const slideBy = (direction) => {
+        const cardEls = Array.from(track.querySelectorAll('.sliderItem'));
+        if (cardEls.length > 0 && window.innerWidth > 768) {
+          const trackLeft = cardEls[0].offsetLeft;
+          const offsets = cardEls.map(c => Math.max(0, c.offsetLeft - trackLeft));
+          const maxScroll = Math.max(0, list.scrollWidth - list.clientWidth);
+          let nearestIdx = 0;
+          let bestDist = Infinity;
+          offsets.forEach((off, idx) => {
+            const dist = Math.abs(list.scrollLeft - off);
+            if (dist < bestDist) {
+              bestDist = dist;
+              nearestIdx = idx;
+            }
+          });
+          const targetIdx = Math.max(0, Math.min(offsets.length - 1, nearestIdx + direction));
+          const targetLeft = Math.min(maxScroll, offsets[targetIdx]);
+          if (typeof list.scrollTo === 'function') {
+            list.scrollTo({ left: targetLeft, behavior: 'smooth' });
+          } else {
+            list.scrollLeft = targetLeft;
+          }
+          return;
+        }
         const step = getStep() * direction;
         if (typeof list.scrollBy === 'function') {
           list.scrollBy({ left: step, behavior: 'smooth' });

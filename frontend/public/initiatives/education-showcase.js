@@ -1120,10 +1120,15 @@
     if (!categoryConfig || isSyncingHero) return;
     isSyncingHero = true;
     try {
-      var verticalLabel = (categoryConfig.verticalLabel || categoryConfig.heading).toUpperCase();
+      var verticalLabel = (categoryConfig.verticalLabel || categoryConfig.heading).toUpperCase().trim();
       var featuredSpan = document.querySelector('.efEiml .featured span');
-      if (featuredSpan && featuredSpan.textContent !== verticalLabel) {
-        featuredSpan.textContent = verticalLabel;
+      if (featuredSpan) {
+        if (featuredSpan.textContent !== verticalLabel) {
+          featuredSpan.textContent = verticalLabel;
+        }
+        var len = verticalLabel.replace(/\s+/g, '').length;
+        featuredSpan.classList.toggle('kt-vertical-ultra-short', len > 0 && len <= 6);
+        featuredSpan.classList.toggle('kt-vertical-short', len >= 7 && len <= 8);
       }
 
       var titleLink = document.querySelector('.efEiml .content > a');
