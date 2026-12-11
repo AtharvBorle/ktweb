@@ -30,8 +30,8 @@
     "parliamentZeroHour": "12",
     "projectsPageTitle": "Constituency Projects & Development in Kasba Peth",
     "projectsIntroText": "Key infrastructure, healthcare, education, and accessibility projects launched in Kasba Peth:",
-    "blogPageTitle": "Blog, Press Releases & Media Coverage",
-    "blogIntroText": "Stay updated with the latest news, speeches, and initiatives from the Office of Kunal Tilak:",
+    "blogPageTitle": "Blogs & Articles",
+    "blogIntroText": "Stay updated with the latest news, speeches, and initiatives from the Office of Kunal Tilak.  \nExplore updates on ongoing efforts, public engagements, and important developments across Pune.  \nDiscover the vision, priorities, and commitment towards building a better and more inclusive city.",
     "keyHighlightsHeading": "Nurturing Civilizational Roots, Building Modern Infrastructure, Empowering the Needy, Shaping Ideas for the Future",
     "keyHighlightsImage": "/uploads/08ac4fab-063f-4cdd-9b05-662dbc4dfba4_1787811729870_402112.png",
     "meetKunalSectionTitle": "MEET KUNAL",
@@ -64,7 +64,14 @@
     "constituencyIntroText": "Grounded in daily grassroots listening across Kasba Peth, Pune, Kunal Tilak’s Constituency Initiatives tackle core neighborhood priorities—from flood-resilient stormwater drains and equitable drinking water to barrier-free accessibility, heritage conservation, completed homes, and youth employment",
     "corporationPageTitle": "Corporation Initiatives",
     "corporationPageSubtitle": "CORPORATION",
-    "corporationIntroText": "Inside the Pune Municipal Corporation (PMC), Kunal Tilak champions participatory ward budgeting, accountable civic engineering, zero-waste sanitation, stronger municipal dispensaries and schools, and seamless urban mobility for a cleaner, future-ready Pune."
+    "corporationIntroText": "Inside the Pune Municipal Corporation (PMC), Kunal Tilak champions participatory ward budgeting, accountable civic engineering, zero-waste sanitation, stronger municipal dispensaries and schools, and seamless urban mobility for a cleaner, future-ready Pune.",
+    "blogPageSubtitle": "BLOGS",
+    "blogSelectedIds": [
+      "1",
+      "30",
+      "16",
+      "26"
+    ]
   },
   "hero": {
     "id": 1,

@@ -2268,7 +2268,7 @@ class UIRenderers {
       <div>
         <ul>
           <li><a href="/index.html">HOME</a></li>
-          <li><a href="/initiatives/initiative/">BLOG</a></li>
+          <li><a href="/blogs/">BLOG</a></li>
           <li><a href="/index.html#reportCardId">REPORTS</a></li>
           <li><a href="/index.html#videos">GALLERY</a></li>
           ${hasPillars ? `<li><a href="/index.html#myBlog">INITIATIVES</a></li>` : ''}
@@ -3026,7 +3026,7 @@ class UIRenderers {
           <li><a href="/constituency-projects/index.html">Constituency Initiatives</a></li>
           <li><a href="/policy-and-parliamentary-work/index.html">In Corporation</a></li>
           <li><a href="/index.html#bjym">BJYM Youth Wing</a></li>
-          <li><a href="/initiatives/initiative/">Blog & Press</a></li>
+          <li><a href="/blogs/">Blog & Press</a></li>
           <li><a href="/index.html#videos">Gallery</a></li>
           <li><a href="https://dev.office.kunaltilak.com/track" class="kt-track-link" target="_blank" rel="noopener noreferrer">Track Complaint<span class="kt-track-arrow" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 268.832 268.832"><path d="M265.17 125.577l-80-80c-4.88-4.88-12.796-4.88-17.677 0-4.882 4.882-4.882 12.796 0 17.678l58.66 58.66H12.5c-6.903 0-12.5 5.598-12.5 12.5 0 6.903 5.597 12.5 12.5 12.5h213.654l-58.66 58.662c-4.88 4.882-4.88 12.796 0 17.678 2.44 2.44 5.64 3.66 8.84 3.66s6.398-1.22 8.84-3.66l79.997-80c4.883-4.882 4.883-12.796 0-17.678z"/></svg></span></a></li>
           <li><a href="#contact-me" style="color:#F4821E; font-weight:600;">Contact Me &rarr;</a></li>
@@ -3045,7 +3045,7 @@ class UIRenderers {
         'parliament': '/policy-and-parliamentary-work/index.html',
         'corporation': '/policy-and-parliamentary-work/index.html',
         'bjym': '/index.html#bjym',
-        'blog': '/initiatives/initiative/',
+        'blog': '/blogs/',
         'gallery': '/index.html#videos'
       };
 

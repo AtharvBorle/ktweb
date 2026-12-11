@@ -4608,22 +4608,20 @@ footer {
   }
 }
 
-/* 3. Key Issues Section (.dnnknw) — Smooth Typography & Aligned Slider Arrows */
-.dnnknw .left h2,
-.sc-hOayVG .left h2 {
+/* 3. Key Issues Section (.dnnknw) — Smooth Typography, Full-Width Top Divider & Aligned Slider Arrows */
+.dnnknw .container,
+.sc-hOayVG .container {
   position: relative !important;
-  padding-top: clamp(20px, 2vw, 28px) !important;
-  font-size: clamp(24px, 3.2vw, 44px) !important;
-  line-height: 1.18 !important;
+  padding-top: clamp(24px, 2.4vw, 36px) !important;
 }
 
-.dnnknw .left h2::before,
-.sc-hOayVG .left h2::before {
+.dnnknw .container::before,
+.sc-hOayVG .container::before {
   content: "" !important;
   position: absolute !important;
   top: 0 !important;
-  left: 0 !important;
-  width: 100% !important;
+  left: 20px !important;
+  right: 20px !important;
   height: 4px !important;
   background: #ffffff !important;
   border-top: 3px solid #F4821E !important;
@@ -4631,9 +4629,37 @@ footer {
   box-sizing: content-box !important;
 }
 
+@media screen and (min-width: 1126px) {
+  .dnnknw .container::before,
+  .sc-hOayVG .container::before {
+    left: clamp(20px, 2.22vw, 44px) !important;
+    right: clamp(20px, 2.22vw, 44px) !important;
+  }
+}
+
+.dnnknw .left h2,
+.sc-hOayVG .left h2 {
+  padding-top: 0 !important;
+  font-size: clamp(24px, 3.2vw, 44px) !important;
+  line-height: 1.18 !important;
+}
+
 .dnnknw .right strong,
 .sc-hOayVG .right strong {
   font-size: clamp(18px, 1.8vw, 21px) !important;
+}
+
+@media screen and (min-width: 769px) {
+  .dnnknw .right strong,
+  .sc-hOayVG .right strong {
+    margin: 2px 0 clamp(18px, 1.8vw, 28px) !important;
+  }
+
+  .dnnknw .right strong:after,
+  .sc-hOayVG .right strong:after {
+    display: none !important;
+    content: none !important;
+  }
 }
 
 .dnnknw .right strong:after,
@@ -4699,7 +4725,13 @@ footer {
   .dnnknw .container,
   .sc-hOayVG .container {
     gap: 16px !important;
-    padding: 0 16px !important;
+    padding: 24px 16px 0 !important;
+  }
+
+  .dnnknw .container::before,
+  .sc-hOayVG .container::before {
+    left: 16px !important;
+    right: 16px !important;
   }
 
   .dnnknw .left,
@@ -4708,11 +4740,6 @@ footer {
   .sc-hOayVG .right {
     width: 100% !important;
     max-width: 100% !important;
-  }
-
-  .dnnknw .left h2,
-  .sc-hOayVG .left h2 {
-    padding-top: 22px !important;
   }
 
   .dnnknw .left .imgWrap.desktop,
@@ -5687,7 +5714,7 @@ section.sc-iUeHef {
   .dnnknw .right strong,
   .sc-hOayVG .right strong {
     font-size: clamp(17.5px, 1.46vw, 27px) !important;
-    margin: clamp(18px, 1.8vw, 32px) 0 !important;
+    margin: 2px 0 clamp(18px, 1.8vw, 28px) !important;
   }
 
   .dnnknw .right .slick-slide p,

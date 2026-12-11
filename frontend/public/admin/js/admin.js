@@ -1219,11 +1219,101 @@ function setupFormSubmissions() {
     });
   }
 
+  // Shared Read-Only/Edit-Lock Hero Settings Manager (Constituency, Corporation & Blogs Pages)
+  function initHeroLockManager(cfg) {
+    const { prefix, capPrefix, label, settingsKeys, defaultSubtitle } = cfg;
+    const heroForm = document.getElementById(`${prefix}HeroForm`);
+    if (!heroForm) return;
+
+    const titleIn = document.getElementById(`${prefix}HeroTitleInput`);
+    const subIn = document.getElementById(`${prefix}HeroSubtitleInput`);
+    const introIn = document.getElementById(`${prefix}HeroIntroInput`);
+    const lockBadge = document.getElementById(`${prefix}HeroLockBadge`);
+    const editBtn = document.getElementById(`btnEdit${capPrefix}Hero`);
+    const saveBtn = document.getElementById(`btnSave${capPrefix}Hero`);
+    const cancelBtn = document.getElementById(`btnCancel${capPrefix}Hero`);
+    const heroStatusEl = document.getElementById(`${prefix}HeroStatusMsg`);
+
+    let snapshot = { title: '', subtitle: '', intro: '' };
+
+    function setHeroLocked(locked) {
+      if (window.adminUI && window.adminUI.heroEditState) {
+        window.adminUI.heroEditState[prefix] = !locked;
+      }
+      heroForm.classList.toggle('is-locked', locked);
+      [titleIn, subIn, introIn].forEach(el => {
+        if (el) el.disabled = locked;
+      });
+      if (lockBadge) lockBadge.innerText = locked ? 'Locked' : 'Editing';
+      if (editBtn) editBtn.style.display = locked ? 'inline-flex' : 'none';
+      if (saveBtn) saveBtn.style.display = locked ? 'none' : 'inline-flex';
+      if (cancelBtn) cancelBtn.style.display = locked ? 'none' : 'inline-flex';
+    }
+
+    setHeroLocked(true);
+
+    if (editBtn) {
+      editBtn.addEventListener('click', () => {
+        snapshot = {
+          title: titleIn ? titleIn.value : '',
+          subtitle: subIn ? subIn.value : '',
+          intro: introIn ? introIn.value : ''
+        };
+        if (heroStatusEl) heroStatusEl.style.display = 'none';
+        setHeroLocked(false);
+        if (titleIn) titleIn.focus();
+      });
+    }
+
+    if (cancelBtn) {
+      cancelBtn.addEventListener('click', () => {
+        if (titleIn) titleIn.value = snapshot.title;
+        if (subIn) subIn.value = snapshot.subtitle;
+        if (introIn) introIn.value = snapshot.intro;
+        setHeroLocked(true);
+      });
+    }
+
+    heroForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (window.adminUI && window.adminUI.heroEditState && !window.adminUI.heroEditState[prefix]) {
+        return;
+      }
+      const heroTitle = window.adminUI.getVal(`${prefix}HeroTitleInput`);
+      const heroSubtitle = (window.adminUI.getVal(`${prefix}HeroSubtitleInput`) || defaultSubtitle || prefix).toUpperCase();
+      const heroIntro = window.adminUI.getVal(`${prefix}HeroIntroInput`);
+      if (!heroTitle || !heroIntro) {
+        alert('Please enter both Hero Title and Hero Intro Paragraph.');
+        return;
+      }
+      const payload = {};
+      payload[settingsKeys.title] = heroTitle;
+      payload[settingsKeys.subtitle] = heroSubtitle;
+      payload[settingsKeys.intro] = heroIntro;
+
+      if (saveBtn) saveBtn.disabled = true;
+      const res = await window.adminService.updateSettings(payload);
+      if (saveBtn) saveBtn.disabled = false;
+
+      if (res && res.success) {
+        setHeroLocked(true);
+        if (heroStatusEl) {
+          heroStatusEl.innerText = `${label} Hero Banner settings updated cleanly!`;
+          heroStatusEl.style.display = 'block';
+          setTimeout(() => { heroStatusEl.style.display = 'none'; }, 3500);
+        }
+        await refreshAdminData();
+      } else {
+        alert((res && res.message) || 'Error saving hero settings');
+      }
+    });
+  }
+
   // Separate Standalone Showcase Page Managers (Constituency Initiatives Page & Corporation Initiatives Page)
   function initStandaloneShowcaseManager(cfg) {
     const { sectorKey, prefix, capPrefix, label, settingsKeys } = cfg;
-    const heroForm = document.getElementById(`${prefix}HeroForm`);
-    const heroStatusEl = document.getElementById(`${prefix}HeroStatusMsg`);
+    initHeroLockManager({ prefix, capPrefix, label, settingsKeys, defaultSubtitle: sectorKey });
+
     const topicForm = document.getElementById(`${prefix}TopicForm`);
     const headingEl = document.getElementById(`${prefix}FormHeading`);
     const submitBtn = document.getElementById(`btnSave${capPrefix}Item`);
@@ -1278,35 +1368,6 @@ function setupFormSubmissions() {
       const t = document.getElementById(`${prefix}ItemTitle`);
       if (t) t.focus();
     });
-
-    if (heroForm) {
-      heroForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const heroTitle = window.adminUI.getVal(`${prefix}HeroTitleInput`);
-        const heroSubtitle = (window.adminUI.getVal(`${prefix}HeroSubtitleInput`) || sectorKey).toUpperCase();
-        const heroIntro = window.adminUI.getVal(`${prefix}HeroIntroInput`);
-        if (!heroTitle || !heroIntro) {
-          alert('Please enter both Hero Title and Hero Intro Paragraph.');
-          return;
-        }
-        const payload = {};
-        payload[settingsKeys.title] = heroTitle;
-        payload[settingsKeys.subtitle] = heroSubtitle;
-        payload[settingsKeys.intro] = heroIntro;
-
-        const res = await window.adminService.updateSettings(payload);
-        if (res && res.success) {
-          if (heroStatusEl) {
-            heroStatusEl.innerText = `${label} Hero Banner settings updated cleanly!`;
-            heroStatusEl.style.display = 'block';
-            setTimeout(() => { heroStatusEl.style.display = 'none'; }, 3500);
-          }
-          await refreshAdminData();
-        } else {
-          alert((res && res.message) || 'Error saving hero settings');
-        }
-      });
-    }
 
     if (photoUploadIn) {
       photoUploadIn.addEventListener('change', async (e) => {
@@ -1520,6 +1581,139 @@ function setupFormSubmissions() {
     label: 'Corporation',
     settingsKeys: { title: 'corporationPageTitle', subtitle: 'corporationPageSubtitle', intro: 'corporationIntroText' }
   });
+
+  // Blogs Pages Manager (/blogs/)
+  function initBlogsPagesManager() {
+    initHeroLockManager({
+      prefix: 'blog',
+      capPrefix: 'Blog',
+      label: 'Blogs Page',
+      settingsKeys: { title: 'blogPageTitle', subtitle: 'blogPageSubtitle', intro: 'blogIntroText' },
+      defaultSubtitle: 'BLOGS'
+    });
+
+    const card = document.getElementById('blogSelectionCard');
+    const lockBadge = document.getElementById('blogSelectionLockBadge');
+    const editBtn = document.getElementById('btnEditBlogSelection');
+    const saveBtn = document.getElementById('btnSaveBlogSelection');
+    const cancelBtn = document.getElementById('btnCancelBlogSelection');
+    const selectAllBtn = document.getElementById('btnBlogSelectAllShown');
+    const deselectAllBtn = document.getElementById('btnBlogDeselectAllShown');
+    const filterBar = document.getElementById('blogCategoryFilterBar');
+    const searchIn = document.getElementById('blogSearchInput');
+    const tbody = document.getElementById('blogSelectorTableBody');
+    const statusEl = document.getElementById('blogSelectionStatusMsg');
+
+    let snapshotIds = new Set();
+
+    function refreshSelectorTable() {
+      const items = (window.adminUI.currentData && window.adminUI.currentData.sectorInitiatives) || [];
+      window.adminUI.renderBlogSelectorTable(items);
+    }
+
+    function setSelectionLocked(locked) {
+      window.adminUI.blogSelectionEditing = !locked;
+      if (card) card.classList.toggle('is-locked', locked);
+      if (lockBadge) lockBadge.innerText = locked ? 'Locked' : 'Editing';
+      if (editBtn) editBtn.style.display = locked ? 'inline-flex' : 'none';
+      if (saveBtn) saveBtn.style.display = locked ? 'none' : 'inline-flex';
+      if (cancelBtn) cancelBtn.style.display = locked ? 'none' : 'inline-flex';
+      if (selectAllBtn) selectAllBtn.disabled = locked;
+      if (deselectAllBtn) deselectAllBtn.disabled = locked;
+      refreshSelectorTable();
+    }
+
+    setSelectionLocked(true);
+
+    if (editBtn) {
+      editBtn.addEventListener('click', () => {
+        snapshotIds = new Set(Array.from(window.adminUI.draftBlogSelectedIds || []));
+        if (statusEl) statusEl.style.display = 'none';
+        setSelectionLocked(false);
+      });
+    }
+
+    if (cancelBtn) {
+      cancelBtn.addEventListener('click', () => {
+        window.adminUI.draftBlogSelectedIds = new Set(Array.from(snapshotIds));
+        setSelectionLocked(true);
+      });
+    }
+
+    if (saveBtn) {
+      saveBtn.addEventListener('click', async () => {
+        const selectedArr = Array.from(window.adminUI.draftBlogSelectedIds || []);
+        saveBtn.disabled = true;
+        const res = await window.adminService.updateSettings({ blogSelectedIds: selectedArr });
+        saveBtn.disabled = false;
+        if (res && res.success) {
+          setSelectionLocked(true);
+          if (statusEl) {
+            statusEl.innerText = `Saved ${selectedArr.length} article${selectedArr.length === 1 ? '' : 's'} to display on live /blogs/ page!`;
+            statusEl.style.display = 'block';
+            setTimeout(() => { statusEl.style.display = 'none'; }, 4000);
+          }
+          await refreshAdminData();
+        } else {
+          alert((res && res.message) || 'Error saving blog page articles selection');
+        }
+      });
+    }
+
+    if (filterBar) {
+      filterBar.addEventListener('click', (e) => {
+        const pill = e.target.closest('.sectorFilterPill[data-blog-filter]');
+        if (!pill) return;
+        const nextFilter = pill.getAttribute('data-blog-filter') || 'all';
+        window.adminUI.activeBlogFilter = nextFilter;
+        filterBar.querySelectorAll('.sectorFilterPill[data-blog-filter]').forEach(p => {
+          p.classList.toggle('active', p === pill);
+        });
+        refreshSelectorTable();
+      });
+    }
+
+    if (searchIn) {
+      searchIn.addEventListener('input', () => {
+        window.adminUI.blogSearchQuery = searchIn.value || '';
+        refreshSelectorTable();
+      });
+    }
+
+    if (tbody) {
+      tbody.addEventListener('change', (e) => {
+        const cb = e.target.closest('.blogCheckInput[data-blog-select-id]');
+        if (!cb || !window.adminUI.blogSelectionEditing) return;
+        const idStr = String(cb.getAttribute('data-blog-select-id'));
+        if (!window.adminUI.draftBlogSelectedIds) {
+          window.adminUI.draftBlogSelectedIds = new Set();
+        }
+        if (cb.checked) window.adminUI.draftBlogSelectedIds.add(idStr);
+        else window.adminUI.draftBlogSelectedIds.delete(idStr);
+        refreshSelectorTable();
+      });
+    }
+
+    function applyBulkToShown(shouldSelect) {
+      if (!window.adminUI.blogSelectionEditing) return;
+      const items = (window.adminUI.currentData && window.adminUI.currentData.sectorInitiatives) || [];
+      const shown = window.adminUI.getFilteredBlogCandidateItems(items);
+      if (!window.adminUI.draftBlogSelectedIds) {
+        window.adminUI.draftBlogSelectedIds = new Set();
+      }
+      shown.forEach(item => {
+        const idStr = String(item.id);
+        if (shouldSelect) window.adminUI.draftBlogSelectedIds.add(idStr);
+        else window.adminUI.draftBlogSelectedIds.delete(idStr);
+      });
+      refreshSelectorTable();
+    }
+
+    if (selectAllBtn) selectAllBtn.addEventListener('click', () => applyBulkToShown(true));
+    if (deselectAllBtn) deselectAllBtn.addEventListener('click', () => applyBulkToShown(false));
+  }
+
+  initBlogsPagesManager();
 
   // Report Card Form
   const reportCardForm = document.getElementById('reportCardForm');
