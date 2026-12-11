@@ -27,6 +27,16 @@
     return String(val || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
   }
 
+  function normalizeCmsSector(sector) {
+    var s = String(sector || '').trim().toLowerCase();
+    if (s === 'initiative') return 'initiatives';
+    if (s === 'constituency-projects' || s === 'constituency initiatives') return 'constituency';
+    if (s === 'policy-and-parliamentary-work' || s === 'corporation initiatives' || s === 'in corporation') return 'corporation';
+    return s;
+  }
+
+  var latestCmsData = null;
+
   function titleFromSlug(slug) {
     return String(slug || '').split('-').filter(Boolean).map(function (w) {
       return w.charAt(0).toUpperCase() + w.slice(1);
@@ -1057,7 +1067,7 @@
   ];
 
   function getOtherCategories() {
-    var data = window.uiRenderers && window.uiRenderers.state && window.uiRenderers.state.data;
+    var data = latestCmsData || (window.uiRenderers && window.uiRenderers.state && window.uiRenderers.state.data);
     var pillars = data && Array.isArray(data.initiativePillars) ? data.initiativePillars : null;
     if (pillars && pillars.length) {
       var mapped = pillars
@@ -1224,14 +1234,6 @@
       return src;
     }
 
-    function normalizeCmsSector(sector) {
-      var s = String(sector || '').trim().toLowerCase();
-      if (s === 'initiative') return 'initiatives';
-      if (s === 'constituency-projects' || s === 'constituency initiatives') return 'constituency';
-      if (s === 'policy-and-parliamentary-work' || s === 'corporation initiatives' || s === 'in corporation') return 'corporation';
-      return s;
-    }
-
     function normalizeCmsVideo(rawVideo) {
       if (!rawVideo || typeof rawVideo !== 'object') return null;
       var embedUrl = String(rawVideo.embedUrl || '').trim();
@@ -1299,6 +1301,7 @@
 
     function applyCmsData(cmsData) {
       if (!cmsData || typeof cmsData !== 'object') return false;
+      latestCmsData = cmsData;
       var changed = false;
 
       if (IS_STANDALONE_SECTION && cmsData.settings && typeof cmsData.settings === 'object') {
