@@ -70,6 +70,14 @@ class ContentService {
       }
       sanitized.contactPhone = phone;
     }
+    if (Object.prototype.hasOwnProperty.call(sanitized, 'blogSelectedIds')) {
+      sanitized.blogSelectedIds = Array.isArray(sanitized.blogSelectedIds)
+        ? Array.from(new Set(sanitized.blogSelectedIds.map(id => String(id).trim()).filter(Boolean)))
+        : [];
+    }
+    if (typeof sanitized.blogPageSubtitle === 'string') {
+      sanitized.blogPageSubtitle = sanitized.blogPageSubtitle.trim().toUpperCase();
+    }
     const updated = dataRepo.updateSettings(sanitized);
     if (typeof sanitized.shortBio === 'string' && sanitized.shortBio.trim() !== '') {
       dataRepo.updateHero({ heroBio: sanitized.shortBio.trim() });

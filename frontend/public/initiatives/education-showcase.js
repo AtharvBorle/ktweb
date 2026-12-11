@@ -18,7 +18,9 @@
     '/initiatives/initiative': 'initiatives',
     '/initiatives/initiatives': 'initiatives',
     '/constituency-projects': 'constituency',
-    '/policy-and-parliamentary-work': 'corporation'
+    '/policy-and-parliamentary-work': 'corporation',
+    '/blogs': 'blogs',
+    '/blog': 'blogs'
   };
 
   var activeCategoryKey = ROUTE_MAP[rawPath];
@@ -26,7 +28,7 @@
     return;
   }
 
-  var IS_STANDALONE_SECTION = activeCategoryKey === 'constituency' || activeCategoryKey === 'corporation';
+  var IS_STANDALONE_SECTION = activeCategoryKey === 'constituency' || activeCategoryKey === 'corporation' || activeCategoryKey === 'blogs';
 
   var HOUR_MS = 3600 * 1000;
   var DAY_MS = 24 * HOUR_MS;
@@ -1011,6 +1013,14 @@
           ]
         }
       ]
+    },
+
+    blogs: {
+      heading: 'Blogs & Articles',
+      verticalLabel: 'BLOGS',
+      docTitle: 'Blogs & Articles | Kunal Tilak',
+      heroIntro: 'Explore thoughtful articles, grassroots field notes, policy perspectives, and timely updates from the Office of Kunal Tilak across Kasba Peth and Pune. Covering citizen welfare, youth leadership, education, healthcare, urban infrastructure, and transparent municipal governance, these stories document community-driven action and ongoing public initiatives.',
+      items: []
     }
   };
 
@@ -1213,9 +1223,31 @@
             })
         : [];
 
+      var rawSectorKey = normalizeCmsSector(raw.sector);
+      var rawSubCat = String(raw.category || raw.issue || 'Initiative').trim();
+      var sectorLabelMap = {
+        education: 'Education',
+        health: 'Health',
+        sports: 'Sports',
+        leadership: 'Leadership',
+        politics: 'Politics',
+        initiatives: 'Initiatives',
+        constituency: 'Constituency',
+        corporation: 'Corporation'
+      };
+      var displayCategory = rawSubCat;
+      if (activeCategoryKey === 'blogs') {
+        var catPrefix = sectorLabelMap[rawSectorKey] || '';
+        if (catPrefix && rawSubCat && rawSubCat.toLowerCase() !== catPrefix.toLowerCase()) {
+          displayCategory = catPrefix + ' \u2022 ' + rawSubCat;
+        } else if (catPrefix) {
+          displayCategory = catPrefix;
+        }
+      }
+
       return {
         id: String(raw.id),
-        category: String(raw.category || raw.issue || 'Initiative').trim(),
+        category: displayCategory,
         subtitle: String(raw.subtitle || '').trim(),
         title: String(raw.title || '').trim(),
         publishedAt: raw.publishedAt ? Number(raw.publishedAt) : NOW,
@@ -1261,6 +1293,20 @@
             categoryConfig.heroIntro = String(s.corporationIntroText).trim();
             heroUpdated = true;
           }
+        } else if (activeCategoryKey === 'blogs') {
+          if (s.blogPageTitle && String(s.blogPageTitle).trim() !== categoryConfig.heading) {
+            categoryConfig.heading = String(s.blogPageTitle).trim();
+            categoryConfig.docTitle = categoryConfig.heading + ' | Kunal Tilak';
+            heroUpdated = true;
+          }
+          if (s.blogPageSubtitle && String(s.blogPageSubtitle).trim() !== categoryConfig.verticalLabel) {
+            categoryConfig.verticalLabel = String(s.blogPageSubtitle).trim().toUpperCase();
+            heroUpdated = true;
+          }
+          if (s.blogIntroText && String(s.blogIntroText).trim() !== categoryConfig.heroIntro) {
+            categoryConfig.heroIntro = String(s.blogIntroText).trim();
+            heroUpdated = true;
+          }
         }
         if (heroUpdated) {
           syncHeroBanner(categoryConfig);
@@ -1282,11 +1328,30 @@
       }
 
       if (Array.isArray(cmsData.sectorInitiatives)) {
-        var matchedItems = cmsData.sectorInitiatives
-          .filter(function (item) {
-            return normalizeCmsSector(item.sector) === activeCategoryKey;
-          })
-          .map(mapCmsSectorItem);
+        var matchedItems;
+        if (activeCategoryKey === 'blogs') {
+          var blogSettings = (cmsData.settings && typeof cmsData.settings === 'object') ? cmsData.settings : {};
+          if (Array.isArray(blogSettings.blogSelectedIds)) {
+            var allowedSet = new Set(blogSettings.blogSelectedIds.map(function (id) { return String(id).trim(); }).filter(Boolean));
+            matchedItems = cmsData.sectorInitiatives
+              .filter(function (item) {
+                return allowedSet.has(String(item.id));
+              })
+              .map(mapCmsSectorItem);
+          } else {
+            matchedItems = cmsData.sectorInitiatives
+              .filter(function (item) {
+                return normalizeCmsSector(item.sector) === 'initiatives';
+              })
+              .map(mapCmsSectorItem);
+          }
+        } else {
+          matchedItems = cmsData.sectorInitiatives
+            .filter(function (item) {
+              return normalizeCmsSector(item.sector) === activeCategoryKey;
+            })
+            .map(mapCmsSectorItem);
+        }
 
         var fingerprint = JSON.stringify(matchedItems);
         if (fingerprint !== lastCmsFingerprint) {

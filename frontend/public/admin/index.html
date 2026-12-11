@@ -7,7 +7,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png?v=20261127v1" />
   <link rel="shortcut icon" href="/favicon.ico?v=20261127v1" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261127v1" />
-  <link rel="stylesheet" href="css/admin.css?v=20261210v1" />
+  <link rel="stylesheet" href="css/admin.css?v=20261211v2" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400;700&family=IBM+Plex+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
@@ -49,9 +49,10 @@
         <li><a href="#" class="navTab" data-tab="hero">Hero Banner & Graphics</a></li>
         <li><a href="#" class="navTab" data-tab="highlights">Key Highlights & Issues</a></li>
         <li><a href="#" class="navTab" data-tab="meet">Meet Kunal Biography</a></li>
-        <li><a href="#" class="navTab" data-tab="initiatives">Constituency Initiatives</a></li>
+        <li><a href="#" class="navTab" data-tab="initiatives">Manage Categories</a></li>
         <li><a href="#" class="navTab" data-tab="constituency-page">Constituency Initiatives Page</a></li>
         <li><a href="#" class="navTab" data-tab="corporation-page">Corporation Initiatives Page</a></li>
+        <li><a href="#" class="navTab" data-tab="blogs-page">Blogs Pages Manager</a></li>
         <li><a href="#" class="navTab" data-tab="sectors">Blog Categories (6 Pages)</a></li>
 
         <li><a href="#" class="navTab" data-tab="org">BJYM & Organization</a></li>
@@ -131,7 +132,7 @@
               <button class="btnSubmit navTabTrigger" data-tab="sectors">Manage Blog Categories</button>
               <button class="btnSubmit navTabTrigger" data-tab="general">Edit Header & Logos</button>
               <button class="btnSubmit navTabTrigger" data-tab="hero">Edit Hero Cutout & PDF</button>
-              <button class="btnSubmit navTabTrigger" data-tab="initiatives">Add / Edit Initiative</button>
+              <button class="btnSubmit navTabTrigger" data-tab="initiatives">Manage Categories</button>
               <button class="btnSubmit navTabTrigger" data-tab="gallery">Manage Gallery</button>
               <button class="btnSubmit navTabTrigger" data-tab="email" style="background: #1e293b;">Contact Form Email</button>
             </div>
@@ -539,13 +540,13 @@
           </div>
         </section>
 
-        <!-- TAB 6: Initiatives -->
+        <!-- TAB 6: Manage Categories -->
         <section class="tabSection" id="tab-initiatives">
           <!-- Sector Initiatives & Sub-Page Intros -->
           <div class="cardBox" style="border-top: 4px solid #F4821E; margin-bottom: 30px;">
-            <h3>Sector Initiatives (Homepage &amp; Sub-Page Intros)</h3>
+            <h3>Manage Categories (Homepage &amp; Sub-Page Intros)</h3>
             <p style="color: #64748b; font-size: 14px; margin-bottom: 20px;">
-              Manage the sector initiative cards displayed on the Home Page and their dedicated Sub-Page header introductions. Add as many initiatives as needed.
+              Manage the category cards displayed on the Home Page and their dedicated Sub-Page header introductions. Add as many categories as needed.
             </p>
             <form id="initiativePillarForm">
               <input type="hidden" id="pillarId" />
@@ -740,24 +741,31 @@
               <a href="/policy-and-parliamentary-work/" target="_blank" class="sectorViewLiveBtn">View Live Corporation Page &rarr;</a>
             </div>
 
-            <form id="corpHeroForm" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; margin-top: 14px;">
+            <form id="corpHeroForm" class="heroSettingsForm is-locked">
               <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px;">
-                <strong style="font-size: 14px; color: #1e293b;">Corporation Initiatives — Hero Banner Settings</strong>
-                <button type="submit" class="btn-sm btn-outline" style="background: #fff7ed; color: #c2410c; border-color: #fdba74;">Save Hero Settings</button>
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                  <strong style="font-size: 14px; color: #1e293b;">Corporation Initiatives — Hero Banner Settings</strong>
+                  <span id="corpHeroLockBadge" class="heroLockBadge">Locked</span>
+                </div>
+                <div class="heroActionBtns">
+                  <button type="button" id="btnEditCorpHero" class="btn-sm btn-outline btnHeroEdit">Edit</button>
+                  <button type="submit" id="btnSaveCorpHero" class="btnSubmit btnHeroSave" style="display: none;">Save Hero Settings</button>
+                  <button type="button" id="btnCancelCorpHero" class="btn-sm btnHeroCancel" style="display: none;">Cancel</button>
+                </div>
               </div>
               <div class="formGrid" style="margin-bottom: 10px;">
                 <div class="formGroup" style="margin-bottom: 0;">
                   <label style="font-size: 12px; font-weight: 600; color: #334155;">Page Hero Title</label>
-                  <input type="text" id="corpHeroTitleInput" required placeholder="Corporation Initiatives" />
+                  <input type="text" id="corpHeroTitleInput" required disabled placeholder="Corporation Initiatives" />
                 </div>
                 <div class="formGroup" style="margin-bottom: 0;">
                   <label style="font-size: 12px; font-weight: 600; color: #334155;">Hero Vertical Subtitle / Label</label>
-                  <input type="text" id="corpHeroSubtitleInput" required placeholder="CORPORATION" />
+                  <input type="text" id="corpHeroSubtitleInput" required disabled placeholder="CORPORATION" />
                 </div>
               </div>
               <div class="formGroup" style="margin-bottom: 0;">
                 <label style="font-size: 12px; font-weight: 600; color: #334155;">Hero Banner Intro Paragraph</label>
-                <textarea id="corpHeroIntroInput" rows="2" required placeholder="Hero banner intro paragraph displayed below the title..."></textarea>
+                <textarea id="corpHeroIntroInput" rows="2" required disabled placeholder="Hero banner intro paragraph displayed below the title..."></textarea>
               </div>
               <div id="corpHeroStatusMsg" class="sectorInlineSuccess" style="display: none; margin-top: 10px;"></div>
             </form>
@@ -877,24 +885,31 @@
               <a href="/constituency-projects/" target="_blank" class="sectorViewLiveBtn">View Live Constituency Page &rarr;</a>
             </div>
 
-            <form id="constHeroForm" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; margin-top: 14px;">
+            <form id="constHeroForm" class="heroSettingsForm is-locked">
               <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px;">
-                <strong style="font-size: 14px; color: #1e293b;">Constituency Initiatives — Hero Banner Settings</strong>
-                <button type="submit" class="btn-sm btn-outline" style="background: #fff7ed; color: #c2410c; border-color: #fdba74;">Save Hero Settings</button>
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                  <strong style="font-size: 14px; color: #1e293b;">Constituency Initiatives — Hero Banner Settings</strong>
+                  <span id="constHeroLockBadge" class="heroLockBadge">Locked</span>
+                </div>
+                <div class="heroActionBtns">
+                  <button type="button" id="btnEditConstHero" class="btn-sm btn-outline btnHeroEdit">Edit</button>
+                  <button type="submit" id="btnSaveConstHero" class="btnSubmit btnHeroSave" style="display: none;">Save Hero Settings</button>
+                  <button type="button" id="btnCancelConstHero" class="btn-sm btnHeroCancel" style="display: none;">Cancel</button>
+                </div>
               </div>
               <div class="formGrid" style="margin-bottom: 10px;">
                 <div class="formGroup" style="margin-bottom: 0;">
                   <label style="font-size: 12px; font-weight: 600; color: #334155;">Page Hero Title</label>
-                  <input type="text" id="constHeroTitleInput" required placeholder="Constituency Initiatives" />
+                  <input type="text" id="constHeroTitleInput" required disabled placeholder="Constituency Initiatives" />
                 </div>
                 <div class="formGroup" style="margin-bottom: 0;">
                   <label style="font-size: 12px; font-weight: 600; color: #334155;">Hero Vertical Subtitle / Label</label>
-                  <input type="text" id="constHeroSubtitleInput" required placeholder="CONSTITUENCY" />
+                  <input type="text" id="constHeroSubtitleInput" required disabled placeholder="CONSTITUENCY" />
                 </div>
               </div>
               <div class="formGroup" style="margin-bottom: 0;">
                 <label style="font-size: 12px; font-weight: 600; color: #334155;">Hero Banner Intro Paragraph</label>
-                <textarea id="constHeroIntroInput" rows="2" required placeholder="Hero banner intro paragraph displayed below the title..."></textarea>
+                <textarea id="constHeroIntroInput" rows="2" required disabled placeholder="Hero banner intro paragraph displayed below the title..."></textarea>
               </div>
               <div id="constHeroStatusMsg" class="sectorInlineSuccess" style="display: none; margin-top: 10px;"></div>
             </form>
@@ -997,6 +1012,103 @@
                 </tr>
               </thead>
               <tbody id="constTopicsTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 12B: Blogs Pages Manager (/blogs/) -->
+        <section class="tabSection" id="tab-blogs-page">
+          <div class="cardBox" style="border-top: 4px solid #F4821E;">
+            <div class="sectorManagerHeader">
+              <div>
+                <h3 style="margin-bottom: 4px;">Blogs Pages Manager</h3>
+                <p style="color: #64748b; font-size: 14px; margin: 0;">
+                  Manage hero banner settings and select which articles across categories appear on the live user Blogs page (/blogs/).
+                </p>
+              </div>
+              <a href="/blogs/" target="_blank" class="sectorViewLiveBtn">View Live Blogs Page &rarr;</a>
+            </div>
+
+            <form id="blogHeroForm" class="heroSettingsForm is-locked">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px;">
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                  <strong style="font-size: 14px; color: #1e293b;">Blogs Page — Hero Banner Settings</strong>
+                  <span id="blogHeroLockBadge" class="heroLockBadge">Locked</span>
+                </div>
+                <div class="heroActionBtns">
+                  <button type="button" id="btnEditBlogHero" class="btn-sm btn-outline btnHeroEdit">Edit</button>
+                  <button type="submit" id="btnSaveBlogHero" class="btnSubmit btnHeroSave" style="display: none;">Save Hero Settings</button>
+                  <button type="button" id="btnCancelBlogHero" class="btn-sm btnHeroCancel" style="display: none;">Cancel</button>
+                </div>
+              </div>
+              <div class="formGrid" style="margin-bottom: 10px;">
+                <div class="formGroup" style="margin-bottom: 0;">
+                  <label style="font-size: 12px; font-weight: 600; color: #334155;">Page Hero Title</label>
+                  <input type="text" id="blogHeroTitleInput" required disabled placeholder="Blogs &amp; Articles" />
+                </div>
+                <div class="formGroup" style="margin-bottom: 0;">
+                  <label style="font-size: 12px; font-weight: 600; color: #334155;">Hero Vertical Subtitle / Label</label>
+                  <input type="text" id="blogHeroSubtitleInput" required disabled placeholder="BLOGS" />
+                </div>
+              </div>
+              <div class="formGroup" style="margin-bottom: 0;">
+                <label style="font-size: 12px; font-weight: 600; color: #334155;">Hero Banner Intro Paragraph</label>
+                <textarea id="blogHeroIntroInput" rows="2" required disabled placeholder="Hero banner intro paragraph displayed below the title..."></textarea>
+              </div>
+              <div id="blogHeroStatusMsg" class="sectorInlineSuccess" style="display: none; margin-top: 10px;"></div>
+            </form>
+          </div>
+
+          <div class="cardBox blogSelectorCard is-locked" id="blogSelectionCard" style="border-top: 4px solid #0f172a;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+              <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <h3 style="margin: 0;">Select Articles &amp; Categories for Live Blogs Page</h3>
+                <span id="blogSelectionLockBadge" class="heroLockBadge">Locked</span>
+                <span id="blogSelectedCountBadge" style="font-size: 13px; color: #c2410c; background: #fff7ed; border: 1px solid #fdba74; padding: 3px 10px; border-radius: 999px; font-weight: 700;">0 selected</span>
+              </div>
+              <div class="heroActionBtns">
+                <button type="button" id="btnEditBlogSelection" class="btn-sm btn-outline btnHeroEdit">Edit Selection</button>
+                <button type="button" id="btnSaveBlogSelection" class="btnSubmit btnHeroSave" style="display: none;">Save Blogs Selection</button>
+                <button type="button" id="btnCancelBlogSelection" class="btn-sm btnHeroCancel" style="display: none;">Cancel</button>
+              </div>
+            </div>
+            <p style="color: #64748b; font-size: 13px; margin: 8px 0 0 0;">
+              Click <strong>Edit Selection</strong>, then check individual articles or filter by a category (such as <em>Initiatives</em>, <em>Education</em>, <em>Health</em>, <em>Constituency</em>, or <em>Corporation</em>) and use <strong>Select All Shown</strong> to publish that category to <code>/blogs/</code>.
+            </p>
+
+            <div class="sectorFilterBar" id="blogCategoryFilterBar" style="margin-top: 14px;">
+              <button type="button" class="sectorFilterPill active" data-blog-filter="all">All Categories <span class="sectorPillCount" id="blogFilterCount-all">0</span></button>
+              <button type="button" class="sectorFilterPill" data-blog-filter="selected">Selected Only <span class="sectorPillCount" id="blogFilterCount-selected">0</span></button>
+              <button type="button" class="sectorFilterPill" data-blog-filter="initiatives">Initiatives <span class="sectorPillCount" id="blogFilterCount-initiatives">0</span></button>
+              <button type="button" class="sectorFilterPill" data-blog-filter="education">Education <span class="sectorPillCount" id="blogFilterCount-education">0</span></button>
+              <button type="button" class="sectorFilterPill" data-blog-filter="health">Health <span class="sectorPillCount" id="blogFilterCount-health">0</span></button>
+              <button type="button" class="sectorFilterPill" data-blog-filter="sports">Sports <span class="sectorPillCount" id="blogFilterCount-sports">0</span></button>
+              <button type="button" class="sectorFilterPill" data-blog-filter="leadership">Leadership <span class="sectorPillCount" id="blogFilterCount-leadership">0</span></button>
+              <button type="button" class="sectorFilterPill" data-blog-filter="politics">Politics <span class="sectorPillCount" id="blogFilterCount-politics">0</span></button>
+              <button type="button" class="sectorFilterPill" data-blog-filter="constituency">Constituency <span class="sectorPillCount" id="blogFilterCount-constituency">0</span></button>
+              <button type="button" class="sectorFilterPill" data-blog-filter="corporation">Corporation <span class="sectorPillCount" id="blogFilterCount-corporation">0</span></button>
+            </div>
+
+            <div class="blogSelectorToolbar">
+              <input type="search" id="blogSearchInput" class="blogSearchInput" placeholder="Search articles by title, tag, or category..." />
+              <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <button type="button" id="btnBlogSelectAllShown" class="btn-sm btn-outline" disabled>Select All Shown</button>
+                <button type="button" id="btnBlogDeselectAllShown" class="btn-sm btnHeroCancel" disabled>Deselect All Shown</button>
+              </div>
+            </div>
+
+            <div id="blogSelectionStatusMsg" class="sectorInlineSuccess" style="display: none; margin-top: 12px;"></div>
+
+            <table class="adminTable" style="margin-top: 14px;">
+              <thead>
+                <tr>
+                  <th style="width: 90px;">Show</th>
+                  <th style="width: 145px;">Category</th>
+                  <th style="width: 150px;">Media</th>
+                  <th>Article Title &amp; Preview</th>
+                </tr>
+              </thead>
+              <tbody id="blogSelectorTableBody"></tbody>
             </table>
           </div>
         </section>
@@ -1332,7 +1444,7 @@
   </div>
 
   <script src="js/admin.service.js?v=20261130v1"></script>
-  <script src="js/admin.ui.js?v=20261210v3"></script>
-  <script src="js/admin.js?v=20261210v2"></script>
+  <script src="js/admin.ui.js?v=20261211v5"></script>
+  <script src="js/admin.js?v=20261211v3"></script>
 </body>
 </html>

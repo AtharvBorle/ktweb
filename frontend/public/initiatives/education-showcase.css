@@ -457,11 +457,32 @@
   }
 }
 
-/* Keep vertical hero category title legible across all word lengths */
+/* Keep vertical hero category title & card height consistent across short and long labels (Blogs, Sports, Constituency, Corporation) */
 @media screen and (min-width: 769px) {
+  .efEiml {
+    min-height: clamp(300px, 24vw, 355px) !important;
+  }
+
+  .efEiml .featured {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
   .efEiml .featured span {
     font-size: clamp(36px, 3.6vw, 54px);
     line-height: 1.05;
     white-space: nowrap;
+  }
+
+  .efEiml .mediaSplit {
+    align-items: center;
+  }
+}
+
+@media screen and (min-width: 769px) and (max-width: 1200px) {
+  .dmmQpj {
+    min-height: clamp(540px, 56vw, 760px) !important;
   }
 }

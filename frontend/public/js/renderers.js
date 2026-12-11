@@ -558,19 +558,27 @@ class UIRenderers {
   renderOrganizationSection(organization, settings) {
     const s = settings || {};
     const org = organization || {};
+    const pickOrgValue = (key, fallbackKey) => {
+      if (Object.prototype.hasOwnProperty.call(org, key) && org[key] !== undefined && org[key] !== null) {
+        return org[key];
+      }
+      return fallbackKey ? s[fallbackKey] : '';
+    };
 
+    const sectionTitle = pickOrgValue('sectionTitle', 'bjymSectionTitle');
     const bjymH2 = document.querySelectorAll('.bjymLeft .leftTop h2, #bjym h2');
     bjymH2.forEach(h2 => {
-      if (org.sectionTitle || s.bjymSectionTitle) h2.innerText = org.sectionTitle || s.bjymSectionTitle;
+      if (typeof sectionTitle === 'string') h2.innerText = sectionTitle;
     });
 
+    const mainDesc = pickOrgValue('mainDesc', 'bjymMainDesc');
     const bjymP = document.querySelectorAll('.bjymLeft .leftTop p, #bjym .leftTop p');
     bjymP.forEach(p => {
-      if (org.mainDesc || s.bjymMainDesc) p.innerText = org.mainDesc || s.bjymMainDesc;
+      if (typeof mainDesc === 'string') p.innerText = mainDesc;
     });
 
     const bjymImgs = document.querySelectorAll('#bjym .TSimage > img, .bjymWrapper .TSimage > img, .TSimage img, img[alt="Kunal Tilak in BJYM"]');
-    const imgPath = org.mainImage || s.bjymMainImage;
+    const imgPath = pickOrgValue('mainImage', 'bjymMainImage');
     bjymImgs.forEach(img => {
       if (imgPath && imgPath.trim() !== '') {
         img.src = this.bustingUrl(imgPath);
@@ -581,22 +589,28 @@ class UIRenderers {
     });
 
     const card1H3 = document.querySelector('.bjymLeft .leftBottom .content h3');
-    if (card1H3 && (org.card1Title || s.bjymCard1Title)) card1H3.innerText = org.card1Title || s.bjymCard1Title;
+    const card1Title = pickOrgValue('card1Title', 'bjymCard1Title');
+    if (card1H3 && typeof card1Title === 'string') card1H3.innerText = card1Title;
 
     const card1P = document.querySelector('.bjymLeft .leftBottom .content p');
-    if (card1P && (org.card1Desc || s.bjymCard1Desc)) card1P.innerText = org.card1Desc || s.bjymCard1Desc;
+    const card1Desc = pickOrgValue('card1Desc', 'bjymCard1Desc');
+    if (card1P && typeof card1Desc === 'string') card1P.innerText = card1Desc;
 
     const card2H3 = document.querySelector('.bjymRight .content:nth-child(1) h3');
-    if (card2H3 && (org.card2Title || s.bjymCard2Title)) card2H3.innerText = org.card2Title || s.bjymCard2Title;
+    const card2Title = pickOrgValue('card2Title', 'bjymCard2Title');
+    if (card2H3 && typeof card2Title === 'string') card2H3.innerText = card2Title;
 
     const card2P = document.querySelector('.bjymRight .content:nth-child(1) p');
-    if (card2P && (org.card2Desc || s.bjymCard2Desc)) card2P.innerText = org.card2Desc || s.bjymCard2Desc;
+    const card2Desc = pickOrgValue('card2Desc', 'bjymCard2Desc');
+    if (card2P && typeof card2Desc === 'string') card2P.innerText = card2Desc;
 
     const card3H3 = document.querySelector('.bjymRight .content:nth-child(2) h3');
-    if (card3H3 && (org.card3Title || s.bjymCard3Title)) card3H3.innerText = org.card3Title || s.bjymCard3Title;
+    const card3Title = pickOrgValue('card3Title', 'bjymCard3Title');
+    if (card3H3 && typeof card3Title === 'string') card3H3.innerText = card3Title;
 
     const card3P = document.querySelector('.bjymRight .content:nth-child(2) p');
-    if (card3P && (org.card3Desc || s.bjymCard3Desc)) card3P.innerText = org.card3Desc || s.bjymCard3Desc;
+    const card3Desc = pickOrgValue('card3Desc', 'bjymCard3Desc');
+    if (card3P && typeof card3Desc === 'string') card3P.innerText = card3Desc;
 
     const bjymReadMores = document.querySelectorAll('.bjymLeft .leftTop small, #bjym .leftTop small');
     bjymReadMores.forEach(sm => {
@@ -903,12 +917,12 @@ class UIRenderers {
   renderMainInitiatives(initiatives, settings) {
     const s = settings || {};
 
-    const initH2 = document.querySelectorAll('.sc-dIEoRj h2, .initiativesSection h2, #bengaluru h2');
+    const initH2 = document.querySelectorAll('.sc-dIEoRj > .cointainer > h2, .initiativesSection > .cointainer > h2, #bengaluru > h2');
     initH2.forEach(h => {
       if (s.initiativesSectionTitle) h.innerText = s.initiativesSectionTitle;
     });
 
-    const initSubP = document.querySelectorAll('.sc-dIEoRj .up p, .initiativesSection .up p, #bengaluru .up p');
+    const initSubP = document.querySelectorAll('.sc-dIEoRj > .cointainer > .up p, .initiativesSection > .cointainer > .up p, #bengaluru > .up p');
     initSubP.forEach(p => {
       if (s.initiativesSectionDesc) p.innerText = s.initiativesSectionDesc;
     });
@@ -2254,7 +2268,7 @@ class UIRenderers {
       <div>
         <ul>
           <li><a href="/index.html">HOME</a></li>
-          <li><a href="/initiatives/initiative/">BLOG</a></li>
+          <li><a href="/blogs/">BLOG</a></li>
           <li><a href="/index.html#reportCardId">REPORTS</a></li>
           <li><a href="/index.html#videos">GALLERY</a></li>
           ${hasPillars ? `<li><a href="/index.html#myBlog">INITIATIVES</a></li>` : ''}
@@ -3012,7 +3026,7 @@ class UIRenderers {
           <li><a href="/constituency-projects/index.html">Constituency Initiatives</a></li>
           <li><a href="/policy-and-parliamentary-work/index.html">In Corporation</a></li>
           <li><a href="/index.html#bjym">BJYM Youth Wing</a></li>
-          <li><a href="/initiatives/initiative/">Blog & Press</a></li>
+          <li><a href="/blogs/">Blog & Press</a></li>
           <li><a href="/index.html#videos">Gallery</a></li>
           <li><a href="https://dev.office.kunaltilak.com/track" class="kt-track-link" target="_blank" rel="noopener noreferrer">Track Complaint<span class="kt-track-arrow" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 268.832 268.832"><path d="M265.17 125.577l-80-80c-4.88-4.88-12.796-4.88-17.677 0-4.882 4.882-4.882 12.796 0 17.678l58.66 58.66H12.5c-6.903 0-12.5 5.598-12.5 12.5 0 6.903 5.597 12.5 12.5 12.5h213.654l-58.66 58.662c-4.88 4.882-4.88 12.796 0 17.678 2.44 2.44 5.64 3.66 8.84 3.66s6.398-1.22 8.84-3.66l79.997-80c4.883-4.882 4.883-12.796 0-17.678z"/></svg></span></a></li>
           <li><a href="#contact-me" style="color:#F4821E; font-weight:600;">Contact Me &rarr;</a></li>
@@ -3031,7 +3045,7 @@ class UIRenderers {
         'parliament': '/policy-and-parliamentary-work/index.html',
         'corporation': '/policy-and-parliamentary-work/index.html',
         'bjym': '/index.html#bjym',
-        'blog': '/initiatives/initiative/',
+        'blog': '/blogs/',
         'gallery': '/index.html#videos'
       };
 

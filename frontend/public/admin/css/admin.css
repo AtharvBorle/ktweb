@@ -1617,5 +1617,128 @@ tr.gallerySortRow.is-drop-after td {
   opacity: 1;
 }
 
+/* Locked Read-Only Hero Settings & Curated Blogs Selection */
+.heroSettingsForm {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 14px;
+  margin-top: 14px;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.heroSettingsForm:not(.is-locked) {
+  background: #ffffff;
+  border-color: #fdba74;
+  box-shadow: 0 2px 10px rgba(244, 130, 30, 0.08);
+}
+
+.heroSettingsForm.is-locked input,
+.heroSettingsForm.is-locked textarea {
+  background: #f1f5f9 !important;
+  color: #475569 !important;
+  border-color: #cbd5e1 !important;
+  cursor: not-allowed;
+}
+
+.heroLockBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #475569;
+}
+
+.heroSettingsForm:not(.is-locked) .heroLockBadge,
+.blogSelectorCard:not(.is-locked) .heroLockBadge {
+  background: #ffedd5;
+  color: #c2410c;
+}
+
+.heroActionBtns {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btnHeroEdit {
+  background: #fff7ed;
+  color: #c2410c;
+  border: 1px solid #fdba74;
+}
+
+.btnHeroSave {
+  padding: 7px 16px;
+  font-size: 12.5px;
+}
+
+.btnHeroCancel {
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.btnHeroCancel:hover {
+  background: #e2e8f0;
+  color: #1e293b;
+}
+
+.blogSelectorToolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.blogSearchInput {
+  min-width: 240px;
+  flex: 1 1 240px;
+  max-width: 340px;
+  padding: 8px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.blogCheckLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 13px;
+  color: #1e293b;
+}
+
+.blogCheckInput {
+  width: 18px;
+  height: 18px;
+  accent-color: #F4821E;
+  cursor: pointer;
+}
+
+.blogSelectorCard.is-locked .blogCheckInput:disabled {
+  cursor: not-allowed;
+  opacity: 0.72;
+}
+
+tr.blogSelectedRow {
+  background: #fffaf5;
+}
+
+
 
 

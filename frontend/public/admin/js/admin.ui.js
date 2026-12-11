@@ -9,6 +9,23 @@ class AdminUIManager {
     this.activeSectorFilter = 'all';
     this.sectorDraftPhotos = [];
     this.sectionDraftPhotos = { const: [], corp: [] };
+    this.heroEditState = { const: false, corp: false, blog: false };
+    this.activeBlogFilter = 'all';
+    this.blogSearchQuery = '';
+    this.blogSelectionEditing = false;
+    this.draftBlogSelectedIds = null;
+  }
+
+  resolveBlogSelectedIds(settings, items) {
+    const s = settings || {};
+    if (Array.isArray(s.blogSelectedIds)) {
+      return new Set(s.blogSelectedIds.map(id => String(id).trim()).filter(Boolean));
+    }
+    const allItems = Array.isArray(items) ? items : [];
+    const fallbackIds = allItems
+      .filter(it => this.normalizeSectorKey(it.sector) === 'initiatives')
+      .map(it => String(it.id));
+    return new Set(fallbackIds);
   }
 
   bustingUrl(url) {
@@ -633,33 +650,46 @@ class AdminUIManager {
       this.setPreview('heroBgPreview', h.heroBackground || '');
     }
 
-    // 2.5 Standalone Constituency & Corporation Hero Forms
+    // 2.5 Standalone Constituency, Corporation & Blogs Hero Forms
     if (data.settings) {
       const s = data.settings;
-      this.setVal('constHeroTitleInput', s.constituencyPageTitle || 'Constituency Initiatives');
-      this.setVal('constHeroSubtitleInput', s.constituencyPageSubtitle || 'CONSTITUENCY');
-      this.setVal('constHeroIntroInput', s.constituencyIntroText || '');
-      this.setVal('corpHeroTitleInput', s.corporationPageTitle || 'Corporation Initiatives');
-      this.setVal('corpHeroSubtitleInput', s.corporationPageSubtitle || 'CORPORATION');
-      this.setVal('corpHeroIntroInput', s.corporationIntroText || '');
+      if (!this.heroEditState || !this.heroEditState.const) {
+        this.setVal('constHeroTitleInput', s.constituencyPageTitle || 'Constituency Initiatives');
+        this.setVal('constHeroSubtitleInput', s.constituencyPageSubtitle || 'CONSTITUENCY');
+        this.setVal('constHeroIntroInput', s.constituencyIntroText || '');
+      }
+      if (!this.heroEditState || !this.heroEditState.corp) {
+        this.setVal('corpHeroTitleInput', s.corporationPageTitle || 'Corporation Initiatives');
+        this.setVal('corpHeroSubtitleInput', s.corporationPageSubtitle || 'CORPORATION');
+        this.setVal('corpHeroIntroInput', s.corporationIntroText || '');
+      }
+      if (!this.heroEditState || !this.heroEditState.blog) {
+        this.setVal('blogHeroTitleInput', s.blogPageTitle || 'Blogs & Articles');
+        this.setVal('blogHeroSubtitleInput', s.blogPageSubtitle || 'BLOGS');
+        this.setVal('blogHeroIntroInput', s.blogIntroText || '');
+      }
+    }
+
+    if (!this.blogSelectionEditing) {
+      this.draftBlogSelectedIds = this.resolveBlogSelectedIds(data.settings, data.sectorInitiatives || []);
     }
 
     // 3. Organization Form
     if (data.organization || data.settings) {
       const org = data.organization || {};
-      const s = data.settings || {};
-      this.setVal('orgSectionTitle', org.sectionTitle || s.bjymSectionTitle);
-      this.setVal('orgMainDesc', org.mainDesc || s.bjymMainDesc);
-      const img = org.mainImage || s.bjymMainImage || '';
+      const pick = (key) => (Object.prototype.hasOwnProperty.call(org, key) && org[key] !== undefined && org[key] !== null ? org[key] : '');
+      this.setVal('orgSectionTitle', pick('sectionTitle'));
+      this.setVal('orgMainDesc', pick('mainDesc'));
+      const img = pick('mainImage');
       this.setVal('orgMainImgPath', img);
       this.setPreview('orgMainImgPreview', img);
 
-      this.setVal('orgCard1Title', org.card1Title || s.bjymCard1Title);
-      this.setVal('orgCard1Desc', org.card1Desc || s.bjymCard1Desc);
-      this.setVal('orgCard2Title', org.card2Title || s.bjymCard2Title);
-      this.setVal('orgCard2Desc', org.card2Desc || s.bjymCard2Desc);
-      this.setVal('orgCard3Title', org.card3Title || s.bjymCard3Title);
-      this.setVal('orgCard3Desc', org.card3Desc || s.bjymCard3Desc);
+      this.setVal('orgCard1Title', pick('card1Title'));
+      this.setVal('orgCard1Desc', pick('card1Desc'));
+      this.setVal('orgCard2Title', pick('card2Title'));
+      this.setVal('orgCard2Desc', pick('card2Desc'));
+      this.setVal('orgCard3Title', pick('card3Title'));
+      this.setVal('orgCard3Desc', pick('card3Desc'));
     }
   }
   populateTables(data) {
@@ -670,6 +700,7 @@ class AdminUIManager {
     this.renderSectorsTable(data.sectorInitiatives || []);
     this.renderStandaloneTopicsTable('constituency', 'const', data.sectorInitiatives || []);
     this.renderStandaloneTopicsTable('corporation', 'corp', data.sectorInitiatives || []);
+    this.renderBlogSelectorTable(data.sectorInitiatives || []);
     this.renderParliamentTable(data.parliamentItems || []);
     this.renderProjectsTable(data.constituencyProjects || []);
     this.renderGalleryTable(data.gallery || []);
@@ -1114,6 +1145,117 @@ class AdminUIManager {
           <td>
             <button class="btn btn-sm btn-outline editSectorBtn" data-id="${item.id}" type="button">Edit</button>
             <button class="btn btn-sm btn-danger deleteSectorBtn" data-id="${item.id}" type="button">Delete</button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  getFilteredBlogCandidateItems(items) {
+    const allItems = Array.isArray(items) ? items : [];
+    const selectedSet = this.draftBlogSelectedIds || new Set();
+    const activeFilter = this.activeBlogFilter || 'all';
+    const q = (this.blogSearchQuery || '').trim().toLowerCase();
+
+    return allItems.filter(item => {
+      const sectorKey = this.normalizeSectorKey(item.sector);
+      if (activeFilter === 'selected') {
+        if (!selectedSet.has(String(item.id))) return false;
+      } else if (activeFilter !== 'all') {
+        if (sectorKey !== activeFilter) return false;
+      }
+      if (!q) return true;
+      const meta = this.getSectorMeta(item.sector);
+      const haystack = [
+        item.title,
+        item.subtitle,
+        item.category,
+        item.issue,
+        meta.label,
+        Array.isArray(item.paragraphs) ? item.paragraphs[0] : item.description
+      ].join(' ').toLowerCase();
+      return haystack.includes(q);
+    });
+  }
+
+  renderBlogSelectorTable(items) {
+    const allItems = Array.isArray(items) ? items : [];
+    const selectedSet = this.draftBlogSelectedIds || new Set();
+    const counts = {
+      all: allItems.length,
+      selected: 0,
+      initiatives: 0,
+      education: 0,
+      health: 0,
+      sports: 0,
+      leadership: 0,
+      politics: 0,
+      constituency: 0,
+      corporation: 0
+    };
+
+    allItems.forEach(item => {
+      if (selectedSet.has(String(item.id))) counts.selected += 1;
+      const k = this.normalizeSectorKey(item.sector);
+      if (counts[k] !== undefined) counts[k] += 1;
+    });
+
+    Object.keys(counts).forEach(k => {
+      const el = document.getElementById(`blogFilterCount-${k}`);
+      if (el) el.innerText = counts[k];
+    });
+
+    const countBadge = document.getElementById('blogSelectedCountBadge');
+    if (countBadge) {
+      countBadge.innerText = `${counts.selected} selected`;
+    }
+
+    const tbody = document.getElementById('blogSelectorTableBody');
+    if (!tbody) return;
+
+    const filtered = this.getFilteredBlogCandidateItems(allItems);
+    if (!filtered.length) {
+      tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: #64748b; padding: 26px;">No matching articles found in this view.</td></tr>';
+      return;
+    }
+
+    const disabledAttr = this.blogSelectionEditing ? '' : 'disabled';
+    tbody.innerHTML = filtered.map(item => {
+      const idStr = String(item.id);
+      const isChecked = selectedSet.has(idStr);
+      const meta = this.getSectorMeta(item.sector);
+      const photos = Array.isArray(item.photos) ? item.photos : [];
+      const firstPhoto = photos.length && photos[0].src ? photos[0].src : '';
+      const hasVideo = Boolean(item.video && (item.video.embedUrl || item.video.src));
+      const subTag = item.category || item.issue || '';
+      const subtitleText = item.subtitle ? String(item.subtitle).trim() : '';
+      const previewText = (Array.isArray(item.paragraphs) && item.paragraphs.length)
+        ? item.paragraphs[0]
+        : (item.description || '');
+
+      return `
+        <tr class="${isChecked ? 'blogSelectedRow' : ''}">
+          <td>
+            <label class="blogCheckLabel">
+              <input type="checkbox" class="blogCheckInput" data-blog-select-id="${this.escapeHtml(idStr)}" ${isChecked ? 'checked' : ''} ${disabledAttr} />
+              <span>${isChecked ? 'Yes' : 'No'}</span>
+            </label>
+          </td>
+          <td>
+            <span class="badge" style="background:#fff0e6; color:#ff6b00; padding:3px 8px; border-radius:4px; font-weight:700; text-transform:uppercase;">${this.escapeHtml(meta.label)}</span>
+          </td>
+          <td>
+            <div class="sectorTablePhotoCell">
+              ${firstPhoto ? `<img class="sectorTableThumb" src="${this.escapeHtml(this.bustingUrl(firstPhoto))}" alt="" onerror="this.style.display='none'" />` : ''}
+              <span class="sectorPhotoCountBadge">${photos.length} photo${photos.length === 1 ? '' : 's'}</span>
+              ${hasVideo ? `<span class="sectorPhotoCountBadge" style="background:#fff7ed; color:#c2410c; border-color:#fdba74;">Video</span>` : ''}
+            </div>
+          </td>
+          <td>
+            <div style="margin-bottom: 3px;"><strong>${this.escapeHtml(item.title)}</strong></div>
+            ${subtitleText ? `<div style="font-size: 12.5px; color: #334155; font-weight: 500; margin-bottom: 3px;">${this.escapeHtml(subtitleText)}</div>` : ''}
+            ${subTag ? `<div style="font-size: 12px; color: #fd5330; font-weight: 600; margin-bottom: 3px;">${this.escapeHtml(subTag)}</div>` : ''}
+            <div style="font-size: 12.5px; color: #475569; line-height: 1.4;">${this.escapeHtml(previewText).substring(0, 110)}${previewText.length > 110 ? '...' : ''}</div>
           </td>
         </tr>
       `;
