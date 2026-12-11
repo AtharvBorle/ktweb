@@ -1,13 +1,79 @@
+const fs = require('fs');
+const path = require('path');
 const QRCode = require('qrcode');
+const config = require('../config/config');
 const dataRepo = require('../repositories/DataRepository');
 const emailService = require('./EmailService');
 const { BadRequestError, sanitizer, logger } = require('../utils/helpers');
+
+const CORE_STATIC_INITIATIVE_SLUGS = new Set([
+  'education', 'health', 'sports', 'leadership', 'politics', 'initiative', 'initiatives'
+]);
 
 /**
  * Enterprise Content Service
  * Handles business logic, data sanitization, and content aggregation
  */
 class ContentService {
+  constructor() {
+    this._syncAllDynamicInitiativeRoutes();
+  }
+
+  _getInitiativesDir() {
+    const publicDir = path.resolve(config.upload.frontendUploadDir || path.join(__dirname, '..', '..', '..', 'frontend', 'public', 'uploads'), '..');
+    return path.join(publicDir, 'initiatives');
+  }
+
+  _extractInitiativeSlug(link) {
+    const raw = String(link || '').trim().toLowerCase();
+    if (!raw.startsWith('/initiatives/')) return '';
+    const slug = raw.slice('/initiatives/'.length).replace(/\/index\.html$/i, '').replace(/\/+$/, '');
+    return /^[a-z0-9-]+$/i.test(slug) ? slug : '';
+  }
+
+  _syncInitiativeRouteFile(link) {
+    try {
+      const slug = this._extractInitiativeSlug(link);
+      if (!slug) return;
+      const initiativesDir = this._getInitiativesDir();
+      const tplPath = path.join(initiativesDir, 'index.html');
+      if (!fs.existsSync(tplPath)) return;
+      const destDir = path.join(initiativesDir, slug);
+      if (!fs.existsSync(destDir)) {
+        fs.mkdirSync(destDir, { recursive: true });
+      }
+      const destHtml = path.join(destDir, 'index.html');
+      if (!fs.existsSync(destHtml)) {
+        fs.copyFileSync(tplPath, destHtml);
+      }
+    } catch (err) {
+      logger.warn(`Failed syncing static route page for ${link}: ${err.message}`);
+    }
+  }
+
+  _syncAllDynamicInitiativeRoutes() {
+    try {
+      const pillars = dataRepo.getInitiativePillars();
+      if (Array.isArray(pillars)) {
+        pillars.forEach(p => this._syncInitiativeRouteFile(p && p.link));
+      }
+    } catch (e) {}
+  }
+
+  _removeInitiativeRouteIfUnused(deletedPillar, remainingPillars) {
+    try {
+      const slug = this._extractInitiativeSlug(deletedPillar && deletedPillar.link);
+      if (!slug || CORE_STATIC_INITIATIVE_SLUGS.has(slug)) return;
+      const stillUsed = (remainingPillars || []).some(p => this._extractInitiativeSlug(p && p.link) === slug);
+      if (stillUsed) return;
+      const destDir = path.join(this._getInitiativesDir(), slug);
+      if (fs.existsSync(destDir)) {
+        fs.rmSync(destDir, { recursive: true, force: true });
+      }
+    } catch (err) {
+      logger.warn(`Failed cleaning up route page: ${err.message}`);
+    }
+  }
   /**
    * Retrieves full aggregated site content for public display
    */
@@ -175,11 +241,18 @@ class ContentService {
     }
     pillarData.active = pillarData.active === false || pillarData.active === 'false' ? false : true;
     const sanitized = sanitizer.sanitizeObject(pillarData);
-    return dataRepo.saveInitiativePillar(sanitized);
+    const savedList = dataRepo.saveInitiativePillar(sanitized);
+    this._syncInitiativeRouteFile(sanitized.link);
+    return savedList;
   }
 
   async deleteInitiativePillar(id) {
-    return dataRepo.deleteInitiativePillar(id);
+    const existing = (dataRepo.getInitiativePillars() || []).find(p => String(p.id) === String(id));
+    const ok = dataRepo.deleteInitiativePillar(id);
+    if (existing) {
+      this._removeInitiativeRouteIfUnused(existing, dataRepo.getInitiativePillars());
+    }
+    return ok;
   }
 
   // --- Key Highlights ---
@@ -340,9 +413,21 @@ class ContentService {
       normalizedSector = 'corporation';
     }
 
-    const allowedSectors = ['education', 'health', 'sports', 'leadership', 'politics', 'initiatives', 'constituency', 'corporation'];
-    if (!allowedSectors.includes(normalizedSector)) {
-      throw new BadRequestError('Invalid category selected. Please choose Education, Health, Sports, Leadership, Politics, Initiatives, Constituency, or Corporation.');
+    const coreSectors = ['education', 'health', 'sports', 'leadership', 'politics', 'initiatives', 'constituency', 'corporation'];
+    const dynamicPillarKeys = (dataRepo.getInitiativePillars() || []).reduce((acc, p) => {
+      if (!p) return acc;
+      if (p.key) acc.push(String(p.key).trim().toLowerCase());
+      if (p.title) {
+        const slug = String(p.title).trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+        if (slug) acc.push(slug);
+      }
+      const linkSlug = this._extractInitiativeSlug(p.link);
+      if (linkSlug) acc.push(linkSlug);
+      return acc;
+    }, []);
+    const allowedSectors = new Set([...coreSectors, ...dynamicPillarKeys]);
+    if (!allowedSectors.has(normalizedSector)) {
+      throw new BadRequestError('Invalid category selected. Please choose an active category or Education, Health, Sports, Leadership, Politics, Initiatives, Constituency, or Corporation.');
     }
 
     const rawDesc = typeof sectorData.description === 'string' ? sectorData.description.trim() : '';

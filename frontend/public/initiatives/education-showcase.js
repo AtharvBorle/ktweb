@@ -23,7 +23,25 @@
     '/blog': 'blogs'
   };
 
-  var activeCategoryKey = ROUTE_MAP[rawPath];
+  function slugifyCategory(val) {
+    return String(val || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+  }
+
+  function titleFromSlug(slug) {
+    return String(slug || '').split('-').filter(Boolean).map(function (w) {
+      return w.charAt(0).toUpperCase() + w.slice(1);
+    }).join(' ') || 'Initiative';
+  }
+
+  var queryParams = (typeof URLSearchParams !== 'undefined') ? new URLSearchParams(window.location.search || '') : null;
+  var queryCategory = queryParams ? slugifyCategory(queryParams.get('category') || queryParams.get('slug') || '') : '';
+  var activeCategoryKey = queryCategory ? (ROUTE_MAP['/initiatives/' + queryCategory] || queryCategory) : ROUTE_MAP[rawPath];
+  var IS_DYNAMIC_CATEGORY = false;
+  if (!activeCategoryKey && rawPath.indexOf('/initiatives/') === 0) {
+    activeCategoryKey = slugifyCategory(rawPath.slice('/initiatives/'.length));
+  } else if (!activeCategoryKey && rawPath === '/initiatives') {
+    activeCategoryKey = 'initiatives';
+  }
   if (!activeCategoryKey) {
     return;
   }
@@ -1047,10 +1065,15 @@
           if (!p || p.active === false) return false;
           var link = (p.link || '').toLowerCase().replace(/\/+$/, '').replace(/\/index\.html$/, '');
           if (link && link === rawPath) return false;
+          var linkSlug = link.indexOf('/initiatives/') === 0 ? slugifyCategory(link.slice('/initiatives/'.length)) : '';
+          if (linkSlug && linkSlug === activeCategoryKey) return false;
           var mappedKey = ROUTE_MAP[link];
           if (mappedKey) return mappedKey !== activeCategoryKey;
+          var pk = normalizeCmsSector(p.key || '');
+          if (pk && pk === activeCategoryKey) return false;
+          var titleSlug = slugifyCategory(p.title || '');
           var titleKey = (p.title || '').trim().toLowerCase();
-          return titleKey !== activeCategoryKey && !(activeCategoryKey === 'initiatives' && titleKey === 'initiative');
+          return titleKey !== activeCategoryKey && titleSlug !== activeCategoryKey && !(activeCategoryKey === 'initiatives' && titleKey === 'initiative');
         })
         .map(function (p) {
           var link = (p.link || '').toLowerCase().replace(/\/+$/, '').replace(/\/index\.html$/, '');
@@ -1151,7 +1174,18 @@
   }
 
   function initCategoryShowcase() {
-    var categoryConfig = CATEGORY_DATA[activeCategoryKey] || CATEGORY_DATA.education;
+    if (!CATEGORY_DATA[activeCategoryKey]) {
+      IS_DYNAMIC_CATEGORY = true;
+      var fallbackHeading = titleFromSlug(activeCategoryKey);
+      CATEGORY_DATA[activeCategoryKey] = {
+        heading: fallbackHeading,
+        verticalLabel: fallbackHeading.toUpperCase(),
+        docTitle: fallbackHeading + ' | Kunal Tilak Initiatives',
+        heroIntro: '',
+        items: []
+      };
+    }
+    var categoryConfig = CATEGORY_DATA[activeCategoryKey];
     syncHeroBanner(categoryConfig);
 
     var container = document.querySelector('.sc-jdkVqZ .container');
@@ -1318,17 +1352,33 @@
         }
       }
 
+      var matchedPillarKey = activeCategoryKey;
+      var matchedPillarTitleSlug = activeCategoryKey;
       if (!IS_STANDALONE_SECTION && Array.isArray(cmsData.initiativePillars)) {
         var matchedPillar = cmsData.initiativePillars.find(function (p) {
           var pk = normalizeCmsSector(p.key || '');
           var linkPath = String(p.link || '').toLowerCase().replace(/\/+$/, '').replace(/\/index\.html$/, '');
+          var linkSlug = linkPath.indexOf('/initiatives/') === 0 ? slugifyCategory(linkPath.slice('/initiatives/'.length)) : '';
           var mapped = ROUTE_MAP[linkPath] || '';
+          var titleSlug = slugifyCategory(p.title || '');
           var titleKey = normalizeCmsSector(p.title || '');
-          return pk === activeCategoryKey || mapped === activeCategoryKey || titleKey === activeCategoryKey;
+          return pk === activeCategoryKey || mapped === activeCategoryKey || linkSlug === activeCategoryKey || titleKey === activeCategoryKey || titleSlug === activeCategoryKey;
         });
-        if (matchedPillar && matchedPillar.intro && String(matchedPillar.intro).trim() !== categoryConfig.heroIntro) {
-          categoryConfig.heroIntro = String(matchedPillar.intro).trim();
-          syncHeroBanner(categoryConfig);
+        if (matchedPillar) {
+          matchedPillarKey = normalizeCmsSector(matchedPillar.key || activeCategoryKey);
+          matchedPillarTitleSlug = slugifyCategory(matchedPillar.title || activeCategoryKey);
+          var heroChanged = false;
+          if (IS_DYNAMIC_CATEGORY && matchedPillar.title && String(matchedPillar.title).trim() !== categoryConfig.heading) {
+            categoryConfig.heading = String(matchedPillar.title).trim();
+            categoryConfig.verticalLabel = categoryConfig.heading.toUpperCase();
+            categoryConfig.docTitle = categoryConfig.heading + ' | Kunal Tilak Initiatives';
+            heroChanged = true;
+          }
+          if (typeof matchedPillar.intro === 'string' && matchedPillar.intro.trim() && matchedPillar.intro.trim() !== categoryConfig.heroIntro) {
+            categoryConfig.heroIntro = matchedPillar.intro.trim();
+            heroChanged = true;
+          }
+          if (heroChanged) syncHeroBanner(categoryConfig);
         }
       }
 
@@ -1353,7 +1403,8 @@
         } else {
           matchedItems = cmsData.sectorInitiatives
             .filter(function (item) {
-              return normalizeCmsSector(item.sector) === activeCategoryKey;
+              var sec = normalizeCmsSector(item.sector);
+              return sec === activeCategoryKey || sec === matchedPillarKey || sec === matchedPillarTitleSlug;
             })
             .map(mapCmsSectorItem);
         }
@@ -1462,7 +1513,24 @@
 
       var rightDetailHtml = '';
       if (!selected) {
-        rightDetailHtml = '<div class="eduSimpleDetail"><div class="eduSimpleEmpty">' + (hasCmsResolved ? 'Select a topic from the list to read more.' : 'Loading content...') + '</div></div>';
+        if (hasCmsResolved) {
+          rightDetailHtml =
+            '<div class="eduSimpleDetail" id="eduSimpleDetail">' +
+              '<div class="eduDetailHeader">' +
+                '<span class="eduSimpleDetailCategory">' + escapeHtml(categoryConfig.heading) + '</span>' +
+                '<div class="eduSimpleDivider" style="margin-bottom:10px;"></div>' +
+                '<h3 class="eduSimpleDetailHeading">' + escapeHtml(categoryConfig.heading) + ' Overview</h3>' +
+              '</div>' +
+              '<div class="eduDetailScrollBody" id="eduDetailScrollBody">' +
+                '<div class="eduSimpleDetailBody">' +
+                  (categoryConfig.heroIntro ? '<p>' + escapeHtml(categoryConfig.heroIntro) + '</p>' : '') +
+                  '<p style="color:#64748b; font-style:italic;">Detailed stories and articles added under this category from Admin will appear here.</p>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+        } else {
+          rightDetailHtml = '<div class="eduSimpleDetail"><div class="eduSimpleEmpty">Loading content...</div></div>';
+        }
       } else {
         var mediaHtml = '';
         var photos = getItemPhotos(selected);

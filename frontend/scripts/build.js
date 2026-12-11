@@ -43,7 +43,20 @@ if (!fs.existsSync(uploadsDir)) {
 // 2.5. Sync static route HTML files for /initiatives/:category so Nginx & static dev servers serve 200 OK
 const initiativesTemplate = path.join(PUBLIC_DIR, 'initiatives', 'index.html');
 if (fs.existsSync(initiativesTemplate)) {
-  const categorySlugs = ['education', 'health', 'sports', 'leadership', 'politics', 'initiative', 'initiatives'];
+  const categorySlugs = new Set(['education', 'health', 'sports', 'leadership', 'politics', 'initiative', 'initiatives']);
+  const storePath = path.resolve(ROOT_DIR, '..', 'backend', 'data', 'data_store.json');
+  if (fs.existsSync(storePath)) {
+    try {
+      const store = JSON.parse(fs.readFileSync(storePath, 'utf8'));
+      (store.initiativePillars || []).forEach(p => {
+        const raw = String((p && p.link) || '').trim().toLowerCase();
+        if (raw.startsWith('/initiatives/')) {
+          const slug = raw.slice('/initiatives/'.length).replace(/\/index\.html$/i, '').replace(/\/+$/, '');
+          if (/^[a-z0-9-]+$/i.test(slug)) categorySlugs.add(slug);
+        }
+      });
+    } catch (e) {}
+  }
   for (const slug of categorySlugs) {
     const destDir = path.join(PUBLIC_DIR, 'initiatives', slug);
     if (!fs.existsSync(destDir)) {
@@ -51,7 +64,7 @@ if (fs.existsSync(initiativesTemplate)) {
     }
     fs.copyFileSync(initiativesTemplate, path.join(destDir, 'index.html'));
   }
-  console.log(`Synced ${categorySlugs.length} static category entry points under initiatives/.`);
+  console.log(`Synced ${categorySlugs.size} static category entry points under initiatives/.`);
 }
 
 // 3. Count public assets

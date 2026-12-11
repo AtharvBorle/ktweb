@@ -960,7 +960,11 @@ class UIRenderers {
           ? pillars[idx]
           : pillars.find(p => normalizeKey(p.key || p.title) === key);
 
-        const matchingTopics = sectorItems.filter(it => normalizeKey(it.sector) === key);
+        const titleSlug = normalizeKey((pillar && pillar.title) || '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+        const matchingTopics = sectorItems.filter(it => {
+          const sec = normalizeKey(it.sector);
+          return sec === key || (titleSlug && sec === titleSlug);
+        });
         const topicWithPhoto = matchingTopics.find(it => Array.isArray(it.photos) && it.photos.length && it.photos[0].src);
         const photoSrc = (topicWithPhoto && topicWithPhoto.photos[0].src) || fb.image;
 
@@ -988,7 +992,11 @@ class UIRenderers {
         seen.add(key);
 
         const fb = categoryFallbacks[key] || { label: rawKey, link: `/initiatives/${key}`, image: '/_next/static/media/best.f65e5294.jpg' };
-        const matchingTopics = sectorItems.filter(it => normalizeKey(it.sector) === key);
+        const titleSlug = normalizeKey((pillar && pillar.title) || '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+        const matchingTopics = sectorItems.filter(it => {
+          const sec = normalizeKey(it.sector);
+          return sec === key || (titleSlug && sec === titleSlug);
+        });
         const topicWithPhoto = matchingTopics.find(it => Array.isArray(it.photos) && it.photos.length && it.photos[0].src);
         const photoSrc = (topicWithPhoto && topicWithPhoto.photos[0].src) || fb.image;
 
@@ -1756,15 +1764,14 @@ class UIRenderers {
       return k === s || l === s || t === s || (k && s.includes(k));
     });
 
-    const showcaseHandledSlugs = ['education', 'health', 'sports', 'leadership', 'politics', 'initiative', 'initiatives'];
-    const isShowcaseRoute = showcaseHandledSlugs.includes(s);
-
-    const pageTitle = pillar ? pillar.title : slug.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+    const isShowcaseRoute = Boolean(document.getElementById('educationShowcaseRoot')) || window.location.pathname.toLowerCase().includes('/initiatives/');
+    const slugTitle = slug ? slug.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) : '';
+    const pageTitle = pillar ? pillar.title : (slugTitle || 'Initiatives');
     const pageIntro = pillar ? pillar.intro : '';
 
     // 2. Set Page Title & Breadcrumb Header
     const featuredSpan = document.querySelector('.featured span');
-    if (featuredSpan) featuredSpan.innerText = isShowcaseRoute ? pageTitle.toUpperCase() : 'INITIATIVE';
+    if (featuredSpan) featuredSpan.innerText = pageTitle.toUpperCase();
 
     const titleAnchor = document.querySelector('.content > a, .content h1, .featured + .content > a');
     if (titleAnchor) titleAnchor.innerText = pageTitle;
