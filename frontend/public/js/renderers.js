@@ -588,29 +588,92 @@ class UIRenderers {
       }
     });
 
-    const card1H3 = document.querySelector('.bjymLeft .leftBottom .content h3');
-    const card1Title = pickOrgValue('card1Title', 'bjymCard1Title');
-    if (card1H3 && typeof card1Title === 'string') card1H3.innerText = card1Title;
+    const applyBjymCard = (cardEl, h3El, pEl, titleText, descText, cardKey) => {
+      if (h3El && typeof titleText === 'string') {
+        h3El.innerText = titleText;
+        h3El.classList.add('bjymCardTitle');
+      }
+      if (pEl && typeof descText === 'string') {
+        pEl.innerText = descText;
+        pEl.classList.add('bjymCardDesc');
+      }
+      if (!cardEl) return;
 
-    const card1P = document.querySelector('.bjymLeft .leftBottom .content p');
-    const card1Desc = pickOrgValue('card1Desc', 'bjymCard1Desc');
-    if (card1P && typeof card1Desc === 'string') card1P.innerText = card1Desc;
+      // Remove any previously injected toggle button before re-evaluating
+      const oldBtn = cardEl.querySelector('.bjymToggleBtn');
+      if (oldBtn) oldBtn.remove();
+      cardEl.classList.remove('bjymCardExpanded');
 
-    const card2H3 = document.querySelector('.bjymRight .content:nth-child(1) h3');
-    const card2Title = pickOrgValue('card2Title', 'bjymCard2Title');
-    if (card2H3 && typeof card2Title === 'string') card2H3.innerText = card2Title;
+      const safeTitle = typeof titleText === 'string' ? titleText.trim() : '';
+      const safeDesc = typeof descText === 'string' ? descText.trim() : '';
+      const needsToggleByLength = safeDesc.length > 150 || safeTitle.length > 60;
 
-    const card2P = document.querySelector('.bjymRight .content:nth-child(1) p');
-    const card2Desc = pickOrgValue('card2Desc', 'bjymCard2Desc');
-    if (card2P && typeof card2Desc === 'string') card2P.innerText = card2Desc;
+      const checkAndAttachToggle = () => {
+        if (cardEl.querySelector('.bjymToggleBtn')) return;
+        const isOverflowing =
+          (pEl && pEl.scrollHeight > pEl.clientHeight + 2) ||
+          (h3El && h3El.scrollHeight > h3El.clientHeight + 2);
+        if (!needsToggleByLength && !isOverflowing) return;
 
-    const card3H3 = document.querySelector('.bjymRight .content:nth-child(2) h3');
-    const card3Title = pickOrgValue('card3Title', 'bjymCard3Title');
-    if (card3H3 && typeof card3Title === 'string') card3H3.innerText = card3Title;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'bjymToggleBtn';
+        btn.setAttribute('data-bjym-card', cardKey);
+        btn.setAttribute('aria-expanded', 'false');
+        btn.innerText = 'See More';
 
-    const card3P = document.querySelector('.bjymRight .content:nth-child(2) p');
-    const card3Desc = pickOrgValue('card3Desc', 'bjymCard3Desc');
-    if (card3P && typeof card3Desc === 'string') card3P.innerText = card3Desc;
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const expanded = cardEl.classList.toggle('bjymCardExpanded');
+          btn.setAttribute('aria-expanded', String(expanded));
+          btn.innerText = expanded ? 'See Less' : 'See More';
+        });
+
+        cardEl.appendChild(btn);
+      };
+
+      checkAndAttachToggle();
+      if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(checkAndAttachToggle);
+      }
+    };
+
+    const card1El = document.querySelector('.bjymLeft .leftBottom .content');
+    const card1H3 = card1El ? card1El.querySelector('h3') : null;
+    const card1P = card1El ? card1El.querySelector('p') : null;
+    applyBjymCard(
+      card1El,
+      card1H3,
+      card1P,
+      pickOrgValue('card1Title', 'bjymCard1Title'),
+      pickOrgValue('card1Desc', 'bjymCard1Desc'),
+      'card1'
+    );
+
+    const card2El = document.querySelector('.bjymRight .content:nth-child(1)');
+    const card2H3 = card2El ? card2El.querySelector('h3') : null;
+    const card2P = card2El ? card2El.querySelector('p') : null;
+    applyBjymCard(
+      card2El,
+      card2H3,
+      card2P,
+      pickOrgValue('card2Title', 'bjymCard2Title'),
+      pickOrgValue('card2Desc', 'bjymCard2Desc'),
+      'card2'
+    );
+
+    const card3El = document.querySelector('.bjymRight .content:nth-child(2)');
+    const card3H3 = card3El ? card3El.querySelector('h3') : null;
+    const card3P = card3El ? card3El.querySelector('p') : null;
+    applyBjymCard(
+      card3El,
+      card3H3,
+      card3P,
+      pickOrgValue('card3Title', 'bjymCard3Title'),
+      pickOrgValue('card3Desc', 'bjymCard3Desc'),
+      'card3'
+    );
 
     const bjymReadMores = document.querySelectorAll('.bjymLeft .leftTop small, #bjym .leftTop small');
     bjymReadMores.forEach(sm => {
