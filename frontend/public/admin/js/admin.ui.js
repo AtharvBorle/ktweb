@@ -231,7 +231,7 @@ class AdminUIManager {
     const maxBytes = this.getMaxUploadSizeBytes();
     if (typeof file.size === 'number' && file.size > maxBytes) {
       const mb = (file.size / (1024 * 1024)).toFixed(1);
-      return `PDF "${file.name}" (${mb} MB) exceeds the maximum allowed size of 50 MB.`;
+      return `PDF "${file.name}" (${mb} MB) exceeds the maximum allowed file size of 50 MB. Please select a smaller PDF file.`;
     }
     return '';
   }
@@ -1565,6 +1565,7 @@ class AdminUIManager {
             if (pdfErr) {
               fileInput.value = '';
               this.showUploadFieldError(fileInput, pdfErr);
+              if (typeof this.showToast === 'function') this.showToast(pdfErr, 'error');
               return;
             }
           } else if (mapping.isImage) {

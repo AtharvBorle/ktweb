@@ -1314,7 +1314,8 @@
                 </div>
                 <div class="formGroup fullWidth">
                   <label>Upload Report Card (PDF Document)</label>
-                  <input type="file" id="reportCardPdfUploadFile" accept="application/pdf" />
+                  <input type="file" id="reportCardPdfUploadFile" accept=".pdf,application/pdf" />
+                  <small class="uploadFormatHint" style="display: block; color: #64748b; font-size: 12px; margin-top: 4px;">Supported format: PDF • Max file size: 50 MB</small>
                   <input type="hidden" id="reportCardPdfUploadPath" required />
                   <div id="reportCardFileStatus" style="margin-top: 8px; font-size: 13px; color: #10b981; font-weight: bold; display: none;">
                     📄 PDF File Attached: <span id="reportCardFileNameDisplay"></span>
