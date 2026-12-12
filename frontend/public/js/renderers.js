@@ -1857,28 +1857,33 @@ class UIRenderers {
       if (contentContainer) {
         contentContainer.querySelectorAll('.sc-jSwlEQ, .bottomWrap, .eduOtherTopicsSection').forEach(el => el.remove());
 
-        // Render "Other Categories" bar below, excluding the currently open page
+        // Render a common, consistent "Other Categories" bar across all relevant pages
         const currentPath = window.location.pathname.toLowerCase().replace(/\/+$/, '').replace(/\/index\.html$/, '');
         const currentTitleKey = (pillar && pillar.title ? pillar.title : '').trim().toLowerCase();
+        const seenLinks = new Set();
         const otherCategories = this.getActivePillars(pillars)
-          .filter(p => {
-            const pLink = (p.link || '').toLowerCase().replace(/\/+$/, '').replace(/\/index\.html$/, '');
-            const pKey = (p.key || '').toLowerCase();
-            const pTitle = (p.title || '').trim().toLowerCase();
-            if (pLink && pLink === currentPath) return false;
-            if (pKey && (pKey === s || (pillar && pillar.key && pKey === String(pillar.key).toLowerCase()))) return false;
-            if (currentTitleKey && pTitle === currentTitleKey) return false;
-            return pTitle !== s;
-          })
           .map(p => {
             const rawTitle = (p.title || '').trim();
             const label = rawTitle.toLowerCase() === 'initiative'
               ? 'Initiatives'
               : (rawTitle ? rawTitle.charAt(0).toUpperCase() + rawTitle.slice(1) : 'Initiative');
-            return {
-              label,
-              href: p.link || '/index.html#myBlog'
-            };
+            const href = p.link || '/index.html#myBlog';
+            const normHref = href.toLowerCase().replace(/\/+$/, '').replace(/\/index\.html$/, '');
+            const pKey = (p.key || '').toLowerCase();
+            const pTitle = rawTitle.toLowerCase();
+            const isCurrent = Boolean(
+              (normHref && currentPath && normHref === currentPath) ||
+              (pKey && (pKey === s || (pillar && pillar.key && pKey === String(pillar.key).toLowerCase()))) ||
+              (currentTitleKey && pTitle === currentTitleKey) ||
+              (s && pTitle === s)
+            );
+            return { label, href, normHref, isCurrent };
+          })
+          .filter(c => {
+            const dedupeKey = c.normHref || c.label.toLowerCase();
+            if (seenLinks.has(dedupeKey)) return false;
+            seenLinks.add(dedupeKey);
+            return true;
           });
 
         if (otherCategories.length) {
@@ -1888,7 +1893,7 @@ class UIRenderers {
             <h3 class="eduOtherTopicsLabel">Other Categories</h3>
             <div class="eduOtherTopicsViewport">
               <div class="eduOtherTopicsRow">
-                ${otherCategories.map(c => `<a href="${this.escapeHtml(c.href)}" class="eduOtherTopicLink">${this.escapeHtml(c.label)}</a>`).join('')}
+                ${otherCategories.map(c => `<a href="${this.escapeHtml(c.href)}" class="eduOtherTopicLink${c.isCurrent ? ' is-active' : ''}"${c.isCurrent ? ' aria-current="page"' : ''}>${this.escapeHtml(c.label)}</a>`).join('')}
               </div>
             </div>
           `;
