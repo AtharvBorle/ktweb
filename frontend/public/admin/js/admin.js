@@ -106,7 +106,7 @@ function setupAuthHandlers() {
         window.adminUI.showAdminApp(res.data.admin);
         await refreshAdminData();
       } else {
-        alert(res.message || 'Invalid username or password.');
+        window.adminUI.showToast(res.message || 'Invalid username or password.');
       }
     });
   }
@@ -185,23 +185,23 @@ function setupAuthHandlers() {
       const confirmPassword = window.adminUI.getVal('confirmAdminPassword');
 
       if (newPassword !== confirmPassword) {
-        alert('New passwords do not match. Please verify and try again.');
+        window.adminUI.showToast('New passwords do not match. Please verify and try again.');
         return;
       }
 
       if (newPassword.length < 8) {
-        alert('New password must be at least 8 characters long.');
+        window.adminUI.showToast('New password must be at least 8 characters long.');
         return;
       }
 
       const res = await window.adminService.changePassword(currentPassword, newPassword);
       if (res.success) {
-        alert('Password changed successfully!');
+        window.adminUI.showToast('Password changed successfully!');
         closeModal();
         pwdForm.reset();
         await refreshAdminData();
       } else {
-        alert(res.message || 'Error updating password.');
+        window.adminUI.showToast(res.message || 'Error updating password.');
       }
     });
   }
@@ -226,10 +226,10 @@ function setupFormSubmissions() {
 
     const res = await window.adminService.updateSettings({ sectionVisibility });
     if (res.success) {
-      alert('Section visibility updated! Deactivated sections are now hidden on the live website.');
+      window.adminUI.showToast('Section visibility updated! Deactivated sections are now hidden on the live website.');
       await refreshAdminData();
     } else {
-      alert(res.message || 'Failed to update section visibility');
+      window.adminUI.showToast(res.message || 'Failed to update section visibility');
     }
   };
 
@@ -313,10 +313,10 @@ function setupFormSubmissions() {
 
       const res = await window.adminService.updateSettings(payload);
       if (res.success) {
-        alert('Header & Branding settings updated successfully!');
+        window.adminUI.showToast('Header & Branding settings updated successfully!');
         await refreshAdminData();
       } else {
-        alert(res.message || 'Failed to update settings');
+        window.adminUI.showToast(res.message || 'Failed to update settings');
       }
     });
   }
@@ -336,10 +336,10 @@ function setupFormSubmissions() {
 
       const res = await window.adminService.updateHero(payload);
       if (res.success) {
-        alert('Hero banner saved successfully!');
+        window.adminUI.showToast('Hero banner saved successfully!');
         await refreshAdminData();
       } else {
-        alert(res.message || 'Failed to update hero section');
+        window.adminUI.showToast(res.message || 'Failed to update hero section');
       }
     });
   }
@@ -355,10 +355,10 @@ function setupFormSubmissions() {
       };
       const res = await window.adminService.updateSettings(payload);
       if (res.success) {
-        alert('Key Highlights Section header updated!');
+        window.adminUI.showToast('Key Highlights Section header updated!');
         await refreshAdminData();
       } else {
-        alert(res.message || 'Error saving highlights section header');
+        window.adminUI.showToast(res.message || 'Error saving highlights section header');
       }
     });
   }
@@ -377,12 +377,12 @@ function setupFormSubmissions() {
       };
       const res = await window.adminService.saveKeyHighlight(payload);
       if (res.success) {
-        alert('Highlight card saved!');
+        window.adminUI.showToast('Highlight card saved!');
         hlForm.reset();
         window.adminUI.setVal('highlightId', '');
         await refreshAdminData();
       } else {
-        alert(res.message || 'Error saving highlight card');
+        window.adminUI.showToast(res.message || 'Error saving highlight card');
       }
     });
   }
@@ -398,10 +398,10 @@ function setupFormSubmissions() {
       };
       const res = await window.adminService.updateSettings(payload);
       if (res.success) {
-        alert('Meet Kunal section header updated!');
+        window.adminUI.showToast('Meet Kunal section header updated!');
         await refreshAdminData();
       } else {
-        alert(res.message || 'Error saving meet section header');
+        window.adminUI.showToast(res.message || 'Error saving meet section header');
       }
     });
   }
@@ -418,12 +418,12 @@ function setupFormSubmissions() {
       };
       const res = await window.adminService.saveMeetKunal(payload);
       if (res.success) {
-        alert('Meet slide saved!');
+        window.adminUI.showToast('Meet slide saved!');
         meetForm.reset();
         window.adminUI.setVal('meetId', '');
         await refreshAdminData();
       } else {
-        alert(res.message || 'Error saving meet slide');
+        window.adminUI.showToast(res.message || 'Error saving meet slide');
       }
     });
   }
@@ -439,10 +439,10 @@ function setupFormSubmissions() {
       };
       const res = await window.adminService.updateSettings(payload);
       if (res.success) {
-        alert('Initiatives section header updated!');
+        window.adminUI.showToast('Initiatives section header updated!');
         await refreshAdminData();
       } else {
-        alert(res.message || 'Error saving initiatives header');
+        window.adminUI.showToast(res.message || 'Error saving initiatives header');
       }
     });
   }
@@ -530,7 +530,7 @@ function setupFormSubmissions() {
 
       const res = await window.adminService.saveInitiativePillar(payload);
       if (res.success) {
-        alert(`Initiative saved successfully! Route: ${targetUrl}`);
+        window.adminUI.showToast(`Initiative saved successfully! Route: ${targetUrl}`);
         pillarForm.reset();
         window.adminUI.setVal('pillarId', '');
         window.adminUI.setVal('pillarLink', '');
@@ -540,7 +540,7 @@ function setupFormSubmissions() {
         if (btnCancelPillar) btnCancelPillar.style.display = 'none';
         await refreshAdminData();
       } else {
-        alert(res.message || 'Error saving initiative');
+        window.adminUI.showToast(res.message || 'Error saving initiative');
       }
     });
   }
@@ -576,10 +576,10 @@ function setupFormSubmissions() {
 
       const res = await window.adminService.updateOrganization(payload);
       if (res.success) {
-        alert('BJYM section saved successfully!');
+        window.adminUI.showToast('BJYM section saved successfully!');
         await refreshAdminData();
       } else {
-        alert(res.message || 'Failed to save BJYM section');
+        window.adminUI.showToast(res.message || 'Failed to save BJYM section');
       }
     });
   }
@@ -720,7 +720,7 @@ function setupFormSubmissions() {
 
       const res = await window.adminService.saveGallery(payload);
       if (res.success) {
-        alert('Gallery item saved!');
+        window.adminUI.showToast('Gallery item saved!');
         const keptType = type;
 
         // Reset field contents only, while preserving the chosen media type
@@ -763,10 +763,10 @@ function setupFormSubmissions() {
 
       const res = await window.adminService.updateSettings(payload);
       if (res.success) {
-        alert('In Parliament settings saved!');
+        window.adminUI.showToast('In Parliament settings saved!');
         await refreshAdminData();
       } else {
-        alert(res.message || 'Error saving parliament settings');
+        window.adminUI.showToast(res.message || 'Error saving parliament settings');
       }
     });
   }
@@ -784,12 +784,12 @@ function setupFormSubmissions() {
 
       const res = await window.adminService.saveParliamentItem(payload);
       if (res.success) {
-        alert('Parliamentary item saved!');
+        window.adminUI.showToast('Parliamentary item saved!');
         parlItemForm.reset();
         window.adminUI.setVal('parliamentItemId', '');
         await refreshAdminData();
       } else {
-        alert(res.message || 'Error saving parliament item');
+        window.adminUI.showToast(res.message || 'Error saving parliament item');
       }
     });
   }
@@ -806,10 +806,10 @@ function setupFormSubmissions() {
 
       const res = await window.adminService.updateSettings(payload);
       if (res.success) {
-        alert('Projects page settings saved!');
+        window.adminUI.showToast('Projects page settings saved!');
         await refreshAdminData();
       } else {
-        alert(res.message || 'Error saving project settings');
+        window.adminUI.showToast(res.message || 'Error saving project settings');
       }
     });
   }
@@ -828,12 +828,12 @@ function setupFormSubmissions() {
 
       const res = await window.adminService.saveProject(payload);
       if (res.success) {
-        alert('Constituency Project saved!');
+        window.adminUI.showToast('Constituency Project saved!');
         projForm.reset();
         window.adminUI.setVal('constituencyProjectId', '');
         await refreshAdminData();
       } else {
-        alert(res.message || 'Error saving project');
+        window.adminUI.showToast(res.message || 'Error saving project');
       }
     });
   }
@@ -938,6 +938,17 @@ function setupFormSubmissions() {
         setSectorFeedback('Invalid video format. Please upload .mp4, .webm, .mov, or .ogg.', '');
         return;
       }
+      const maxBytes = (window.adminUI && typeof window.adminUI.getMaxUploadSizeBytes === 'function')
+        ? window.adminUI.getMaxUploadSizeBytes()
+        : (50 * 1024 * 1024);
+      const maxMb = Math.round(maxBytes / (1024 * 1024));
+      if (typeof file.size === 'number' && file.size > maxBytes) {
+        const mb = (file.size / (1024 * 1024)).toFixed(1);
+        sectorVideoFileInput.value = '';
+        if (sectorVideoUploadStatus) sectorVideoUploadStatus.style.display = 'none';
+        setSectorFeedback(`Video "${file.name}" (${mb} MB) exceeds the maximum allowed file size of ${maxMb} MB. Please select a smaller video file or paste a YouTube link instead.`, '');
+        return;
+      }
       if (sectorVideoUploadStatus) {
         sectorVideoUploadStatus.style.display = 'block';
         sectorVideoUploadStatus.innerText = 'Uploading topic video...';
@@ -957,7 +968,10 @@ function setupFormSubmissions() {
       } else {
         if (sectorVideoUploadStatus) sectorVideoUploadStatus.style.display = 'none';
         sectorVideoFileInput.value = '';
-        setSectorFeedback((uploadRes && uploadRes.message) || 'Failed to upload video file.', '');
+        const errMsg = (uploadRes && uploadRes.message && !/failed to fetch/i.test(uploadRes.message))
+          ? uploadRes.message
+          : `Failed to upload video file. Please ensure the file is under ${maxMb} MB and in a supported format (.mp4, .webm, .mov, .ogg), or paste a YouTube link instead.`;
+        setSectorFeedback(errMsg, '');
       }
     });
   }
@@ -1313,7 +1327,7 @@ function setupFormSubmissions() {
       const heroSubtitle = (window.adminUI.getVal(`${prefix}HeroSubtitleInput`) || defaultSubtitle || prefix).toUpperCase();
       const heroIntro = window.adminUI.getVal(`${prefix}HeroIntroInput`);
       if (!heroTitle || !heroIntro) {
-        alert('Please enter both Hero Title and Hero Intro Paragraph.');
+        window.adminUI.showToast('Please enter both Hero Title and Hero Intro Paragraph.');
         return;
       }
       const payload = {};
@@ -1334,7 +1348,7 @@ function setupFormSubmissions() {
         }
         await refreshAdminData();
       } else {
-        alert((res && res.message) || 'Error saving hero settings');
+        window.adminUI.showToast((res && res.message) || 'Error saving hero settings');
       }
     });
   }
@@ -1423,14 +1437,14 @@ function setupFormSubmissions() {
             window.adminUI.sectionDraftPhotos[prefix].push({ src: uploadRes.data.url, caption: '' });
             uploaded.push(file.name);
           } else {
-            errors.push((uploadRes && uploadRes.message) || `Upload failed for "${file.name}".`);
+            errors.push((uploadRes && uploadRes.message) || `Upload failed for "${file.name}". Please ensure the file is under 50 MB and in a supported format.`);
           }
         }
         if (photoStatusEl) photoStatusEl.style.display = 'none';
         photoUploadIn.value = '';
         renderPhotos();
         if (errors.length) {
-          setFeedback(errors[0], uploaded.length ? `Uploaded ${uploaded.length} photo(s). Click "Save Topic" to publish.` : '');
+          setFeedback(errors.join('\n'), uploaded.length ? `Uploaded ${uploaded.length} photo(s). Click "Save Topic" to publish.` : '');
         } else if (uploaded.length) {
           setFeedback('', `Uploaded ${uploaded.length} photo(s). Click "Save Topic" to publish.`);
         }
@@ -1513,6 +1527,17 @@ function setupFormSubmissions() {
           setFeedback('Invalid video format. Please upload .mp4, .webm, .mov, or .ogg.', '');
           return;
         }
+        const maxBytes = (window.adminUI && typeof window.adminUI.getMaxUploadSizeBytes === 'function')
+          ? window.adminUI.getMaxUploadSizeBytes()
+          : (50 * 1024 * 1024);
+        const maxMb = Math.round(maxBytes / (1024 * 1024));
+        if (typeof file.size === 'number' && file.size > maxBytes) {
+          const mb = (file.size / (1024 * 1024)).toFixed(1);
+          videoFileIn.value = '';
+          if (videoStatusEl) videoStatusEl.style.display = 'none';
+          setFeedback(`Video "${file.name}" (${mb} MB) exceeds the maximum allowed file size of ${maxMb} MB. Please select a smaller video file or paste a YouTube link instead.`, '');
+          return;
+        }
         if (videoStatusEl) {
           videoStatusEl.style.display = 'block';
           videoStatusEl.innerText = 'Uploading topic video...';
@@ -1530,7 +1555,10 @@ function setupFormSubmissions() {
         } else {
           if (videoStatusEl) videoStatusEl.style.display = 'none';
           videoFileIn.value = '';
-          setFeedback((uploadRes && uploadRes.message) || 'Failed to upload video file.', '');
+          const errMsg = (uploadRes && uploadRes.message && !/failed to fetch/i.test(uploadRes.message))
+            ? uploadRes.message
+            : `Failed to upload video file. Please ensure the file is under ${maxMb} MB and in a supported format (.mp4, .webm, .mov, .ogg), or paste a YouTube link instead.`;
+          setFeedback(errMsg, '');
         }
       });
     }
@@ -1685,7 +1713,7 @@ function setupFormSubmissions() {
           }
           await refreshAdminData();
         } else {
-          alert((res && res.message) || 'Error saving blog page articles selection');
+          window.adminUI.showToast((res && res.message) || 'Error saving blog page articles selection');
         }
       });
     }
@@ -1752,7 +1780,7 @@ function setupFormSubmissions() {
       e.preventDefault();
       const pdfUrl = window.adminUI.getVal('reportCardPdfUploadPath');
       if (!pdfUrl) {
-        alert('Please attach a PDF document first.');
+        window.adminUI.showToast('Please attach a PDF document first.');
         return;
       }
 
@@ -1765,7 +1793,7 @@ function setupFormSubmissions() {
 
       const res = await window.adminService.saveReportCard(payload);
       if (res.success) {
-        alert('Report Card PDF saved successfully!');
+        window.adminUI.showToast('Report Card PDF saved successfully!');
         reportCardForm.reset();
         window.adminUI.setVal('reportCardId', '');
         window.adminUI.setVal('reportCardPdfUploadPath', '');
@@ -1773,7 +1801,7 @@ function setupFormSubmissions() {
         if (sEl) sEl.style.display = 'none';
         await refreshAdminData();
       } else {
-        alert(res.message || 'Error saving report card');
+        window.adminUI.showToast(res.message || 'Error saving report card');
       }
     });
   }
@@ -1787,7 +1815,7 @@ function setupFormSubmissions() {
       const emailVal = emailInput ? emailInput.value.trim() : '';
 
       if (!emailVal || !emailVal.includes('@') || !emailVal.includes('.')) {
-        alert('Please enter a valid email address.');
+        window.adminUI.showToast('Please enter a valid email address.');
         return;
       }
 
@@ -1796,14 +1824,14 @@ function setupFormSubmissions() {
       });
 
       if (res.success) {
-        alert('Notification email updated successfully! Future Contact Us submissions will be sent to ' + emailVal);
+        window.adminUI.showToast('Notification email updated successfully! Future Contact Us submissions will be sent to ' + emailVal);
         const notifBadge = document.getElementById('currentNotificationEmailBadge');
         if (notifBadge) notifBadge.innerText = emailVal;
         const inboxNotifBadge = document.getElementById('inboxNotificationEmailBadge');
         if (inboxNotifBadge) inboxNotifBadge.innerText = emailVal;
         await refreshAdminData();
       } else {
-        alert(res.message || 'Failed to update notification email.');
+        window.adminUI.showToast(res.message || 'Failed to update notification email.');
       }
     });
   }
@@ -1815,7 +1843,7 @@ function setupFormSubmissions() {
       const emailInput = document.getElementById('settingNotificationEmail');
       const emailVal = emailInput ? emailInput.value.trim() : '';
       if (!emailVal || !emailVal.includes('@')) {
-        alert('Please enter a valid email address first.');
+        window.adminUI.showToast('Please enter a valid email address first.');
         return;
       }
 
@@ -1825,12 +1853,12 @@ function setupFormSubmissions() {
       try {
         const res = await window.adminService.sendTestEmail(emailVal);
         if (res.success) {
-          alert(res.message || `Test email sent successfully to ${emailVal}!`);
+          window.adminUI.showToast(res.message || `Test email sent successfully to ${emailVal}!`);
         } else {
-          alert(res.message || 'Failed to send test email.');
+          window.adminUI.showToast(res.message || 'Failed to send test email.');
         }
       } catch (err) {
-        alert('Error sending test email: ' + err.message);
+        window.adminUI.showToast('Error sending test email: ' + err.message);
       } finally {
         btnSendTestEmail.disabled = false;
         btnSendTestEmail.innerText = 'Send Test Email';
@@ -1876,9 +1904,15 @@ function setupTableEventDelegation() {
     // Delete Initiative Pillar
     if (target.classList.contains('deletePillarBtn')) {
       const id = target.getAttribute('data-id');
-      if (confirm(`Delete initiative pillar #${id}?`)) {
+      if (await window.adminUI.showConfirm({
+        title: 'Delete Initiative Pillar',
+        message: 'Are you sure you want to permanently delete this initiative pillar? This action cannot be undone.',
+        confirmText: 'Delete',
+        cancelText: 'Cancel'
+      })) {
         await window.adminService.deleteInitiativePillar(id);
         await refreshAdminData();
+        window.adminUI.showToast('Initiative pillar deleted successfully.', 'success');
       }
     }
 
@@ -1886,9 +1920,15 @@ function setupTableEventDelegation() {
     // Delete Highlight
     if (target.classList.contains('deleteHighlightBtn')) {
       const id = target.getAttribute('data-id');
-      if (confirm(`Delete highlight #${id}?`)) {
+      if (await window.adminUI.showConfirm({
+        title: 'Delete Highlight',
+        message: 'Are you sure you want to permanently delete this highlight card? This action cannot be undone.',
+        confirmText: 'Delete',
+        cancelText: 'Cancel'
+      })) {
         await window.adminService.deleteKeyHighlight(id);
         await refreshAdminData();
+        window.adminUI.showToast('Highlight deleted successfully.', 'success');
       }
     }
 
@@ -1912,9 +1952,15 @@ function setupTableEventDelegation() {
     // Delete Meet Kunal
     if (target.classList.contains('deleteMeetBtn')) {
       const id = target.getAttribute('data-id');
-      if (confirm(`Delete slide #${id}?`)) {
+      if (await window.adminUI.showConfirm({
+        title: 'Delete Biography Slide',
+        message: 'Are you sure you want to permanently delete this Meet Kunal biography slide? This action cannot be undone.',
+        confirmText: 'Delete',
+        cancelText: 'Cancel'
+      })) {
         await window.adminService.deleteMeetKunal(id);
         await refreshAdminData();
+        window.adminUI.showToast('Biography slide deleted successfully.', 'success');
       }
     }
 
@@ -1940,7 +1986,12 @@ function setupTableEventDelegation() {
       const id = standaloneDeleteBtn.getAttribute('data-id');
       const pfx = standaloneDeleteBtn.getAttribute('data-prefix') || '';
       if (!id || !pfx) return;
-      if (confirm(`Delete topic #${id}?`)) {
+      if (await window.adminUI.showConfirm({
+        title: 'Delete Topic',
+        message: 'Are you sure you want to permanently delete this topic? This action cannot be undone.',
+        confirmText: 'Delete',
+        cancelText: 'Cancel'
+      })) {
         const res = await window.adminService.deleteSectorItem(id);
         if (res && res.success) {
           if (window.adminUI.getVal(`${pfx}ItemId`) === String(id)) {
@@ -1950,7 +2001,7 @@ function setupTableEventDelegation() {
           }
           await refreshAdminData();
         } else {
-          alert((res && res.message) || 'Error deleting topic');
+          window.adminUI.showToast((res && res.message) || 'Error deleting topic');
         }
       }
       return;
@@ -2020,7 +2071,12 @@ function setupTableEventDelegation() {
       e.preventDefault();
       const id = deleteSectorBtn.getAttribute('data-id');
       if (!id) return;
-      if (confirm(`Delete category topic #${id}?`)) {
+      if (await window.adminUI.showConfirm({
+        title: 'Delete Category Topic',
+        message: 'Are you sure you want to permanently delete this category topic? This action cannot be undone.',
+        confirmText: 'Delete',
+        cancelText: 'Cancel'
+      })) {
         const res = await window.adminService.deleteSectorItem(id);
         if (res && res.success) {
           if (window.adminUI.getVal('sectorItemId') === String(id)) {
@@ -2040,7 +2096,7 @@ function setupTableEventDelegation() {
           }
           await refreshAdminData();
         } else {
-          alert((res && res.message) || 'Error deleting category topic');
+          window.adminUI.showToast((res && res.message) || 'Error deleting category topic');
         }
       }
       return;
@@ -2113,9 +2169,15 @@ function setupTableEventDelegation() {
     // Delete Parliament Item
     if (target.classList.contains('deleteParlBtn')) {
       const id = target.getAttribute('data-id');
-      if (confirm(`Delete parliamentary item #${id}?`)) {
+      if (await window.adminUI.showConfirm({
+        title: 'Delete Parliamentary Item',
+        message: 'Are you sure you want to permanently delete this parliamentary item? This action cannot be undone.',
+        confirmText: 'Delete',
+        cancelText: 'Cancel'
+      })) {
         await window.adminService.deleteParliamentItem(id);
         await refreshAdminData();
+        window.adminUI.showToast('Parliamentary item deleted successfully.', 'success');
       }
     }
 
@@ -2135,9 +2197,15 @@ function setupTableEventDelegation() {
     // Delete Project
     if (target.classList.contains('deleteProjBtn')) {
       const id = target.getAttribute('data-id');
-      if (confirm(`Delete project item #${id}?`)) {
+      if (await window.adminUI.showConfirm({
+        title: 'Delete Project Item',
+        message: 'Are you sure you want to permanently delete this project item? This action cannot be undone.',
+        confirmText: 'Delete',
+        cancelText: 'Cancel'
+      })) {
         await window.adminService.deleteProject(id);
         await refreshAdminData();
+        window.adminUI.showToast('Project item deleted successfully.', 'success');
       }
     }
 
@@ -2161,12 +2229,18 @@ function setupTableEventDelegation() {
       e.preventDefault();
       const id = deleteGalleryBtn.getAttribute('data-id');
       if (!id) return;
-      if (confirm(`Delete gallery item #${id}?`)) {
+      if (await window.adminUI.showConfirm({
+        title: 'Delete Gallery Item',
+        message: 'Are you sure you want to permanently delete this gallery item? This action cannot be undone.',
+        confirmText: 'Delete',
+        cancelText: 'Cancel'
+      })) {
         const res = await window.adminService.deleteGallery(id);
         if (res && res.success) {
           await refreshAdminData();
+          window.adminUI.showToast('Gallery item deleted successfully.', 'success');
         } else {
-          alert(res?.message || 'Error deleting gallery item');
+          window.adminUI.showToast(res?.message || 'Error deleting gallery item.', 'error');
         }
       }
       return;
@@ -2229,18 +2303,30 @@ function setupTableEventDelegation() {
     // Delete Message
     if (target.classList.contains('deleteMsgBtn')) {
       const id = target.getAttribute('data-id');
-      if (confirm(`Delete message #${id}?`)) {
+      if (await window.adminUI.showConfirm({
+        title: 'Delete Contact Message',
+        message: 'Are you sure you want to permanently delete this contact message? This action cannot be undone.',
+        confirmText: 'Delete',
+        cancelText: 'Cancel'
+      })) {
         await window.adminService.deleteMessage(id);
         await refreshAdminData();
+        window.adminUI.showToast('Contact message deleted successfully.', 'success');
       }
     }
 
     // Delete Report Card
     if (target.classList.contains('deleteReportCardBtn')) {
       const id = target.getAttribute('data-id');
-      if (confirm(`Delete report card #${id}?`)) {
+      if (await window.adminUI.showConfirm({
+        title: 'Delete Report Card',
+        message: 'Are you sure you want to permanently delete this report card PDF? This action cannot be undone.',
+        confirmText: 'Delete',
+        cancelText: 'Cancel'
+      })) {
         await window.adminService.deleteReportCard(id);
         await refreshAdminData();
+        window.adminUI.showToast('Report card deleted successfully.', 'success');
       }
     }
 
@@ -2289,11 +2375,11 @@ function setupTableEventDelegation() {
         await refreshAdminData();
       } else {
         toggle.checked = !nextActive;
-        alert((res && res.message) || 'Failed to update initiative visibility');
+        window.adminUI.showToast((res && res.message) || 'Failed to update initiative visibility');
       }
     } catch (err) {
       toggle.checked = !nextActive;
-      alert('Failed to update initiative visibility');
+      window.adminUI.showToast('Failed to update initiative visibility');
     } finally {
       toggle.disabled = false;
     }
