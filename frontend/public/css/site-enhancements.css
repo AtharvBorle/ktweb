@@ -3441,6 +3441,14 @@ footer .socialMedia a.socialColorLink:focus-visible {
   padding-right: 44px;
 }
 
+.eduOtherTopicLink.is-active {
+  color: #c2410c !important;
+  text-decoration: underline !important;
+  text-decoration-color: #F4821E !important;
+  text-decoration-thickness: 2px !important;
+  text-underline-offset: 6px !important;
+}
+
 .eduOtherTopicsRow::-webkit-scrollbar {
   display: none;
 }
