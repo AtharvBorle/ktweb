@@ -1855,6 +1855,248 @@ tr.blogSelectedRow {
   color: #4f46e5;
 }
 
+/* =================================================================
+   IN-APP TOAST NOTIFICATIONS & CONFIRMATION MODAL (KT-PW-013)
+   ================================================================= */
+.adminToastContainer {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 11000;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: min(420px, calc(100vw - 32px));
+  pointer-events: none;
+}
+
+.adminToast {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 13px 16px;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #1e293b;
+  border: 1px solid #e2e8f0;
+  border-left: 4px solid #3b82f6;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+  font-size: 13.5px;
+  line-height: 1.45;
+  opacity: 0;
+  transform: translateX(24px);
+  transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.adminToast.is-visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.adminToast.is-success {
+  border-left-color: #16a34a;
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+  color: #14532d;
+}
+
+.adminToast.is-error {
+  border-left-color: #dc2626;
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #7f1d1d;
+}
+
+.adminToast.is-warning {
+  border-left-color: #d97706;
+  background: #fffbeb;
+  border-color: #fde68a;
+  color: #78350f;
+}
+
+.adminToast.is-info {
+  border-left-color: #2563eb;
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1e3a8a;
+}
+
+.adminToastIcon {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  margin-top: 1px;
+  background: rgba(15, 23, 42, 0.08);
+}
+
+.adminToast.is-success .adminToastIcon { background: #dcfce7; color: #15803d; }
+.adminToast.is-error .adminToastIcon { background: #fee2e2; color: #b91c1c; }
+.adminToast.is-warning .adminToastIcon { background: #fef3c7; color: #b45309; }
+.adminToast.is-info .adminToastIcon { background: #dbeafe; color: #1d4ed8; }
+
+.adminToastMsg {
+  flex: 1;
+  min-width: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.adminToastClose {
+  flex-shrink: 0;
+  background: transparent;
+  border: none;
+  color: inherit;
+  opacity: 0.6;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 2px;
+}
+
+.adminToastClose:hover {
+  opacity: 1;
+}
+
+.adminConfirmModal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 11100;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.adminConfirmModal.is-open {
+  display: flex;
+}
+
+.adminConfirmBackdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.adminConfirmModal.is-visible .adminConfirmBackdrop {
+  opacity: 1;
+}
+
+.adminConfirmDialog {
+  position: relative;
+  z-index: 1;
+  width: min(440px, 100%);
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 24px 26px;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+  border: 1px solid #e2e8f0;
+  opacity: 0;
+  transform: translateY(10px) scale(0.96);
+  transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.adminConfirmModal.is-visible .adminConfirmDialog {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.adminConfirmHeader {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.adminConfirmIcon {
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.adminConfirmIcon.is-warning {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.adminConfirmTitle {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.adminConfirmMessage {
+  margin: 0 0 22px 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #475569;
+  white-space: pre-line;
+}
+
+.adminConfirmActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.adminConfirmBtn {
+  padding: 9px 18px;
+  font-size: 13.5px;
+  font-weight: 600;
+  font-family: inherit;
+  border-radius: 8px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.18s ease;
+}
+
+.adminConfirmBtnCancel {
+  background: #f1f5f9;
+  color: #334155;
+  border-color: #cbd5e1;
+}
+
+.adminConfirmBtnCancel:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.adminConfirmBtnDanger {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+.adminConfirmBtnDanger:hover {
+  background: #b91c1c;
+}
+
+.adminConfirmBtnPrimary {
+  background: var(--admin-primary);
+  color: #ffffff;
+}
+
+.adminConfirmBtnPrimary:hover {
+  background: var(--admin-primary-dark);
+}
+
 
 
 

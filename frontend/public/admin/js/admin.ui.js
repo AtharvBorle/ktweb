@@ -239,14 +239,14 @@ class AdminUIManager {
 
   showUploadFieldError(fileInput, msg) {
     if (!fileInput) {
-      alert(msg);
+      this.showToast(msg, 'error');
       return;
     }
     this.clearUploadFieldError(fileInput);
     fileInput.classList.add('is-field-invalid');
     const container = fileInput.closest('.formGroup') || fileInput.parentElement;
     if (!container) {
-      alert(msg);
+      this.showToast(msg, 'error');
       return;
     }
     let errEl = container.querySelector('.fieldUploadError[data-for="' + fileInput.id + '"]');
@@ -1597,6 +1597,162 @@ class AdminUIManager {
 
 // Global Singleton & Helper
 window.adminUI = new AdminUIManager();
+
+AdminUIManager.prototype.showToast = function(message, type) {
+  const text = String(message || '').trim();
+  if (!text) return;
+
+  let resolvedType = type;
+  if (!resolvedType) {
+    if (/success|updated|saved|sent|uploaded|published|completed/i.test(text)) resolvedType = 'success';
+    else if (/error|failed|invalid|exceeds|must |cannot|unable|wrong/i.test(text)) resolvedType = 'error';
+    else if (/please |warning|select |attach |first|verify/i.test(text)) resolvedType = 'warning';
+    else resolvedType = 'info';
+  }
+
+  let container = document.getElementById('adminToastContainer');
+  if (!container) {
+    container = document.createElement('div');
+    container.id = 'adminToastContainer';
+    container.className = 'adminToastContainer';
+    container.setAttribute('aria-live', 'polite');
+    container.setAttribute('aria-atomic', 'false');
+    document.body.appendChild(container);
+  }
+
+  const icons = { success: '✓', error: '!', warning: '!', info: 'i' };
+  const toast = document.createElement('div');
+  toast.className = `adminToast is-${resolvedType}`;
+  toast.setAttribute('role', resolvedType === 'error' ? 'alert' : 'status');
+
+  const iconEl = document.createElement('span');
+  iconEl.className = 'adminToastIcon';
+  iconEl.setAttribute('aria-hidden', 'true');
+  iconEl.textContent = icons[resolvedType] || 'i';
+
+  const msgEl = document.createElement('div');
+  msgEl.className = 'adminToastMsg';
+  msgEl.textContent = text;
+
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.className = 'adminToastClose';
+  closeBtn.setAttribute('aria-label', 'Dismiss notification');
+  closeBtn.textContent = '×';
+
+  toast.appendChild(iconEl);
+  toast.appendChild(msgEl);
+  toast.appendChild(closeBtn);
+  container.appendChild(toast);
+
+  const dismiss = () => {
+    toast.classList.remove('is-visible');
+    setTimeout(() => { if (toast.parentNode) toast.parentNode.removeChild(toast); }, 260);
+  };
+
+  closeBtn.addEventListener('click', dismiss);
+  requestAnimationFrame(() => toast.classList.add('is-visible'));
+  const duration = (resolvedType === 'error' || resolvedType === 'warning') ? 6000 : 4000;
+  setTimeout(dismiss, duration);
+};
+
+AdminUIManager.prototype.showConfirm = function(options) {
+  const opts = typeof options === 'string' ? { message: options } : (options || {});
+  const title = opts.title || 'Confirm Action';
+  const message = opts.message || 'Are you sure you want to continue?';
+  const confirmText = opts.confirmText || 'Delete';
+  const cancelText = opts.cancelText || 'Cancel';
+  const variant = opts.variant || 'danger';
+
+  return new Promise((resolve) => {
+    let modal = document.getElementById('adminConfirmModal');
+    if (modal && modal.parentNode) modal.parentNode.removeChild(modal);
+
+    modal = document.createElement('div');
+    modal.id = 'adminConfirmModal';
+    modal.className = 'adminConfirmModal';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-labelledby', 'adminConfirmTitle');
+
+    const backdrop = document.createElement('div');
+    backdrop.className = 'adminConfirmBackdrop';
+
+    const dialog = document.createElement('div');
+    dialog.className = 'adminConfirmDialog';
+
+    const header = document.createElement('div');
+    header.className = 'adminConfirmHeader';
+
+    const icon = document.createElement('div');
+    icon.className = `adminConfirmIcon${variant === 'danger' ? '' : ' is-warning'}`;
+    icon.setAttribute('aria-hidden', 'true');
+    icon.textContent = variant === 'danger' ? '!' : '?';
+
+    const titleEl = document.createElement('h3');
+    titleEl.id = 'adminConfirmTitle';
+    titleEl.className = 'adminConfirmTitle';
+    titleEl.textContent = title;
+
+    header.appendChild(icon);
+    header.appendChild(titleEl);
+
+    const msgEl = document.createElement('p');
+    msgEl.className = 'adminConfirmMessage';
+    msgEl.textContent = message;
+
+    const actions = document.createElement('div');
+    actions.className = 'adminConfirmActions';
+
+    const cancelBtn = document.createElement('button');
+    cancelBtn.type = 'button';
+    cancelBtn.className = 'adminConfirmBtn adminConfirmBtnCancel';
+    cancelBtn.textContent = cancelText;
+
+    const confirmBtn = document.createElement('button');
+    confirmBtn.type = 'button';
+    confirmBtn.className = `adminConfirmBtn ${variant === 'danger' ? 'adminConfirmBtnDanger' : 'adminConfirmBtnPrimary'}`;
+    confirmBtn.textContent = confirmText;
+
+    actions.appendChild(cancelBtn);
+    actions.appendChild(confirmBtn);
+    dialog.appendChild(header);
+    dialog.appendChild(msgEl);
+    dialog.appendChild(actions);
+    modal.appendChild(backdrop);
+    modal.appendChild(dialog);
+    document.body.appendChild(modal);
+
+    let settled = false;
+    const cleanup = (result) => {
+      if (settled) return;
+      settled = true;
+      document.removeEventListener('keydown', onKeyDown);
+      modal.classList.remove('is-visible');
+      setTimeout(() => {
+        if (modal.parentNode) modal.parentNode.removeChild(modal);
+        resolve(result);
+      }, 220);
+    };
+
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') cleanup(false);
+    };
+
+    backdrop.addEventListener('click', () => cleanup(false));
+    cancelBtn.addEventListener('click', () => cleanup(false));
+    confirmBtn.addEventListener('click', () => cleanup(true));
+    document.addEventListener('keydown', onKeyDown);
+
+    requestAnimationFrame(() => {
+      modal.classList.add('is-open');
+      requestAnimationFrame(() => {
+        modal.classList.add('is-visible');
+        cancelBtn.focus();
+      });
+    });
+  });
+};
 
 window.removeUploadedImage = function(pathId, previewId, fileId) {
   window.adminUI.setVal(pathId, '');

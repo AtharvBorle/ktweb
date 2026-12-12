@@ -160,7 +160,13 @@ class AdminService {
       return await res.json();
     } catch (err) {
       console.error(`Admin API Error [${endpoint}]:`, err);
-      return { success: false, message: err.message };
+      const rawMsg = err && err.message ? String(err.message) : '';
+      const friendlyMsg = /failed to fetch|networkerror|load failed/i.test(rawMsg)
+        ? (endpoint.includes('/upload')
+            ? 'Upload could not be completed. Please ensure the file is under 50 MB and in a supported format, and check that the server is running.'
+            : 'Unable to reach the server. Please check your connection and try again.')
+        : (rawMsg || 'An unexpected error occurred. Please try again.');
+      return { success: false, message: friendlyMsg };
     }
   }
 
