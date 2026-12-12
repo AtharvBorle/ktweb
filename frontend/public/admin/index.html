@@ -11,11 +11,21 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400;700&family=IBM+Plex+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        var hasSession = !!(localStorage.getItem('kt_admin_token') || sessionStorage.getItem('kt_admin_token'));
+        document.documentElement.classList.add(hasSession ? 'admin-session-likely' : 'admin-session-none');
+      } catch (e) {
+        document.documentElement.classList.add('admin-session-none');
+      }
+    })();
+  </script>
 </head>
 <body>
 
   <!-- LOGIN SCREEN -->
-  <div id="loginScreen" class="loginContainer">
+  <div id="loginScreen" class="loginContainer" style="display: none;">
     <div class="loginCard">
       <div class="loginHeader">
         <h2>Kunal Tilak CMS</h2>
@@ -1304,7 +1314,8 @@
                 </div>
                 <div class="formGroup fullWidth">
                   <label>Upload Report Card (PDF Document)</label>
-                  <input type="file" id="reportCardPdfUploadFile" accept="application/pdf" />
+                  <input type="file" id="reportCardPdfUploadFile" accept=".pdf,application/pdf" />
+                  <small class="uploadFormatHint" style="display: block; color: #64748b; font-size: 12px; margin-top: 4px;">Supported format: PDF • Max file size: 50 MB</small>
                   <input type="hidden" id="reportCardPdfUploadPath" required />
                   <div id="reportCardFileStatus" style="margin-top: 8px; font-size: 13px; color: #10b981; font-weight: bold; display: none;">
                     📄 PDF File Attached: <span id="reportCardFileNameDisplay"></span>
