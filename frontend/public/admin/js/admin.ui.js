@@ -762,8 +762,10 @@ class AdminUIManager {
           </div>
         </td>
         <td class="pillarActionsCell">
-          <button class="btn btn-sm btn-outline editPillarBtn" data-id="${item.id}" type="button">Edit</button>
-          <button class="btn btn-sm btn-danger deletePillarBtn" data-id="${item.id}" type="button">Delete</button>
+          <div class="tableActions">
+            <button class="btn btn-sm btn-outline editPillarBtn" data-id="${item.id}" type="button">Edit</button>
+            <button class="btn btn-sm btn-danger deletePillarBtn" data-id="${item.id}" type="button">Delete</button>
+          </div>
         </td>
       </tr>
     `;
@@ -780,8 +782,10 @@ class AdminUIManager {
         <td>${this.escapeHtml(item.issue || '')}</td>
         <td>${this.escapeHtml(item.description || '').substring(0, 80)}...</td>
         <td>
-          <button class="btn btn-sm btn-outline editHighlightBtn" data-id="${item.id}" type="button">Edit</button>
-          <button class="btn btn-sm btn-danger deleteHighlightBtn" data-id="${item.id}" type="button">Delete</button>
+          <div class="tableActions">
+            <button class="btn btn-sm btn-outline editHighlightBtn" data-id="${item.id}" type="button">Edit</button>
+            <button class="btn btn-sm btn-danger deleteHighlightBtn" data-id="${item.id}" type="button">Delete</button>
+          </div>
         </td>
       </tr>
     `).join('');
@@ -795,8 +799,10 @@ class AdminUIManager {
         <td><strong>${this.escapeHtml(item.title)}</strong></td>
         <td>${this.escapeHtml(item.content || '').substring(0, 100)}...</td>
         <td>
-          <button class="btn btn-sm btn-outline editMeetBtn" data-id="${item.id}" type="button">Edit</button>
-          <button class="btn btn-sm btn-danger deleteMeetBtn" data-id="${item.id}" type="button">Delete</button>
+          <div class="tableActions">
+            <button class="btn btn-sm btn-outline editMeetBtn" data-id="${item.id}" type="button">Edit</button>
+            <button class="btn btn-sm btn-danger deleteMeetBtn" data-id="${item.id}" type="button">Delete</button>
+          </div>
         </td>
       </tr>
     `).join('');
@@ -1016,8 +1022,10 @@ class AdminUIManager {
             <div style="font-size: 12.5px; color: #475569; line-height: 1.4;">${this.escapeHtml(previewText).substring(0, 120)}${previewText.length > 120 ? '...' : ''}</div>
           </td>
           <td>
-            <button class="btn btn-sm btn-outline standaloneEditTopicBtn" data-prefix="${prefix}" data-id="${item.id}" type="button">Edit</button>
-            <button class="btn btn-sm btn-danger standaloneDeleteTopicBtn" data-prefix="${prefix}" data-sector="${sectorKey}" data-id="${item.id}" type="button">Delete</button>
+            <div class="tableActions">
+              <button class="btn btn-sm btn-outline standaloneEditTopicBtn" data-prefix="${prefix}" data-id="${item.id}" type="button">Edit</button>
+              <button class="btn btn-sm btn-danger standaloneDeleteTopicBtn" data-prefix="${prefix}" data-sector="${sectorKey}" data-id="${item.id}" type="button">Delete</button>
+            </div>
           </td>
         </tr>
       `;
@@ -1221,8 +1229,10 @@ class AdminUIManager {
             <div style="font-size: 12.5px; color: #475569; line-height: 1.4;">${this.escapeHtml(previewText).substring(0, 110)}${previewText.length > 110 ? '...' : ''}</div>
           </td>
           <td>
-            <button class="btn btn-sm btn-outline editSectorBtn" data-id="${item.id}" type="button">Edit</button>
-            <button class="btn btn-sm btn-danger deleteSectorBtn" data-id="${item.id}" type="button">Delete</button>
+            <div class="tableActions">
+              <button class="btn btn-sm btn-outline editSectorBtn" data-id="${item.id}" type="button">Edit</button>
+              <button class="btn btn-sm btn-danger deleteSectorBtn" data-id="${item.id}" type="button">Delete</button>
+            </div>
           </td>
         </tr>
       `;
@@ -1349,8 +1359,10 @@ class AdminUIManager {
         <td><strong>${this.escapeHtml(item.title)}</strong></td>
         <td>${this.escapeHtml(item.description || '').substring(0, 80)}...</td>
         <td>
-          <button class="btn btn-sm btn-outline editParlBtn" data-id="${item.id}" type="button">Edit</button>
-          <button class="btn btn-sm btn-danger deleteParlBtn" data-id="${item.id}" type="button">Delete</button>
+          <div class="tableActions">
+            <button class="btn btn-sm btn-outline editParlBtn" data-id="${item.id}" type="button">Edit</button>
+            <button class="btn btn-sm btn-danger deleteParlBtn" data-id="${item.id}" type="button">Delete</button>
+          </div>
         </td>
       </tr>
     `).join('');
@@ -1365,8 +1377,10 @@ class AdminUIManager {
         <td><span class="badge" style="background:#eef2ff; color:#4f46e5; padding:3px 8px; border-radius:4px; font-weight:700;">${this.escapeHtml(item.category || 'General')}</span></td>
         <td>${this.escapeHtml(item.description || '').substring(0, 80)}...</td>
         <td>
-          <button class="btn btn-sm btn-outline editProjBtn" data-id="${item.id}" type="button">Edit</button>
-          <button class="btn btn-sm btn-danger deleteProjBtn" data-id="${item.id}" type="button">Delete</button>
+          <div class="tableActions">
+            <button class="btn btn-sm btn-outline editProjBtn" data-id="${item.id}" type="button">Edit</button>
+            <button class="btn btn-sm btn-danger deleteProjBtn" data-id="${item.id}" type="button">Delete</button>
+          </div>
         </td>
       </tr>
     `).join('');
@@ -1429,8 +1443,10 @@ class AdminUIManager {
           <td><span class="badge" style="background: ${isVideo ? '#fff7ed' : '#f0fdf4'}; color: ${isVideo ? '#c2410c' : '#15803d'}; padding: 4px 8px; border-radius: 4px; font-weight: 600;">${isVideo ? '🎬 Video' : '🖼️ Image'}</span></td>
           <td>${previewHtml}</td>
           <td>
-            <button class="btn btn-sm btn-outline editGalleryBtn" data-id="${item.id}" type="button">Edit</button>
-            <button class="btn btn-sm btn-danger deleteGalleryBtn" data-id="${item.id}" type="button">Delete</button>
+            <div class="tableActions">
+              <button class="btn btn-sm btn-outline editGalleryBtn" data-id="${item.id}" type="button">Edit</button>
+              <button class="btn btn-sm btn-danger deleteGalleryBtn" data-id="${item.id}" type="button">Delete</button>
+            </div>
           </td>
         </tr>
       `;
@@ -1450,8 +1466,10 @@ class AdminUIManager {
           </a>
         </td>
         <td>
-          <button class="btn btn-sm btn-outline editReportCardBtn" data-id="${c.id}" type="button">Edit</button>
-          <button class="btn btn-sm btn-danger deleteReportCardBtn" data-id="${c.id}" type="button">Delete</button>
+          <div class="tableActions">
+            <button class="btn btn-sm btn-outline editReportCardBtn" data-id="${c.id}" type="button">Edit</button>
+            <button class="btn btn-sm btn-danger deleteReportCardBtn" data-id="${c.id}" type="button">Delete</button>
+          </div>
         </td>
       </tr>
     `).join('');
@@ -1467,7 +1485,11 @@ class AdminUIManager {
         <td>${this.escapeHtml(msg.email || msg.phone)}</td>
         <td>${this.escapeHtml(msg.subject || '')}</td>
         <td>${this.escapeHtml(msg.message)}</td>
-        <td><button class="btn btn-sm btn-danger deleteMsgBtn" data-id="${msg.id}" type="button">Delete</button></td>
+        <td>
+          <div class="tableActions">
+            <button class="btn btn-sm btn-danger deleteMsgBtn" data-id="${msg.id}" type="button">Delete</button>
+          </div>
+        </td>
       </tr>
     `).join('');
   }

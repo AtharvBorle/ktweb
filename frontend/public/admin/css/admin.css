@@ -659,10 +659,24 @@ form > .btnSubmit,
   user-select: none;
 }
 
+.tableActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
 .adminTable td button.btn-sm,
 .adminTable td .btn-sm {
   white-space: nowrap;
-  margin: 0 6px 6px 0;
+  padding: 7px 14px;
+  min-width: 78px;
+  margin: 0 10px 8px 0;
+}
+
+.adminTable td .tableActions button.btn-sm,
+.adminTable td .tableActions .btn-sm {
+  margin: 0;
 }
 
 .adminTable td button + button,
