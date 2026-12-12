@@ -3345,12 +3345,12 @@ footer .socialMedia a.socialColorLink:focus-visible {
 }
 
 .eduOtherTopicsViewport::before {
-  left: 0;
+  left: 36px;
   background: linear-gradient(to right, #ffffff 15%, rgba(255, 255, 255, 0));
 }
 
 .eduOtherTopicsViewport::after {
-  right: 0;
+  right: 36px;
   background: linear-gradient(to left, #ffffff 15%, rgba(255, 255, 255, 0));
 }
 
@@ -3366,19 +3366,19 @@ footer .socialMedia a.socialColorLink:focus-visible {
   position: absolute;
   top: 50%;
   transform: translateY(-54%);
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   border: 1px solid #fed7aa;
-  background: rgba(255, 255, 255, 0.96);
+  background: rgba(255, 255, 255, 0.98);
   color: #fd5330;
-  font-size: 18px;
+  font-size: 20px;
   line-height: 1;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  z-index: 3;
+  z-index: 4;
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
   opacity: 0;
   pointer-events: none;
@@ -3386,11 +3386,22 @@ footer .socialMedia a.socialColorLink:focus-visible {
 }
 
 .eduOtherScrollBtn.prev {
-  left: 2px;
+  left: 0;
 }
 
 .eduOtherScrollBtn.next {
-  right: 2px;
+  right: 0;
+}
+
+.eduOtherTopicsViewport.is-scrollable .eduOtherScrollBtn {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.eduOtherTopicsViewport.is-scrollable .eduOtherScrollBtn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  pointer-events: none;
 }
 
 .eduOtherTopicsViewport.can-scroll-left .eduOtherScrollBtn.prev,
@@ -3399,7 +3410,7 @@ footer .socialMedia a.socialColorLink:focus-visible {
   pointer-events: auto;
 }
 
-.eduOtherScrollBtn:hover {
+.eduOtherScrollBtn:hover:not(:disabled) {
   background: #F4821E;
   color: #ffffff;
   border-color: #F4821E;
@@ -3416,13 +3427,18 @@ footer .socialMedia a.socialColorLink:focus-visible {
   white-space: nowrap;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-x: contain;
-  scroll-snap-type: x proximity;
+  scroll-snap-type: none;
   scrollbar-width: none;
   -ms-overflow-style: none;
   cursor: grab;
   user-select: none;
   padding: 6px 2px 10px 2px;
   will-change: scroll-position;
+}
+
+.eduOtherTopicsViewport.is-scrollable .eduOtherTopicsRow {
+  padding-left: 44px;
+  padding-right: 44px;
 }
 
 .eduOtherTopicsRow::-webkit-scrollbar {

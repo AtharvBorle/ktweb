@@ -1915,14 +1915,17 @@ class UIRenderers {
     row.querySelectorAll('a').forEach(a => a.setAttribute('draggable', 'false'));
     row.addEventListener('dragstart', (e) => e.preventDefault());
 
+    let prevBtn = viewport ? viewport.querySelector('.eduOtherScrollBtn.prev') : null;
+    let nextBtn = viewport ? viewport.querySelector('.eduOtherScrollBtn.next') : null;
+
     if (viewport && !viewport.querySelector('.eduOtherScrollBtn')) {
-      const prevBtn = document.createElement('button');
+      prevBtn = document.createElement('button');
       prevBtn.type = 'button';
       prevBtn.className = 'eduOtherScrollBtn prev';
       prevBtn.setAttribute('aria-label', 'Scroll categories left');
       prevBtn.innerHTML = '&#8249;';
 
-      const nextBtn = document.createElement('button');
+      nextBtn = document.createElement('button');
       nextBtn.type = 'button';
       nextBtn.className = 'eduOtherScrollBtn next';
       nextBtn.setAttribute('aria-label', 'Scroll categories right');
@@ -1934,21 +1937,45 @@ class UIRenderers {
       const scrollByStep = (dir) => {
         const maxScroll = Math.max(0, row.scrollWidth - row.clientWidth);
         if (maxScroll <= 2) return;
-        const step = Math.max(180, Math.round(row.clientWidth * 0.58));
-        if (!rafId) targetScroll = row.scrollLeft;
-        targetScroll = Math.max(0, Math.min(maxScroll, targetScroll + dir * step));
-        kickAnimation();
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        const step = Math.max(180, Math.round(row.clientWidth * 0.6));
+        const nextLeft = Math.max(0, Math.min(maxScroll, row.scrollLeft + dir * step));
+        targetScroll = nextLeft;
+        if (typeof row.scrollTo === 'function') {
+          row.scrollTo({ left: nextLeft, behavior: 'smooth' });
+        } else {
+          row.scrollLeft = nextLeft;
+        }
+        setTimeout(updateEdges, 220);
+        setTimeout(updateEdges, 420);
       };
 
-      prevBtn.addEventListener('click', () => scrollByStep(-1));
-      nextBtn.addEventListener('click', () => scrollByStep(1));
+      prevBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        scrollByStep(-1);
+      });
+      nextBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        scrollByStep(1);
+      });
     }
 
     const updateEdges = () => {
       if (!viewport) return;
       const maxScroll = Math.max(0, row.scrollWidth - row.clientWidth);
-      viewport.classList.toggle('can-scroll-left', row.scrollLeft > 4);
-      viewport.classList.toggle('can-scroll-right', maxScroll > 4 && row.scrollLeft < maxScroll - 4);
+      const isScrollable = maxScroll > 4;
+      const canLeft = isScrollable && row.scrollLeft > 4;
+      const canRight = isScrollable && row.scrollLeft < maxScroll - 4;
+      viewport.classList.toggle('is-scrollable', isScrollable);
+      viewport.classList.toggle('can-scroll-left', canLeft);
+      viewport.classList.toggle('can-scroll-right', canRight);
+      if (prevBtn) prevBtn.disabled = !canLeft;
+      if (nextBtn) nextBtn.disabled = !canRight;
     };
 
     const setGlideShift = (px) => {
