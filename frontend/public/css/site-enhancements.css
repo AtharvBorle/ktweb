@@ -4848,6 +4848,39 @@ footer {
   .dnnknw .right .slick-slider,
   .sc-hOayVG .right .slick-slider {
     padding-bottom: 50px !important;
+    overflow: hidden !important;
+  }
+
+  /* KT-PW-019: Keep Key Issues back/next arrow buttons safely inside mobile viewport */
+  .dnnknw .right .slick-arrow,
+  .sc-hOayVG .right .slick-arrow {
+    width: 64px !important;
+    height: 36px !important;
+    bottom: 0 !important;
+    top: auto !important;
+  }
+
+  .dnnknw .right .slick-arrow > div,
+  .sc-hOayVG .right .slick-arrow > div {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .dnnknw .right .slick-prev,
+  .sc-hOayVG .right .slick-prev {
+    left: 8px !important;
+    right: auto !important;
+    bottom: 0 !important;
+    transform: scale(-1) !important;
+    transform-origin: center center !important;
+  }
+
+  .dnnknw .right .slick-next,
+  .sc-hOayVG .right .slick-next {
+    left: 84px !important;
+    right: auto !important;
+    bottom: 0 !important;
+    transform: none !important;
   }
 }
 
@@ -6341,7 +6374,7 @@ section.sc-iUeHef {
   .jKBbUA .cointainer .sliderWrapper .slick-arrow.slick-prev,
   .initiativesSection .sliderWrapper .slick-arrow.slick-prev,
   #bengaluru .sliderWrapper .slick-arrow.slick-prev {
-    left: -52px !important;
+    left: -42px !important;
     right: auto !important;
   }
 
@@ -6350,7 +6383,7 @@ section.sc-iUeHef {
   .initiativesSection .sliderWrapper .slick-arrow.slick-next,
   #bengaluru .sliderWrapper .slick-arrow.slick-next {
     left: auto !important;
-    right: -52px !important;
+    right: -42px !important;
   }
 }
 
