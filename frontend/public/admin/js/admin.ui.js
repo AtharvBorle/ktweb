@@ -641,7 +641,8 @@ class AdminUIManager {
       const h = data.hero;
       this.setVal('heroHeadlineInput', h.headline);
       this.setVal('heroBioInput', h.heroBio);
-      this.setVal('reportCardPdfPath', h.reportCardPdf);
+      this.setVal('reportCardPdfPath', h.reportCardPdf || '');
+      this.updateHeroPdfPreview(h.reportCardPdf || '');
 
       this.setVal('heroPortraitPath', h.heroPortrait || '');
       this.setPreview('heroPortraitPreview', h.heroPortrait || '');
@@ -1502,7 +1503,7 @@ class AdminUIManager {
       { file: 'settingSubpageBannerFile', path: 'settingSubpageBannerPath', preview: 'settingSubpageBannerPreview', isImage: true },
       { file: 'heroPortraitFile', path: 'heroPortraitPath', preview: 'heroPortraitPreview', isImage: true },
       { file: 'heroBgFile', path: 'heroBgPath', preview: 'heroBgPreview', isImage: true },
-      { file: 'reportCardPdfFile', path: 'reportCardPdfPath', preview: null, isPdf: true },
+      { file: 'reportCardPdfFile', path: 'reportCardPdfPath', preview: null, isPdf: true, statusEl: 'heroReportCardPdfBox', nameEl: 'heroReportCardPdfName' },
       { file: 'reportCardPdfUploadFile', path: 'reportCardPdfUploadPath', preview: null, isPdf: true, statusEl: 'reportCardFileStatus', nameEl: 'reportCardFileNameDisplay' },
       { file: 'hlSectionImgFile', path: 'hlSectionImgPath', preview: 'hlSectionImgPreview', isImage: true },
       { file: 'meetLeaderImgFile', path: 'meetLeaderImgPath', preview: 'meetLeaderImgPreview', isImage: true },
@@ -1575,11 +1576,14 @@ class AdminUIManager {
             }
             if (mapping.statusEl) {
               const sEl = document.getElementById(mapping.statusEl);
-              if (sEl) sEl.style.display = 'block';
+              if (sEl) sEl.style.display = mapping.file === 'reportCardPdfFile' ? 'inline-flex' : 'block';
             }
             if (mapping.nameEl) {
               const nEl = document.getElementById(mapping.nameEl);
-              if (nEl) nEl.innerText = file.name;
+              if (nEl) {
+                nEl.innerText = file.name;
+                if (nEl.tagName === 'A') nEl.href = this.bustingUrl(url);
+              }
             }
           } else {
             fileInput.value = '';
@@ -1761,6 +1765,46 @@ window.removeUploadedImage = function(pathId, previewId, fileId) {
   if (fileInput) {
     fileInput.value = '';
     window.adminUI.clearUploadFieldError(fileInput);
+  }
+};
+
+AdminUIManager.prototype.updateHeroPdfPreview = function(pdfUrl) {
+  const box = document.getElementById('heroReportCardPdfBox');
+  const nameLink = document.getElementById('heroReportCardPdfName');
+  const cleanUrl = String(pdfUrl || '').trim();
+  if (!box) return;
+  if (cleanUrl) {
+    const fileName = decodeURIComponent(cleanUrl.split('?')[0].split('/').pop() || 'report-card.pdf');
+    if (nameLink) {
+      nameLink.innerText = fileName;
+      nameLink.href = this.bustingUrl(cleanUrl);
+    }
+    box.style.display = 'inline-flex';
+  } else {
+    if (nameLink) {
+      nameLink.innerText = '';
+      nameLink.href = '#';
+    }
+    box.style.display = 'none';
+  }
+};
+
+window.removeUploadedPdf = function(pathId, fileId, boxId, nameElId) {
+  window.adminUI.setVal(pathId, '');
+  const fileInput = document.getElementById(fileId);
+  if (fileInput) {
+    fileInput.value = '';
+    window.adminUI.clearUploadFieldError(fileInput);
+  }
+  const box = document.getElementById(boxId);
+  if (box) box.style.display = 'none';
+  const nameEl = document.getElementById(nameElId);
+  if (nameEl) {
+    nameEl.innerText = '';
+    if (nameEl.tagName === 'A') nameEl.href = '#';
+  }
+  if (typeof window.adminUI.showToast === 'function') {
+    window.adminUI.showToast('PDF removed. Click "Save Hero Banner" to apply changes.', 'info');
   }
 };
 

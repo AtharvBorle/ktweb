@@ -405,8 +405,13 @@
                 </div>
                 <div class="formGroup fullWidth">
                   <label>Upload 5-Year Report Card (PDF)</label>
-                  <input type="file" id="reportCardPdfFile" accept="application/pdf" />
+                  <input type="file" id="reportCardPdfFile" accept=".pdf,application/pdf" />
+                  <small class="uploadFormatHint" style="display: block; color: #64748b; font-size: 12px; margin-top: 4px;">Supported format: PDF • Max file size: 50 MB</small>
                   <input type="hidden" id="reportCardPdfPath" />
+                  <div id="heroReportCardPdfBox" style="display: none; margin-top: 10px; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 14px; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 8px; width: fit-content; max-width: 100%;">
+                    <a id="heroReportCardPdfName" href="#" target="_blank" rel="noopener noreferrer" style="color: #0369a1; font-size: 13px; font-weight: 600; text-decoration: underline; overflow-wrap: anywhere;"></a>
+                    <button type="button" class="btnRemoveImg" id="btnRemoveHeroReportPdf" onclick="removeUploadedPdf('reportCardPdfPath', 'reportCardPdfFile', 'heroReportCardPdfBox', 'heroReportCardPdfName')">Remove PDF</button>
+                  </div>
                 </div>
               </div>
 
