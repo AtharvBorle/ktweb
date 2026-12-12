@@ -938,6 +938,17 @@ function setupFormSubmissions() {
         setSectorFeedback('Invalid video format. Please upload .mp4, .webm, .mov, or .ogg.', '');
         return;
       }
+      const maxBytes = (window.adminUI && typeof window.adminUI.getMaxUploadSizeBytes === 'function')
+        ? window.adminUI.getMaxUploadSizeBytes()
+        : (50 * 1024 * 1024);
+      const maxMb = Math.round(maxBytes / (1024 * 1024));
+      if (typeof file.size === 'number' && file.size > maxBytes) {
+        const mb = (file.size / (1024 * 1024)).toFixed(1);
+        sectorVideoFileInput.value = '';
+        if (sectorVideoUploadStatus) sectorVideoUploadStatus.style.display = 'none';
+        setSectorFeedback(`Video "${file.name}" (${mb} MB) exceeds the maximum allowed file size of ${maxMb} MB. Please select a smaller video file or paste a YouTube link instead.`, '');
+        return;
+      }
       if (sectorVideoUploadStatus) {
         sectorVideoUploadStatus.style.display = 'block';
         sectorVideoUploadStatus.innerText = 'Uploading topic video...';
@@ -957,7 +968,10 @@ function setupFormSubmissions() {
       } else {
         if (sectorVideoUploadStatus) sectorVideoUploadStatus.style.display = 'none';
         sectorVideoFileInput.value = '';
-        setSectorFeedback((uploadRes && uploadRes.message) || 'Failed to upload video file.', '');
+        const errMsg = (uploadRes && uploadRes.message && !/failed to fetch/i.test(uploadRes.message))
+          ? uploadRes.message
+          : `Failed to upload video file. Please ensure the file is under ${maxMb} MB and in a supported format (.mp4, .webm, .mov, .ogg), or paste a YouTube link instead.`;
+        setSectorFeedback(errMsg, '');
       }
     });
   }
@@ -1513,6 +1527,17 @@ function setupFormSubmissions() {
           setFeedback('Invalid video format. Please upload .mp4, .webm, .mov, or .ogg.', '');
           return;
         }
+        const maxBytes = (window.adminUI && typeof window.adminUI.getMaxUploadSizeBytes === 'function')
+          ? window.adminUI.getMaxUploadSizeBytes()
+          : (50 * 1024 * 1024);
+        const maxMb = Math.round(maxBytes / (1024 * 1024));
+        if (typeof file.size === 'number' && file.size > maxBytes) {
+          const mb = (file.size / (1024 * 1024)).toFixed(1);
+          videoFileIn.value = '';
+          if (videoStatusEl) videoStatusEl.style.display = 'none';
+          setFeedback(`Video "${file.name}" (${mb} MB) exceeds the maximum allowed file size of ${maxMb} MB. Please select a smaller video file or paste a YouTube link instead.`, '');
+          return;
+        }
         if (videoStatusEl) {
           videoStatusEl.style.display = 'block';
           videoStatusEl.innerText = 'Uploading topic video...';
@@ -1530,7 +1555,10 @@ function setupFormSubmissions() {
         } else {
           if (videoStatusEl) videoStatusEl.style.display = 'none';
           videoFileIn.value = '';
-          setFeedback((uploadRes && uploadRes.message) || 'Failed to upload video file.', '');
+          const errMsg = (uploadRes && uploadRes.message && !/failed to fetch/i.test(uploadRes.message))
+            ? uploadRes.message
+            : `Failed to upload video file. Please ensure the file is under ${maxMb} MB and in a supported format (.mp4, .webm, .mov, .ogg), or paste a YouTube link instead.`;
+          setFeedback(errMsg, '');
         }
       });
     }

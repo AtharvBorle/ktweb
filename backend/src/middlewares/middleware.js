@@ -380,6 +380,13 @@ const errorHandler = (err, req, res, next) => {
 
   // Multer Errors
   if (err instanceof multer.MulterError) {
+    if (err.code === 'LIMIT_FILE_SIZE') {
+      const maxMb = Math.round(config.upload.maxFileSize / (1024 * 1024));
+      return res.status(413).json(ApiResponse.error(
+        `File size exceeds the maximum allowed limit of ${maxMb} MB. Please select a smaller file.`,
+        413
+      ));
+    }
     return res.status(400).json(ApiResponse.error(`File upload error: ${err.message}`, 400));
   }
 
