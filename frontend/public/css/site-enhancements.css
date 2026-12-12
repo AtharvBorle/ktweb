@@ -980,6 +980,71 @@ header .linkWrap img,
   box-sizing: border-box !important;
 }
 
+/* KT-PW-017: BJYM Sub-Card Wrapping & See More / See Less Controls */
+.bjymWrapper .bjymLeft .leftBottom .content,
+.bjymWrapper .bjymRight .content {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-wrap: break-word;
+  word-break: break-word;
+}
+
+.bjymWrapper .bjymCardTitle {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  word-wrap: break-word;
+  word-break: break-word;
+}
+
+.bjymWrapper .bjymCardDesc {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  word-wrap: break-word;
+  word-break: break-word;
+}
+
+.bjymWrapper .bjymCardExpanded .bjymCardTitle,
+.bjymWrapper .bjymCardExpanded .bjymCardDesc {
+  display: block;
+  -webkit-line-clamp: unset;
+  overflow: visible;
+}
+
+.bjymToggleBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #F4821E;
+  font-size: 13px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color 0.18s ease;
+}
+
+.bjymToggleBtn:hover {
+  color: #c2410c;
+}
+
+.bjymToggleBtn:focus-visible {
+  outline: 2px solid #F4821E;
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
 /* 7. Strict 1180px Uniform Section Width Alignment across all homepage sections */
 .dQDszw .container,
 .jKBbUA .cointainer,
