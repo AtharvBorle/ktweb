@@ -79,6 +79,8 @@ class AdminUIManager {
   }
 
   showLoginScreen() {
+    document.documentElement.classList.remove('admin-session-likely');
+    document.documentElement.classList.add('admin-session-none');
     const login = document.getElementById('loginScreen');
     const app = document.getElementById('adminApp');
     if (login) login.style.display = 'flex';
@@ -86,6 +88,8 @@ class AdminUIManager {
   }
 
   showAdminApp(admin) {
+    document.documentElement.classList.remove('admin-session-none');
+    document.documentElement.classList.add('admin-session-likely');
     const login = document.getElementById('loginScreen');
     const app = document.getElementById('adminApp');
     if (login) login.style.display = 'none';
@@ -120,6 +124,11 @@ class AdminUIManager {
         const contentBody = document.querySelector('.contentBody');
         if (contentBody) contentBody.scrollTop = 0;
 
+        // Persist active tab across page refreshes
+        try {
+          sessionStorage.setItem('kt_admin_active_tab', target);
+        } catch (err) {}
+
         // When switching to gallery tab, ensure gallery upload type and sections are strictly synced
         if (target === 'gallery') {
           this.syncGalleryTypeUI();
@@ -127,6 +136,15 @@ class AdminUIManager {
 
       });
     });
+
+    // Restore last active tab on refresh
+    try {
+      const savedTab = sessionStorage.getItem('kt_admin_active_tab');
+      if (savedTab) {
+        const savedTabBtn = document.querySelector(`.navTab[data-tab="${savedTab}"]`);
+        if (savedTabBtn) savedTabBtn.click();
+      }
+    } catch (err) {}
 
     document.querySelectorAll('.navTabTrigger').forEach(btn => {
       btn.addEventListener('click', () => {

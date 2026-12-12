@@ -33,6 +33,20 @@ body {
   display: flex;
 }
 
+/* Prevent Login screen flash on authenticated page refresh */
+html.admin-session-likely #loginScreen {
+  display: none !important;
+}
+html.admin-session-likely #adminApp {
+  display: flex !important;
+}
+html.admin-session-none #loginScreen {
+  display: flex !important;
+}
+html.admin-session-none #adminApp {
+  display: none !important;
+}
+
 /* LOGIN SCREEN */
 .loginContainer {
   position: fixed;
