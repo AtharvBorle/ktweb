@@ -440,6 +440,14 @@ class ContentService {
     if (!paragraphs.length) {
       throw new BadRequestError('Topic content / description is required.');
     }
+    const combinedRaw = rawDesc || paragraphs.join('\n\n');
+    const trimmedContentLen = combinedRaw.trim().length;
+    if (trimmedContentLen < 50) {
+      throw new BadRequestError(`Associated Content (Paragraphs) must be at least 50 characters (currently ${trimmedContentLen} / 50).`);
+    }
+    if (trimmedContentLen > 5000 || combinedRaw.length > 5000) {
+      throw new BadRequestError('Associated Content (Paragraphs) cannot exceed 5,000 characters.');
+    }
 
     const normalizedPhotos = [];
     if (Array.isArray(sectorData.photos)) {

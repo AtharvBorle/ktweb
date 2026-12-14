@@ -73,10 +73,17 @@ const staticOptions = {
   dotfiles: 'ignore',
   index: false
 };
+const uploadStaticOptions = {
+  dotfiles: 'ignore',
+  index: false,
+  maxAge: '7d',
+  etag: true,
+  lastModified: true
+};
 
-app.use('/uploads', express.static(config.upload.destDir, staticOptions));
+app.use('/uploads', express.static(config.upload.destDir, uploadStaticOptions));
 if (fs.existsSync(config.upload.frontendUploadDir)) {
-  app.use('/uploads', express.static(config.upload.frontendUploadDir, staticOptions));
+  app.use('/uploads', express.static(config.upload.frontendUploadDir, uploadStaticOptions));
 }
 
 // 3.5. Legacy Subpage Redirects (e.g. /education/index.html -> /initiatives/education)

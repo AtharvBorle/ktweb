@@ -852,6 +852,8 @@ function setupFormSubmissions() {
   const sectorPhotoUploadStatus = document.getElementById('sectorPhotoUploadStatus');
   const sectorFormErrEl = document.getElementById('sectorFormValidationError');
   const sectorFormOkEl = document.getElementById('sectorFormSuccessMsg');
+  const sectorHeroErrEl = document.getElementById('sectorHeroIntroValidationError');
+  const sectorHeroOkEl = document.getElementById('sectorHeroIntroSuccessMsg');
   const btnSaveSectorHeroIntro = document.getElementById('btnSaveSectorHeroIntro');
 
   function setSectorFeedback(errMsg, okMsg) {
@@ -862,6 +864,17 @@ function setupFormSubmissions() {
     if (sectorFormOkEl) {
       sectorFormOkEl.style.display = okMsg ? 'block' : 'none';
       sectorFormOkEl.innerText = okMsg || '';
+    }
+  }
+
+  function setSectorHeroIntroFeedback(errMsg, okMsg) {
+    if (sectorHeroErrEl) {
+      sectorHeroErrEl.style.display = errMsg ? 'block' : 'none';
+      sectorHeroErrEl.innerText = errMsg || '';
+    }
+    if (sectorHeroOkEl) {
+      sectorHeroOkEl.style.display = okMsg ? 'block' : 'none';
+      sectorHeroOkEl.innerText = okMsg || '';
     }
   }
 
@@ -911,6 +924,9 @@ function setupFormSubmissions() {
     if (sectorFormHeading) sectorFormHeading.innerText = 'Add New Category Topic';
     if (btnSaveSector) btnSaveSector.innerText = 'Save Topic';
     if (btnCancelSector) btnCancelSector.style.display = 'none';
+    if (window.adminUI && typeof window.adminUI.updateSectorContentValidationState === 'function') {
+      window.adminUI.updateSectorContentValidationState({ resetTouched: true });
+    }
     setSectorFeedback('', '');
   }
 
@@ -997,6 +1013,7 @@ function setupFormSubmissions() {
   function applySectorFilterUI(filterVal) {
     const targetFilter = filterVal || 'all';
     window.adminUI.activeSectorFilter = targetFilter;
+    setSectorHeroIntroFeedback('', '');
     if (sectorFilterBar) {
       sectorFilterBar.querySelectorAll('.sectorFilterPill').forEach(p => {
         p.classList.toggle('active', p.getAttribute('data-filter') === targetFilter);
@@ -1054,9 +1071,10 @@ function setupFormSubmissions() {
     btnSaveSectorHeroIntro.addEventListener('click', async () => {
       const activeKey = window.adminUI.activeSectorFilter;
       if (!activeKey || activeKey === 'all') return;
+      setSectorHeroIntroFeedback('', '');
       const introText = window.adminUI.getVal('sectorHeroIntroInput');
       if (!introText) {
-        setSectorFeedback('Please enter a Category Hero Banner Intro before saving.', '');
+        setSectorHeroIntroFeedback('Please enter a Category Hero Banner Intro before saving.', '');
         return;
       }
 
@@ -1078,10 +1096,10 @@ function setupFormSubmissions() {
       });
 
       if (res && res.success) {
-        setSectorFeedback('', `${meta.label} Hero Banner Intro saved!`);
+        setSectorHeroIntroFeedback('', `${meta.label} Hero Banner Intro saved!`);
         await refreshAdminData();
       } else {
-        setSectorFeedback((res && res.message) || 'Error saving category hero intro.', '');
+        setSectorHeroIntroFeedback((res && res.message) || 'Error saving category hero intro.', '');
       }
     });
   }
@@ -1200,14 +1218,29 @@ function setupFormSubmissions() {
       const title = window.adminUI.getVal('sectorItemTitle');
       const subtitle = window.adminUI.getVal('sectorItemSubtitle');
       const dateStr = window.adminUI.getVal('sectorItemDate');
-      const rawDesc = document.getElementById('sectorItemDesc') ? document.getElementById('sectorItemDesc').value.trim() : '';
+      const rawDescEl = document.getElementById('sectorItemDesc');
+      const rawDesc = rawDescEl ? rawDescEl.value.trim() : '';
+      const rawDescFull = rawDescEl ? rawDescEl.value : '';
       const vidPath = sectorVideoPathInput ? sectorVideoPathInput.value.trim() : '';
       const vidUrl = sectorVideoUrlInput ? sectorVideoUrlInput.value.trim() : '';
       const vidCaption = sectorVideoCaptionInput ? sectorVideoCaptionInput.value.trim() : '';
 
       if (!sector || !title || !category || !rawDesc) {
+        if (window.adminUI && typeof window.adminUI.updateSectorContentValidationState === 'function') {
+          window.adminUI.updateSectorContentValidationState({ showInvalid: !rawDesc });
+        }
         setSectorFeedback('Please fill in Category Page, Sub-Category Tag, Topic Title, and Associated Content.', '');
         return;
+      }
+
+      if (window.adminUI && typeof window.adminUI.validateSectorContent === 'function') {
+        const contentErr = window.adminUI.validateSectorContent(rawDescFull);
+        if (contentErr) {
+          window.adminUI.updateSectorContentValidationState({ showInvalid: true });
+          setSectorFeedback(contentErr, '');
+          if (rawDescEl) rawDescEl.focus();
+          return;
+        }
       }
 
       if (vidPath && vidUrl) {
@@ -2138,6 +2171,9 @@ function setupTableEventDelegation() {
           ? item.paragraphs.join('\n\n')
           : (item.description || '');
         window.adminUI.setVal('sectorItemDesc', fullBody);
+        if (typeof window.adminUI.updateSectorContentValidationState === 'function') {
+          window.adminUI.updateSectorContentValidationState({ showInvalid: false });
+        }
 
         window.adminUI.sectorDraftPhotos = Array.isArray(item.photos)
           ? item.photos.map(p => ({ src: p.src || '', caption: p.caption || '' })).filter(p => p.src)
