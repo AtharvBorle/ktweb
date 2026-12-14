@@ -7,7 +7,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png?v=20261127v1" />
   <link rel="shortcut icon" href="/favicon.ico?v=20261127v1" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261127v1" />
-  <link rel="stylesheet" href="css/admin.css?v=20261211v3" />
+  <link rel="stylesheet" href="css/admin.css?v=20261214v1" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400;700&family=IBM+Plex+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
@@ -1177,6 +1177,8 @@
                 <button type="button" id="btnSaveSectorHeroIntro" class="btn-sm btn-outline" style="background: #fff7ed; color: #c2410c; border-color: #fdba74;">Save Category Intro</button>
               </div>
               <textarea id="sectorHeroIntroInput" rows="2" placeholder="Hero banner intro paragraph displayed below the category title..." style="width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; resize: vertical;"></textarea>
+              <div id="sectorHeroIntroValidationError" class="sectorInlineError" style="display: none; margin-top: 10px;"></div>
+              <div id="sectorHeroIntroSuccessMsg" class="sectorInlineSuccess" style="display: none; margin-top: 10px;"></div>
             </div>
           </div>
 
@@ -1218,7 +1220,11 @@
                 </div>
                 <div class="formGroup fullWidth">
                   <label>Associated Content (Paragraphs) <span style="color: #ef4444;">*</span></label>
-                  <textarea id="sectorItemDesc" rows="7" required placeholder="Write the full article content here. Separate multiple paragraphs with a blank line..."></textarea>
+                  <textarea id="sectorItemDesc" rows="7" required minlength="50" maxlength="5000" placeholder="Write the full article content here (50–5,000 characters). Separate multiple paragraphs with a blank line..."></textarea>
+                  <div class="charLimitMetaRow uploadFormatHint">
+                    <span class="charLimitHint">Minimum 50 characters &bull; Maximum 5,000 characters</span>
+                    <span id="sectorItemDescCounter" class="charCounterBadge">0 / 5,000 characters</span>
+                  </div>
                 </div>
 
                 <!-- Multi-Photo Carousel Manager -->
@@ -1495,8 +1501,8 @@
     </div>
   </div>
 
-  <script src="js/admin.service.js?v=20261130v1"></script>
-  <script src="js/admin.ui.js?v=20261211v7"></script>
-  <script src="js/admin.js?v=20261211v4"></script>
+  <script src="js/admin.service.js?v=20261214v1"></script>
+  <script src="js/admin.ui.js?v=20261214v2"></script>
+  <script src="js/admin.js?v=20261214v2"></script>
 </body>
 </html>

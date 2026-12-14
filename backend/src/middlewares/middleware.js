@@ -330,17 +330,29 @@ const validateAndSanitizeUpload = (req, res, next) => {
   const ext = path.extname(req.file.filename).toLowerCase();
 
   try {
-    const buffer = fs.readFileSync(filePath);
-    
+    let headerBuffer;
+    if (ext === '.svg') {
+      headerBuffer = fs.readFileSync(filePath);
+    } else {
+      const fd = fs.openSync(filePath, 'r');
+      try {
+        const chunk = Buffer.alloc(64);
+        const bytesRead = fs.readSync(fd, chunk, 0, 64, 0);
+        headerBuffer = chunk.subarray(0, bytesRead);
+      } finally {
+        fs.closeSync(fd);
+      }
+    }
+
     // Verify magic bytes
-    if (!verifyMagicBytes(buffer, ext)) {
+    if (!verifyMagicBytes(headerBuffer, ext)) {
       if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
       throw new BadRequestError(`File signature mismatch for ${ext}. Upload rejected for security.`);
     }
 
     // Sanitize SVG if applicable
     if (ext === '.svg') {
-      const svgText = buffer.toString('utf8');
+      const svgText = headerBuffer.toString('utf8');
       const cleanSvg = sanitizeSvgString(svgText);
       fs.writeFileSync(filePath, cleanSvg, 'utf8');
     }

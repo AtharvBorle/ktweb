@@ -1677,7 +1677,8 @@
       "key": "education",
       "title": "Education",
       "link": "/initiatives/education",
-      "intro": "At the heart of Kunal Tilak's commitment to Kasba Peth, Pune lies a dedication to enhancing education opportunities for the youth of the constituency. Recognizing the critical role education plays in shaping young lives, he has championed a range of initiatives aimed at addressing various educational challenges."
+      "intro": "At the heart of Kunal Tilak's commitment to Kasba Peth, Pune lies a dedication to enhancing education opportunities for the youth of the constituency. Recognizing the critical role education plays in shaping young lives, he has championed a range of initiatives aimed at addressing various educational challenges.",
+      "active": true
     },
     {
       "id": 2,
