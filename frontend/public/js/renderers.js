@@ -1557,7 +1557,7 @@ class UIRenderers {
     wrappers.forEach(wrapper => {
       if (reportCards && reportCards.length > 0) {
         wrapper.innerHTML = reportCards.map(c => `
-          <a href="${this.bustingUrl(c.pdfUrl)}" class="last reportCardInteractiveBtn" download="" target="_blank">
+          <a href="${this.bustingUrl(c.pdfUrl)}" class="last reportCardInteractiveBtn" target="_blank" rel="noopener noreferrer">
             ${borderSvgMarkup}
             <span class="reportBtnLabel">${this.escapeHtml(c.title)}</span>
             <span class="reportBtnIcon" aria-hidden="true">
@@ -1569,6 +1569,9 @@ class UIRenderers {
             </span>
           </a>
         `).join('');
+        wrapper.querySelectorAll('a.reportCardInteractiveBtn').forEach(btn => {
+          this.precheckReportButtonStatus(btn, btn.getAttribute('href'));
+        });
       } else {
         wrapper.querySelectorAll('a.last').forEach(btn => {
           if (!btn.querySelector('.reportBorderSvg')) {
@@ -1578,21 +1581,64 @@ class UIRenderers {
       }
     });
 
-    if (hero && hero.reportCardPdf) {
-      const heroReportBtns = document.querySelectorAll('a.reportButton, a.reportCardBtn, a[href*="report-card"]');
-      heroReportBtns.forEach(btn => {
-        if (hero.reportCardPdf.trim() !== '') {
-          btn.href = this.bustingUrl(hero.reportCardPdf);
-          btn.style.display = '';
-          const txtSpan = btn.querySelector('.btn-text');
-          if (txtSpan && hero.reportCardTitle) txtSpan.innerText = hero.reportCardTitle;
-        } else {
-          btn.style.display = 'none';
-        }
-      });
-    }
+    const heroReportBtns = document.querySelectorAll('a.reportButton, a.reportCardBtn, a[href*="report-card"]');
+    const rawHeroPdf = hero && typeof hero.reportCardPdf === 'string' ? hero.reportCardPdf.trim() : '';
+    heroReportBtns.forEach(btn => {
+      if (btn.classList.contains('reportCardInteractiveBtn')) return;
+      if (rawHeroPdf) {
+        const resolvedUrl = this.bustingUrl(rawHeroPdf);
+        btn.href = resolvedUrl;
+        btn.setAttribute('target', '_blank');
+        btn.setAttribute('rel', 'noopener noreferrer');
+        btn.removeAttribute('download');
+        btn.style.display = '';
+        const txtSpan = btn.querySelector('.btn-text');
+        if (txtSpan && hero.reportCardTitle) txtSpan.innerText = hero.reportCardTitle;
+        this.precheckReportButtonStatus(btn, resolvedUrl);
+      } else {
+        btn.href = '#';
+        btn.removeAttribute('download');
+        btn.dataset.reportStatus = 'missing';
+      }
+    });
 
     this.setupReportCardHandlers();
+  }
+
+  isPlaceholderReportUrl(rawHref) {
+    const href = String(rawHref || '').trim();
+    if (!href || href === '#' || href.startsWith('javascript:')) return true;
+    // Uploaded files under /uploads/ are real CMS PDFs regardless of original filename
+    if (/\/uploads\//i.test(href)) return false;
+    return href.includes('5years-report-card') || href.includes('kunal-surya-5years-report-card');
+  }
+
+  async checkReportFileReachable(href) {
+    if (this.isPlaceholderReportUrl(href)) return false;
+    try {
+      let res = await fetch(href, { method: 'HEAD' });
+      if (res.status === 405 || res.status === 501) {
+        res = await fetch(href, { method: 'GET', headers: { Range: 'bytes=0-0' } });
+      }
+      if (res.ok) return true;
+      if (res.status === 404 || res.status === 410) return false;
+      return true;
+    } catch (err) {
+      // Cross-origin CORS / proxy restriction on static PDF HEAD check should not falsely block real /uploads/ PDFs
+      return /\/uploads\//i.test(href);
+    }
+  }
+
+  precheckReportButtonStatus(btn, url) {
+    if (!btn) return;
+    if (this.isPlaceholderReportUrl(url)) {
+      btn.dataset.reportStatus = 'missing';
+      return;
+    }
+    btn.dataset.reportStatus = 'checking';
+    this.checkReportFileReachable(url).then((ok) => {
+      btn.dataset.reportStatus = ok ? 'ok' : 'missing';
+    });
   }
 
   /**
@@ -1603,45 +1649,41 @@ class UIRenderers {
     this._reportCardHandlerAttached = true;
 
     document.addEventListener('click', async (e) => {
-      const reportBtn = e.target.closest('a.reportButton, .reportButton, a[href*="report-card"], a.reportCardBtn');
+      const reportBtn = e.target.closest('a.reportButton, .reportButton, a[href*="report-card"], a.reportCardBtn, a.reportCardInteractiveBtn');
       if (!reportBtn) return;
 
-      e.preventDefault();
-      const rawHref = reportBtn.getAttribute('href') || '';
-      const href = rawHref.trim();
+      let href = (reportBtn.getAttribute('href') || '').trim();
+      const heroPdf = this.state && this.state.data && this.state.data.hero && this.state.data.hero.reportCardPdf;
+      if (reportBtn.classList.contains('reportButton') && this.isPlaceholderReportUrl(href) && heroPdf && !this.isPlaceholderReportUrl(heroPdf)) {
+        href = this.bustingUrl(heroPdf.trim());
+        reportBtn.href = href;
+        reportBtn.setAttribute('target', '_blank');
+        reportBtn.setAttribute('rel', 'noopener noreferrer');
+        reportBtn.removeAttribute('download');
+      }
 
-      // Check if placeholder, empty, or dummy file
-      const isPlaceholder = !href ||
-        href === '#' ||
-        href.startsWith('javascript:') ||
-        href.includes('5years-report-card') ||
-        href.includes('kunal-surya-5years-report-card');
-
-      if (isPlaceholder) {
+      if (this.isPlaceholderReportUrl(href) || reportBtn.dataset.reportStatus === 'missing') {
+        e.preventDefault();
         this.showRightCornerToast('Report is not available right now');
         return;
       }
 
-      // Check if actual file exists on server
-      try {
-        const res = await fetch(href, { method: 'HEAD' });
-        if (res.ok) {
-          const tempLink = document.createElement('a');
-          tempLink.href = href;
-          if (reportBtn.hasAttribute('download')) {
-            tempLink.setAttribute('download', reportBtn.getAttribute('download') || '');
-          }
-          tempLink.setAttribute('target', '_blank');
-          document.body.appendChild(tempLink);
-          tempLink.click();
-          document.body.removeChild(tempLink);
-          return;
-        }
-      } catch (err) {
-        // Fall through to toast if network or server error
+      if (reportBtn.dataset.reportStatus === 'ok') {
+        // Keep synchronous user gesture so browser never blocks opening the PDF tab
+        reportBtn.setAttribute('target', '_blank');
+        reportBtn.setAttribute('rel', 'noopener noreferrer');
+        reportBtn.removeAttribute('download');
+        return;
       }
 
-      this.showRightCornerToast('Report is not available right now');
+      e.preventDefault();
+      const ok = await this.checkReportFileReachable(href);
+      reportBtn.dataset.reportStatus = ok ? 'ok' : 'missing';
+      if (ok) {
+        window.open(href, '_blank', 'noopener,noreferrer');
+      } else {
+        this.showRightCornerToast('Report is not available right now');
+      }
     });
   }
 
