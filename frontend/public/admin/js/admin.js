@@ -470,6 +470,20 @@ function setupFormSubmissions() {
   if (heroForm) {
     heroForm.addEventListener('submit', async (e) => {
       e.preventDefault();
+      const headlineEl = document.getElementById('heroHeadlineInput');
+      const bioEl = document.getElementById('heroBioInput');
+      const headlineErr = window.adminUI.validateHeroHeadline(headlineEl ? headlineEl.value : '');
+      const bioErr = window.adminUI.validateHeroBio(bioEl ? bioEl.value : '');
+      if (headlineErr || bioErr) {
+        if (headlineEl) headlineEl.dataset.touchedValidation = '1';
+        if (bioEl) bioEl.dataset.touchedValidation = '1';
+        window.adminUI.updateHeroValidationState({ showInvalid: true });
+        window.adminUI.showToast(headlineErr || bioErr, 'error');
+        const firstBad = headlineErr ? headlineEl : bioEl;
+        if (firstBad) firstBad.focus();
+        return;
+      }
+
       const payload = {
         headline: window.adminUI.getVal('heroHeadlineInput'),
         heroBio: window.adminUI.getVal('heroBioInput'),
@@ -480,10 +494,10 @@ function setupFormSubmissions() {
 
       const res = await window.adminService.updateHero(payload);
       if (res.success) {
-        window.adminUI.showToast('Hero banner saved successfully!');
+        window.adminUI.showToast('Hero banner saved successfully!', 'success');
         await refreshAdminData();
       } else {
-        window.adminUI.showToast(res.message || 'Failed to update hero section');
+        window.adminUI.showToast(res.message || 'Failed to update hero section', 'error');
       }
     });
   }
@@ -512,6 +526,23 @@ function setupFormSubmissions() {
   if (hlForm) {
     hlForm.addEventListener('submit', async (e) => {
       e.preventDefault();
+      const titleEl = document.getElementById('highlightTitle');
+      const descEl = document.getElementById('highlightDesc');
+      const rawTitle = titleEl ? titleEl.value : '';
+      const rawDesc = descEl ? descEl.value : '';
+
+      const titleErr = window.adminUI.validateHighlightTitle(rawTitle);
+      const descErr = window.adminUI.validateHighlightDesc(rawDesc);
+      if (titleErr || descErr) {
+        if (titleEl) titleEl.dataset.touchedValidation = '1';
+        if (descEl) descEl.dataset.touchedValidation = '1';
+        window.adminUI.updateHighlightValidationState({ showInvalid: true });
+        window.adminUI.showToast(titleErr || descErr, 'error');
+        const firstBad = titleErr ? titleEl : descEl;
+        if (firstBad) firstBad.focus();
+        return;
+      }
+
       const payload = {
         id: window.adminUI.getVal('highlightId'),
         title: window.adminUI.getVal('highlightTitle'),
@@ -521,12 +552,13 @@ function setupFormSubmissions() {
       };
       const res = await window.adminService.saveKeyHighlight(payload);
       if (res.success) {
-        window.adminUI.showToast('Highlight card saved!');
+        window.adminUI.showToast('Highlight card saved!', 'success');
         hlForm.reset();
         window.adminUI.setVal('highlightId', '');
+        window.adminUI.updateHighlightValidationState({ resetTouched: true });
         await refreshAdminData();
       } else {
-        window.adminUI.showToast(res.message || 'Error saving highlight card');
+        window.adminUI.showToast(res.message || 'Error saving highlight card', 'error');
       }
     });
   }
@@ -555,6 +587,23 @@ function setupFormSubmissions() {
   if (meetForm) {
     meetForm.addEventListener('submit', async (e) => {
       e.preventDefault();
+      const titleEl = document.getElementById('meetTitle');
+      const contentEl = document.getElementById('meetContent');
+      const rawTitle = titleEl ? titleEl.value : '';
+      const rawContent = contentEl ? contentEl.value : '';
+
+      const titleErr = window.adminUI.validateMeetSlideTitle(rawTitle);
+      const contentErr = window.adminUI.validateMeetSlideContent(rawContent);
+      if (titleErr || contentErr) {
+        if (titleEl) titleEl.dataset.touchedValidation = '1';
+        if (contentEl) contentEl.dataset.touchedValidation = '1';
+        window.adminUI.updateMeetSlideValidationState({ showInvalid: true });
+        window.adminUI.showToast(titleErr || contentErr, 'error');
+        const firstBad = titleErr ? titleEl : contentEl;
+        if (firstBad) firstBad.focus();
+        return;
+      }
+
       const payload = {
         id: window.adminUI.getVal('meetId'),
         title: window.adminUI.getVal('meetTitle'),
@@ -562,12 +611,13 @@ function setupFormSubmissions() {
       };
       const res = await window.adminService.saveMeetKunal(payload);
       if (res.success) {
-        window.adminUI.showToast('Meet slide saved!');
+        window.adminUI.showToast('Meet slide saved!', 'success');
         meetForm.reset();
         window.adminUI.setVal('meetId', '');
+        window.adminUI.updateMeetSlideValidationState({ resetTouched: true });
         await refreshAdminData();
       } else {
-        window.adminUI.showToast(res.message || 'Error saving meet slide');
+        window.adminUI.showToast(res.message || 'Error saving meet slide', 'error');
       }
     });
   }
@@ -2119,6 +2169,9 @@ function setupTableEventDelegation() {
         window.adminUI.setVal('highlightIssue', item.issue);
         window.adminUI.setVal('highlightDesc', item.description);
         window.adminUI.setVal('highlightDonateUrl', item.donateUrl);
+        if (typeof window.adminUI.updateHighlightValidationState === 'function') {
+          window.adminUI.updateHighlightValidationState({ showInvalid: true });
+        }
         const form = document.getElementById('highlightForm');
         if (form) form.scrollIntoView({ behavior: 'smooth', block: 'center' });
         const titleIn = document.getElementById('highlightTitle');
@@ -2149,6 +2202,9 @@ function setupTableEventDelegation() {
         window.adminUI.setVal('meetId', item.id);
         window.adminUI.setVal('meetTitle', item.title);
         window.adminUI.setVal('meetContent', item.content);
+        if (typeof window.adminUI.updateMeetSlideValidationState === 'function') {
+          window.adminUI.updateMeetSlideValidationState({ showInvalid: true });
+        }
         const form = document.getElementById('meetForm');
         if (form) form.scrollIntoView({ behavior: 'smooth', block: 'center' });
         const titleIn = document.getElementById('meetTitle');

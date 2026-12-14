@@ -596,6 +596,187 @@ class AdminUIManager {
     this.updateSectorContentValidationState({ resetTouched: true });
   }
 
+  /**
+   * Shared validator for short CMS headings (5–120 chars, meaningful letters, no numbers-only/spam).
+   */
+  validateEditorialTitle(rawTitle, fieldLabel = 'Title', min = 5, max = 120) {
+    const val = String(rawTitle || '').trim();
+    if (!val) {
+      return `${fieldLabel} is required (${min}–${max} characters).`;
+    }
+    if (val.length < min) {
+      return `${fieldLabel} must be at least ${min} characters long (currently ${val.length} / ${min}).`;
+    }
+    if (val.length > max) {
+      return `${fieldLabel} cannot exceed ${max} characters (currently ${val.length} / ${max}).`;
+    }
+    if (!/^[a-zA-Z0-9\u0900-\u097F\s.,:&'"/()\-\u2013\u2014]+$/.test(val)) {
+      return `${fieldLabel} contains invalid special characters. Use letters, numbers, and standard punctuation only.`;
+    }
+    if (!/[a-zA-Z\u0900-\u097F]{2,}/.test(val)) {
+      return `${fieldLabel} must contain meaningful words (numbers or symbols alone are not allowed).`;
+    }
+    if (/(.)\1{3,}/.test(val)) {
+      return `${fieldLabel} cannot contain excessive repeated characters.`;
+    }
+    if (/\S{21,}/.test(val) || /[bcdfghjklmnpqrstvwxyz]{7,}/i.test(val)) {
+      return `Please enter a readable ${fieldLabel} with properly spaced words.`;
+    }
+    return '';
+  }
+
+  /**
+   * Shared validator for concise CMS prose descriptions (min–max chars, >= 3 words, no gibberish/spam).
+   */
+  validateEditorialProse(rawContent, fieldLabel = 'Description', min = 25, max = 600) {
+    const val = String(rawContent || '').trim();
+    if (!val) {
+      return `${fieldLabel} is required (${min}–${max} characters).`;
+    }
+    if (val.length < min) {
+      return `${fieldLabel} must be at least ${min} characters long (currently ${val.length} / ${min}).`;
+    }
+    if (val.length > max) {
+      return `${fieldLabel} cannot exceed ${max} characters (currently ${val.length} / ${max}).`;
+    }
+    if (!/^[a-zA-Z0-9\u0900-\u097F\s.,!?;:'"%&/()+\-\u2013\u2014\r\n]+$/.test(val)) {
+      return `${fieldLabel} contains unsupported special symbols (e.g. @, #, $, *). Please enter clean text.`;
+    }
+    if (/(.)\1{3,}/.test(val)) {
+      return `${fieldLabel} cannot contain excessive repeated characters.`;
+    }
+    const alphaWords = val.match(/[a-zA-Z\u0900-\u097F]{2,}/g) || [];
+    if (alphaWords.length < 3) {
+      return `${fieldLabel} must contain a meaningful sentence (at least 3 words).`;
+    }
+    if (/\S{26,}/.test(val) || /[bcdfghjklmnpqrstvwxyz]{7,}/i.test(val)) {
+      return `Please enter readable sentences in ${fieldLabel} without unspaced gibberish.`;
+    }
+    return '';
+  }
+
+  validateHeroHeadline(rawTitle) {
+    return this.validateEditorialTitle(rawTitle, 'Main Headline', 10, 120);
+  }
+
+  validateHeroBio(rawBio) {
+    return this.validateEditorialProse(rawBio, 'Hero Short Bio Paragraph', 25, 400);
+  }
+
+  validateMeetSlideTitle(rawTitle) {
+    return this.validateEditorialTitle(rawTitle, 'Slide Title');
+  }
+
+  validateMeetSlideContent(rawContent) {
+    return this.validateEditorialProse(rawContent, 'Slide Content / Bio');
+  }
+
+  validateHighlightTitle(rawTitle) {
+    return this.validateEditorialTitle(rawTitle, 'Title');
+  }
+
+  validateHighlightDesc(rawDesc) {
+    return this.validateEditorialProse(rawDesc, 'Description');
+  }
+
+  updateValidatedFieldsGroup(configs, { showInvalid = false, resetTouched = false } = {}) {
+    configs.forEach(({ id, counterId, validator, min, max }) => {
+      const el = document.getElementById(id);
+      const counter = document.getElementById(counterId);
+      if (!el) return;
+      if (resetTouched) delete el.dataset.touchedValidation;
+      const rawStr = String(el.value || '');
+      const len = rawStr.trim().length;
+      const err = validator(rawStr);
+
+      if (counter) {
+        counter.classList.remove('is-under', 'is-valid', 'is-over');
+        if (rawStr.length > max) {
+          counter.textContent = `${rawStr.length} / ${max}`;
+          counter.classList.add('is-over');
+        } else if (len === 0 && rawStr.length === 0) {
+          counter.textContent = `0 / ${max}`;
+        } else if (len < min || err) {
+          counter.textContent = `${len} / ${max}`;
+          counter.classList.add(len < min ? 'is-under' : 'is-over');
+        } else {
+          counter.textContent = `${rawStr.length} / ${max}`;
+          counter.classList.add('is-valid');
+        }
+      }
+
+      if (!err) {
+        this.setFieldValidState(el);
+      } else if (showInvalid || rawStr.length > max || el.dataset.touchedValidation === '1') {
+        if (showInvalid) el.dataset.touchedValidation = '1';
+        this.showUploadFieldError(el, err);
+      } else {
+        this.clearUploadFieldError(el);
+      }
+    });
+  }
+
+  bindValidatedFieldsGroup(configs, boundAttr) {
+    configs.forEach(({ id }) => {
+      const el = document.getElementById(id);
+      if (!el || el.dataset[boundAttr] === '1') return;
+      el.dataset[boundAttr] = '1';
+      el.addEventListener('input', () => this.updateValidatedFieldsGroup(configs, { showInvalid: false }));
+      el.addEventListener('blur', () => {
+        if (String(el.value || '').trim().length > 0 || el.dataset.touchedValidation === '1') {
+          el.dataset.touchedValidation = '1';
+          this.updateValidatedFieldsGroup(configs, { showInvalid: true });
+        }
+      });
+    });
+    this.updateValidatedFieldsGroup(configs, { resetTouched: true });
+  }
+
+  getMeetSlideFieldConfigs() {
+    return [
+      { id: 'meetTitle', counterId: 'meetTitleCounter', validator: (v) => this.validateMeetSlideTitle(v), min: 5, max: 120 },
+      { id: 'meetContent', counterId: 'meetContentCounter', validator: (v) => this.validateMeetSlideContent(v), min: 25, max: 600 }
+    ];
+  }
+
+  getHighlightFieldConfigs() {
+    return [
+      { id: 'highlightTitle', counterId: 'highlightTitleCounter', validator: (v) => this.validateHighlightTitle(v), min: 5, max: 120 },
+      { id: 'highlightDesc', counterId: 'highlightDescCounter', validator: (v) => this.validateHighlightDesc(v), min: 25, max: 600 }
+    ];
+  }
+
+  updateMeetSlideValidationState(opts = {}) {
+    this.updateValidatedFieldsGroup(this.getMeetSlideFieldConfigs(), opts);
+  }
+
+  updateHighlightValidationState(opts = {}) {
+    this.updateValidatedFieldsGroup(this.getHighlightFieldConfigs(), opts);
+  }
+
+  setupMeetSlideValidation() {
+    this.bindValidatedFieldsGroup(this.getMeetSlideFieldConfigs(), 'meetValidationBound');
+  }
+
+  getHeroFieldConfigs() {
+    return [
+      { id: 'heroHeadlineInput', counterId: 'heroHeadlineCounter', validator: (v) => this.validateHeroHeadline(v), min: 10, max: 120 },
+      { id: 'heroBioInput', counterId: 'heroBioCounter', validator: (v) => this.validateHeroBio(v), min: 25, max: 400 }
+    ];
+  }
+
+  updateHeroValidationState(opts = {}) {
+    this.updateValidatedFieldsGroup(this.getHeroFieldConfigs(), opts);
+  }
+
+  setupHeroValidation() {
+    this.bindValidatedFieldsGroup(this.getHeroFieldConfigs(), 'heroValidationBound');
+  }
+
+  setupHighlightValidation() {
+    this.bindValidatedFieldsGroup(this.getHighlightFieldConfigs(), 'highlightValidationBound');
+  }
+
   setupContactSettingsValidation() {
     const emailEl = document.getElementById('settingContactEmail');
     const phoneEl = document.getElementById('settingContactPhone');
@@ -907,6 +1088,7 @@ class AdminUIManager {
       const h = data.hero;
       this.setVal('heroHeadlineInput', h.headline);
       this.setVal('heroBioInput', h.heroBio);
+      this.updateHeroValidationState({ showInvalid: false });
       this.setVal('reportCardPdfPath', h.reportCardPdf || '');
       this.updateHeroPdfPreview(h.reportCardPdf || '');
 
@@ -1764,6 +1946,9 @@ class AdminUIManager {
   setupUploadHandlers() {
     this.setupContactSettingsValidation();
     this.setupSectorContentValidation();
+    this.setupMeetSlideValidation();
+    this.setupHighlightValidation();
+    this.setupHeroValidation();
     const uploadMappings = [
       { file: 'settingBjpLogoFile', path: 'settingBjpLogoPath', preview: 'settingBjpLogoPreview', isImage: true },
       { file: 'settingCandLogoFile', path: 'settingCandLogoPath', preview: 'settingCandLogoPreview', isImage: true },

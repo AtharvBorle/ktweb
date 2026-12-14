@@ -99,17 +99,21 @@ class ApiService {
 
   bustingUrl(url) {
     if (!url) return '';
-    if (url.startsWith('data:') || url.startsWith('http://') || url.startsWith('https://')) return url;
+    if (url.startsWith('data:') || url.startsWith('blob:') || url.startsWith('http://') || url.startsWith('https://')) return url;
 
     let finalUrl = url;
     const origin = this.getBackendOrigin();
-    
+    const isDynamicUpload = url.startsWith('/uploads') || url.startsWith('uploads/');
+
     // Prefix backend origin only for dynamic uploaded files
-    if (origin) {
-      if (url.startsWith('/uploads') || url.startsWith('uploads/')) {
-        const clean = url.startsWith('/') ? url : '/' + url;
-        finalUrl = origin + clean;
-      }
+    if (origin && isDynamicUpload) {
+      const clean = url.startsWith('/') ? url : '/' + url;
+      finalUrl = origin + clean;
+    }
+
+    // Uploaded files already contain unique timestamp+random filenames, so skip cache-busting query strings.
+    if (isDynamicUpload) {
+      return finalUrl;
     }
 
     return finalUrl.includes('?') ? finalUrl : `${finalUrl}?_t=${Date.now()}`;
