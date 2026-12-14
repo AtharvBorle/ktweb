@@ -179,6 +179,10 @@ class AdminService {
     return this.request('/admin/me');
   }
 
+  async getLoginStatus() {
+    return this.request('/admin/login-status');
+  }
+
   async login(username, password) {
     const res = await this.request('/admin/login', {
       method: 'POST',

@@ -2,7 +2,7 @@ const authService = require('../services/AuthService');
 const contentService = require('../services/ContentService');
 const emailService = require('../services/EmailService');
 const { ApiResponse, BadRequestError, UnauthorizedError, asyncHandler } = require('../utils/helpers');
-const { trackFailedLogin, clearFailedLogin } = require('../middlewares/middleware');
+const { trackFailedLogin, clearFailedLogin, getLoginLockoutStatus } = require('../middlewares/middleware');
 
 /**
  * OOP Admin & CMS Management Controller
@@ -38,9 +38,29 @@ class AdminController {
         return res.status(200).json(ApiResponse.success({ admin, token }, 'Login successful'));
       }
     } catch (err) {
-      trackFailedLogin(ip);
-      throw err;
+      const lockInfo = trackFailedLogin(ip);
+      if (lockInfo.locked) {
+        return res.status(429).json({
+          success: false,
+          statusCode: 429,
+          message: 'Maximum login attempts exceeded. Please try again after the timer.',
+          data: lockInfo
+        });
+      }
+      const attemptsMsg = `${lockInfo.remainingAttempts} attempt${lockInfo.remainingAttempts === 1 ? '' : 's'} left.`;
+      return res.status(401).json({
+        success: false,
+        statusCode: 401,
+        message: `Invalid username or password (${attemptsMsg})`,
+        data: lockInfo
+      });
     }
+  });
+
+  getLoginStatus = asyncHandler(async (req, res) => {
+    const ip = req.ip || req.connection.remoteAddress || 'unknown';
+    const status = getLoginLockoutStatus(ip);
+    return res.status(200).json(ApiResponse.success(status, status.locked ? 'Login temporarily locked' : 'Login available'));
   });
 
   getMe = asyncHandler(async (req, res) => {

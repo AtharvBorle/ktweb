@@ -90,23 +90,167 @@ async function refreshAdminData() {
 // 1. Auth & Security Handlers
 function setupAuthHandlers() {
   const loginForm = document.getElementById('adminLoginForm') || document.getElementById('loginForm');
+  const loginUserEl = document.getElementById('loginUsername');
+  const loginPassEl = document.getElementById('loginPassword');
+  const loginPwToggleBtn = loginForm ? loginForm.querySelector('.pwToggleBtn[data-pw-toggle="loginPassword"]') : null;
+  const loginSubmitBtn = document.getElementById('loginSubmitBtn') || (loginForm ? loginForm.querySelector('button[type="submit"]') : null);
+  const loginBanner = document.getElementById('loginFeedbackBanner');
+  const loginIconEl = document.getElementById('loginFeedbackIcon');
+  const loginTextEl = document.getElementById('loginFeedbackText');
+  const watchEl = document.getElementById('loginCountdownWatch');
+  const watchMinEl = document.getElementById('loginCountdownMin');
+  const watchSecEl = document.getElementById('loginCountdownSec');
+
+  const LOGIN_LOCKOUT_STORAGE_KEY = 'kt_admin_login_lockout_until';
+  let lockoutTimerId = null;
+  let lastRenderedSec = -1;
+
+  function setLoginBanner(state, text, showTimer = false) {
+    if (!loginBanner) return;
+    loginBanner.classList.remove('is-warning', 'is-locked', 'is-ready');
+    if (!text) {
+      loginBanner.style.display = 'none';
+      if (watchEl) watchEl.style.display = 'none';
+      return;
+    }
+    if (state) loginBanner.classList.add(state);
+    if (loginIconEl) loginIconEl.textContent = state === 'is-ready' ? '✓' : '!';
+    if (loginTextEl) loginTextEl.textContent = text;
+    if (watchEl) watchEl.style.display = showTimer ? 'inline-flex' : 'none';
+    loginBanner.style.display = 'block';
+  }
+
+  function setLoginInputsLocked(locked) {
+    if (loginForm) loginForm.classList.toggle('is-login-locked', locked);
+    if (loginUserEl) loginUserEl.disabled = locked;
+    if (loginPassEl) loginPassEl.disabled = locked;
+    if (loginPwToggleBtn) loginPwToggleBtn.disabled = locked;
+    if (loginSubmitBtn) {
+      loginSubmitBtn.disabled = locked;
+      loginSubmitBtn.innerHTML = locked ? 'Login Temporarily Locked' : 'Login to Dashboard &rarr;';
+    }
+  }
+
+  function clearLoginLockoutState(showUnlockedBanner = false) {
+    if (lockoutTimerId) {
+      clearInterval(lockoutTimerId);
+      lockoutTimerId = null;
+    }
+    lastRenderedSec = -1;
+    try { localStorage.removeItem(LOGIN_LOCKOUT_STORAGE_KEY); } catch (e) {}
+    setLoginInputsLocked(false);
+    if (showUnlockedBanner) {
+      setLoginBanner('is-ready', 'Cooldown over — you can try again.', false);
+      if (loginPassEl) {
+        loginPassEl.value = '';
+        loginPassEl.focus();
+      }
+    }
+  }
+
+  function startLoginLockoutCountdown(retryAfterSeconds = 60) {
+    const durationSec = Math.max(1, Number(retryAfterSeconds) || 60);
+    const lockedUntilMs = Date.now() + durationSec * 1000;
+
+    try { localStorage.setItem(LOGIN_LOCKOUT_STORAGE_KEY, String(lockedUntilMs)); } catch (e) {}
+    if (lockoutTimerId) {
+      clearInterval(lockoutTimerId);
+      lockoutTimerId = null;
+    }
+    lastRenderedSec = -1;
+
+    setLoginInputsLocked(true);
+    setLoginBanner('is-locked', 'Too many failed attempts. Try after', true);
+
+    const renderTick = () => {
+      const remainingMs = Math.max(0, lockedUntilMs - Date.now());
+      // Display 00:59 .. 00:01 .. 00:00 reverse watch cleanly
+      const displaySecs = remainingMs <= 0 ? 0 : Math.min(durationSec, Math.floor(Math.max(0, remainingMs - 1) / 1000));
+      const minsStr = String(Math.floor(displaySecs / 60)).padStart(2, '0');
+      const secsStr = String(displaySecs % 60).padStart(2, '0');
+
+      if (displaySecs !== lastRenderedSec) {
+        lastRenderedSec = displaySecs;
+        if (watchMinEl) watchMinEl.textContent = minsStr;
+        if (watchSecEl) {
+          watchSecEl.classList.remove('is-tick');
+          void watchSecEl.offsetWidth;
+          watchSecEl.textContent = secsStr;
+          watchSecEl.classList.add('is-tick');
+        }
+      }
+
+      if (remainingMs <= 0) {
+        clearLoginLockoutState(true);
+      }
+    };
+
+    renderTick();
+    lockoutTimerId = setInterval(renderTick, 150);
+  }
+
+  // Restore active lockout cleanly across refreshes
+  (async function syncInitialLockoutStatus() {
+    try {
+      const statusRes = await window.adminService.getLoginStatus();
+      if (statusRes && statusRes.success && statusRes.data) {
+        if (statusRes.data.locked && statusRes.data.retryAfterSeconds > 0) {
+          startLoginLockoutCountdown(statusRes.data.retryAfterSeconds);
+          return;
+        }
+        try { localStorage.removeItem(LOGIN_LOCKOUT_STORAGE_KEY); } catch (e) {}
+      }
+    } catch (e) {}
+
+    try {
+      const storedUntil = Number(localStorage.getItem(LOGIN_LOCKOUT_STORAGE_KEY) || '0');
+      if (storedUntil > Date.now()) {
+        const remSec = Math.ceil((storedUntil - Date.now()) / 1000);
+        startLoginLockoutCountdown(remSec);
+      } else {
+        localStorage.removeItem(LOGIN_LOCKOUT_STORAGE_KEY);
+      }
+    } catch (e) {}
+  })();
+
   if (loginForm) {
     loginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (loginForm.classList.contains('is-login-locked')) return;
+
       const username = window.adminUI.getVal('loginUsername');
       const password = window.adminUI.getVal('loginPassword');
 
-      const submitBtn = loginForm.querySelector('button[type="submit"]');
-      if (submitBtn) submitBtn.disabled = true;
+      setLoginBanner('', '', false);
+      if (loginSubmitBtn) {
+        loginSubmitBtn.disabled = true;
+        loginSubmitBtn.textContent = 'Verifying...';
+      }
 
       const res = await window.adminService.login(username, password);
-      if (submitBtn) submitBtn.disabled = false;
 
-      if (res.success && res.data && res.data.admin) {
+      if (res && res.success && res.data && res.data.admin) {
+        clearLoginLockoutState(false);
+        setLoginBanner('', '', false);
         window.adminUI.showAdminApp(res.data.admin);
         await refreshAdminData();
+        return;
+      }
+
+      const lockData = res && res.data ? res.data : {};
+      const errMsg = (res && res.message) || 'Invalid username or password.';
+
+      if (lockData.locked === true || (res && res.statusCode === 429)) {
+        const waitSecs = Number(lockData.retryAfterSeconds) || 60;
+        startLoginLockoutCountdown(waitSecs);
       } else {
-        window.adminUI.showToast(res.message || 'Invalid username or password.');
+        setLoginInputsLocked(false);
+        const rem = typeof lockData.remainingAttempts === 'number' ? lockData.remainingAttempts : null;
+        const shortMsg = rem !== null
+          ? `Invalid password — ${rem} ${rem === 1 ? 'attempt' : 'attempts'} left`
+          : errMsg;
+        setLoginBanner('is-warning', shortMsg, false);
+        if (loginPassEl) loginPassEl.focus();
       }
     });
   }

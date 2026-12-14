@@ -105,29 +105,75 @@ const contactLimiter = rateLimit({
   message: { success: false, message: config.rateLimits.contact.message }
 });
 
-// 4.5. In-Memory Failed Login Lockout Tracker
+// 4.5. In-Memory Failed Login Lockout Tracker (3 attempts -> 60s lockout)
+const MAX_FAILED_LOGIN_ATTEMPTS = 3;
+const LOGIN_LOCKOUT_MS = 60 * 1000;
 const failedLoginTracker = new Map();
+
+const getLoginLockoutStatus = (ip) => {
+  const now = Date.now();
+  const record = failedLoginTracker.get(ip);
+  if (!record) {
+    return {
+      locked: false,
+      attemptsUsed: 0,
+      maxAttempts: MAX_FAILED_LOGIN_ATTEMPTS,
+      remainingAttempts: MAX_FAILED_LOGIN_ATTEMPTS,
+      retryAfterSeconds: 0,
+      lockoutDurationSeconds: Math.round(LOGIN_LOCKOUT_MS / 1000),
+      lockedUntil: 0
+    };
+  }
+  if (record.lockedUntil && record.lockedUntil <= now) {
+    failedLoginTracker.delete(ip);
+    return {
+      locked: false,
+      attemptsUsed: 0,
+      maxAttempts: MAX_FAILED_LOGIN_ATTEMPTS,
+      remainingAttempts: MAX_FAILED_LOGIN_ATTEMPTS,
+      retryAfterSeconds: 0,
+      lockoutDurationSeconds: Math.round(LOGIN_LOCKOUT_MS / 1000),
+      lockedUntil: 0
+    };
+  }
+  const locked = Boolean(record.lockedUntil && record.lockedUntil > now);
+  const retryAfterSeconds = locked ? Math.max(1, Math.ceil((record.lockedUntil - now) / 1000)) : 0;
+  return {
+    locked,
+    attemptsUsed: record.count,
+    maxAttempts: MAX_FAILED_LOGIN_ATTEMPTS,
+    remainingAttempts: locked ? 0 : Math.max(0, MAX_FAILED_LOGIN_ATTEMPTS - record.count),
+    retryAfterSeconds,
+    lockoutDurationSeconds: Math.round(LOGIN_LOCKOUT_MS / 1000),
+    lockedUntil: record.lockedUntil || 0
+  };
+};
 
 const trackFailedLogin = (ip) => {
   const now = Date.now();
-  const record = failedLoginTracker.get(ip) || { count: 0, lockedUntil: 0 };
+  let record = failedLoginTracker.get(ip) || { count: 0, lockedUntil: 0 };
+  if (record.lockedUntil && record.lockedUntil <= now) {
+    record = { count: 0, lockedUntil: 0 };
+  }
   record.count += 1;
-  if (record.count >= 5) {
-    record.lockedUntil = now + (5 * 60 * 1000); // 5-minute lockout
-    logger.warn(`Security alert: IP ${ip} temporarily locked out due to 5 consecutive failed login attempts.`);
+  if (record.count >= MAX_FAILED_LOGIN_ATTEMPTS) {
+    record.lockedUntil = now + LOGIN_LOCKOUT_MS;
+    logger.warn(`Security alert: IP ${ip} temporarily locked out for ${Math.round(LOGIN_LOCKOUT_MS / 1000)}s due to ${MAX_FAILED_LOGIN_ATTEMPTS} consecutive failed login attempts.`);
   }
   failedLoginTracker.set(ip, record);
+  return getLoginLockoutStatus(ip);
 };
 
 const checkLoginLockout = (req, res, next) => {
   const ip = req.ip || req.connection.remoteAddress || 'unknown';
-  const record = failedLoginTracker.get(ip);
-  if (record && record.lockedUntil > Date.now()) {
-    const remainingSeconds = Math.ceil((record.lockedUntil - Date.now()) / 1000);
-    return res.status(429).json(ApiResponse.error(
-      `Account security lockout: Too many failed login attempts. Please wait ${remainingSeconds} seconds before retrying.`,
-      429
-    ));
+  const status = getLoginLockoutStatus(ip);
+  if (status.locked) {
+    return res.status(429).json({
+      success: false,
+      statusCode: 429,
+      message: 'Maximum login attempts exceeded. Please try again after the timer.',
+      data: status
+    });
   }
   next();
 };
@@ -415,6 +461,7 @@ module.exports = {
   authLimiter,
   contactLimiter,
   checkLoginLockout,
+  getLoginLockoutStatus,
   trackFailedLogin,
   clearFailedLogin,
   verifyAdminOrigin,

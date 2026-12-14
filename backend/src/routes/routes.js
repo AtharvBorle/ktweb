@@ -31,6 +31,7 @@ router.post('/contact', contactLimiter, apiController.submitContact);
 // =================================================================
 
 // Admin Login (Throttled & Brute-Force Guarded)
+router.get('/admin/login-status', adminController.getLoginStatus);
 router.post('/admin/login', authLimiter, checkLoginLockout, adminController.login);
 
 // Check current session
