@@ -110,8 +110,8 @@ const config = {
     },
     auth: {
       windowMs: 15 * 60 * 1000, // 15 minutes
-      max: 15, // 15 login attempts
-      message: 'Too many login attempts, please try again after 15 minutes.'
+      max: 60, // Hard ceiling above per-streak 3-attempt / 60s security lockout
+      message: 'Maximum login attempts exceeded. Please wait 60 seconds before trying again.'
     },
     contact: {
       windowMs: 15 * 60 * 1000, // 15 minutes window

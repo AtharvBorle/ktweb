@@ -7,7 +7,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png?v=20261127v1" />
   <link rel="shortcut icon" href="/favicon.ico?v=20261127v1" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261127v1" />
-  <link rel="stylesheet" href="css/admin.css?v=20261214v1" />
+  <link rel="stylesheet" href="css/admin.css?v=20261214v4" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400;700&family=IBM+Plex+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
@@ -32,6 +32,17 @@
         <p>Enter administrative credentials to manage website content live</p>
       </div>
       <form id="adminLoginForm">
+        <div id="loginFeedbackBanner" class="loginFeedbackBanner" style="display: none;" role="alert" aria-live="assertive">
+          <div class="loginFeedbackCompactRow">
+            <div class="loginFeedbackLeft">
+              <span class="loginFeedbackIcon" id="loginFeedbackIcon" aria-hidden="true">!</span>
+              <span class="loginFeedbackText" id="loginFeedbackText"></span>
+            </div>
+            <span class="loginCountdownWatch" id="loginCountdownWatch" style="display: none;">
+              <span id="loginCountdownMin">00</span><span class="loginWatchColon">:</span><span id="loginCountdownSec" class="loginWatchSec">59</span>
+            </span>
+          </div>
+        </div>
         <div class="formGroup">
           <label>Username</label>
           <input type="text" id="loginUsername" placeholder="e.g. admin" required autocomplete="username" />
@@ -43,7 +54,7 @@
             <button type="button" class="pwToggleBtn" data-pw-toggle="loginPassword" aria-label="Show password" aria-pressed="false" title="Show password"></button>
           </div>
         </div>
-        <button type="submit" class="btnLogin">Login to Dashboard &rarr;</button>
+        <button type="submit" id="loginSubmitBtn" class="btnLogin">Login to Dashboard &rarr;</button>
       </form>
     </div>
   </div>
@@ -1501,8 +1512,8 @@
     </div>
   </div>
 
-  <script src="js/admin.service.js?v=20261214v1"></script>
+  <script src="js/admin.service.js?v=20261214v2"></script>
   <script src="js/admin.ui.js?v=20261214v2"></script>
-  <script src="js/admin.js?v=20261214v2"></script>
+  <script src="js/admin.js?v=20261214v5"></script>
 </body>
 </html>
