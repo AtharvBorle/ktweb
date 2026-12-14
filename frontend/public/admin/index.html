@@ -393,14 +393,22 @@
         <section class="tabSection" id="tab-hero">
           <div class="cardBox">
             <h3>Hero Banner Configuration & Images</h3>
-            <form id="heroForm">
+            <form id="heroForm" novalidate>
               <div class="formGroup">
-                <label>Main Headline</label>
-                <input type="text" id="heroHeadlineInput" required />
+                <label>Main Headline <span style="color: #ef4444;">*</span></label>
+                <input type="text" id="heroHeadlineInput" required minlength="10" maxlength="120" placeholder="e.g. Kunal Tilak : Driving Civic Progress &amp; Youth Empowerment" />
+                <div class="charLimitMetaRow uploadFormatHint">
+                  <span class="charLimitHint">10–120 characters &bull; Meaningful words required</span>
+                  <span id="heroHeadlineCounter" class="charCounterBadge">0 / 120</span>
+                </div>
               </div>
               <div class="formGroup">
-                <label>Hero Short Bio Paragraph</label>
-                <textarea id="heroBioInput" required></textarea>
+                <label>Hero Short Bio Paragraph <span style="color: #ef4444;">*</span></label>
+                <textarea id="heroBioInput" rows="4" required minlength="25" maxlength="400" placeholder="Write a concise hero bio paragraph (25–400 characters, at least 3 words)..."></textarea>
+                <div class="charLimitMetaRow uploadFormatHint">
+                  <span class="charLimitHint">25–400 characters &bull; Minimum 3 words with readable sentences</span>
+                  <span id="heroBioCounter" class="charCounterBadge">0 / 400</span>
+                </div>
               </div>
 
               <div class="formGrid">
@@ -472,20 +480,28 @@
             </form>
 
             <h3>Add / Edit Key Highlight Card</h3>
-            <form id="highlightForm">
+            <form id="highlightForm" novalidate>
               <input type="hidden" id="highlightId" />
               <div class="formGrid">
                 <div class="formGroup">
-                  <label>Title</label>
-                  <input type="text" id="highlightTitle" required />
+                  <label>Title <span style="color: #ef4444;">*</span></label>
+                  <input type="text" id="highlightTitle" required minlength="5" maxlength="120" placeholder="e.g. Kasba Peth Infrastructure &amp; Traffic Management" />
+                  <div class="charLimitMetaRow uploadFormatHint">
+                    <span class="charLimitHint">5–120 characters &bull; Meaningful words required</span>
+                    <span id="highlightTitleCounter" class="charCounterBadge">0 / 120</span>
+                  </div>
                 </div>
                 <div class="formGroup">
                   <label>Issue Tagline</label>
                   <input type="text" id="highlightIssue" placeholder="e.g. Issue: Traffic Congestion" required />
                 </div>
                 <div class="formGroup fullWidth">
-                  <label>Description</label>
-                  <textarea id="highlightDesc" required></textarea>
+                  <label>Description <span style="color: #ef4444;">*</span></label>
+                  <textarea id="highlightDesc" rows="4" required minlength="25" maxlength="600" placeholder="Write a concise highlight description (25–600 characters, at least 3 words)..."></textarea>
+                  <div class="charLimitMetaRow uploadFormatHint">
+                    <span class="charLimitHint">25–600 characters &bull; Minimum 3 words with readable sentences</span>
+                    <span id="highlightDescCounter" class="charCounterBadge">0 / 600</span>
+                  </div>
                 </div>
                 <div class="formGroup">
                   <label>Support / Donate Link (Optional)</label>
@@ -542,17 +558,25 @@
             </form>
 
             <h3>Add / Edit Biography Slide</h3>
-            <form id="meetForm">
+            <form id="meetForm" novalidate>
               <input type="hidden" id="meetId" />
               <div class="formGroup">
-                <label>Slide Title</label>
-                <input type="text" id="meetTitle" required />
+                <label>Slide Title <span style="color: #ef4444;">*</span></label>
+                <input type="text" id="meetTitle" required minlength="5" maxlength="120" placeholder="e.g. Leader of the New Generation in Youth Governance" />
+                <div class="charLimitMetaRow uploadFormatHint">
+                  <span class="charLimitHint">5–120 characters &bull; Meaningful words required (no numbers-only or special symbols)</span>
+                  <span id="meetTitleCounter" class="charCounterBadge">0 / 120</span>
+                </div>
               </div>
               <div class="formGroup">
-                <label>Slide Content / Bio</label>
-                <textarea id="meetContent" required></textarea>
+                <label>Slide Content / Bio <span style="color: #ef4444;">*</span></label>
+                <textarea id="meetContent" rows="5" required minlength="25" maxlength="600" placeholder="Write a concise biography paragraph (25–600 characters, at least 3 words)..."></textarea>
+                <div class="charLimitMetaRow uploadFormatHint">
+                  <span class="charLimitHint">25–600 characters &bull; Minimum 3 words with proper sentences</span>
+                  <span id="meetContentCounter" class="charCounterBadge">0 / 600</span>
+                </div>
               </div>
-              <button type="submit" class="btnSubmit">Save Slide</button>
+              <button type="submit" id="btnSaveMeetSlide" class="btnSubmit">Save Slide</button>
             </form>
           </div>
 
@@ -1513,7 +1537,7 @@
   </div>
 
   <script src="js/admin.service.js?v=20261214v2"></script>
-  <script src="js/admin.ui.js?v=20261214v2"></script>
-  <script src="js/admin.js?v=20261214v5"></script>
+  <script src="js/admin.ui.js?v=20261214v5"></script>
+  <script src="js/admin.js?v=20261214v8"></script>
 </body>
 </html>

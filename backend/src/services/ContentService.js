@@ -157,7 +157,9 @@ class ContentService {
   }
 
   async updateHero(heroData) {
-    const sanitized = sanitizer.sanitizeObject(heroData);
+    const headline = this._validateEditorialTitle(heroData.headline, 'Main Headline', 10, 120);
+    const heroBio = this._validateEditorialProse(heroData.heroBio, 'Hero Short Bio Paragraph', 25, 400);
+    const sanitized = sanitizer.sanitizeObject({ ...heroData, headline, heroBio });
     const updated = dataRepo.updateHero(sanitized);
     if (typeof sanitized.heroBio === 'string' && sanitized.heroBio.trim() !== '') {
       dataRepo.updateSettings({ shortBio: sanitized.heroBio.trim() });
@@ -255,16 +257,50 @@ class ContentService {
     return ok;
   }
 
+  _validateEditorialTitle(rawTitle, fieldLabel = 'Title', min = 5, max = 120) {
+    const title = String(rawTitle || '').trim();
+    if (!title) {
+      throw new BadRequestError(`${fieldLabel} is required (${min}–${max} characters).`);
+    }
+    if (title.length < min || title.length > max) {
+      throw new BadRequestError(`${fieldLabel} must be between ${min} and ${max} characters.`);
+    }
+    if (!/^[a-zA-Z0-9\u0900-\u097F\s.,:&'"/()\-\u2013\u2014]+$/.test(title) || !/[a-zA-Z\u0900-\u097F]{2,}/.test(title)) {
+      throw new BadRequestError(`${fieldLabel} must contain meaningful words without unsupported special symbols.`);
+    }
+    if (/(.)\1{3,}/.test(title) || /\S{21,}/.test(title) || /[bcdfghjklmnpqrstvwxyz]{7,}/i.test(title)) {
+      throw new BadRequestError(`Please enter a readable ${fieldLabel} without repeated or gibberish characters.`);
+    }
+    return title;
+  }
+
+  _validateEditorialProse(rawContent, fieldLabel = 'Description', min = 25, max = 600) {
+    const content = String(rawContent || '').trim();
+    if (!content) {
+      throw new BadRequestError(`${fieldLabel} is required (${min}–${max} characters).`);
+    }
+    if (content.length < min || content.length > max) {
+      throw new BadRequestError(`${fieldLabel} must be between ${min} and ${max} characters.`);
+    }
+    if (!/^[a-zA-Z0-9\u0900-\u097F\s.,!?;:'"%&/()+\-\u2013\u2014\r\n]+$/.test(content)) {
+      throw new BadRequestError(`${fieldLabel} contains unsupported special symbols.`);
+    }
+    const alphaWords = content.match(/[a-zA-Z\u0900-\u097F]{2,}/g) || [];
+    if (/(.)\1{3,}/.test(content) || alphaWords.length < 3 || /\S{26,}/.test(content) || /[bcdfghjklmnpqrstvwxyz]{7,}/i.test(content)) {
+      throw new BadRequestError(`${fieldLabel} must contain meaningful sentences (at least 3 words, no gibberish).`);
+    }
+    return content;
+  }
+
   // --- Key Highlights ---
   async getKeyHighlights() {
     return dataRepo.getKeyHighlights();
   }
 
   async saveKeyHighlight(highlightData) {
-    if (!highlightData.title) {
-      throw new BadRequestError('Key highlight title is required.');
-    }
-    const sanitized = sanitizer.sanitizeObject(highlightData);
+    const title = this._validateEditorialTitle(highlightData.title, 'Title');
+    const description = this._validateEditorialProse(highlightData.description, 'Description');
+    const sanitized = sanitizer.sanitizeObject({ ...highlightData, title, description });
     return dataRepo.saveKeyHighlight(sanitized);
   }
 
@@ -278,10 +314,9 @@ class ContentService {
   }
 
   async saveMeetKunalSlide(slideData) {
-    if (!slideData.title) {
-      throw new BadRequestError('Slide title is required.');
-    }
-    const sanitized = sanitizer.sanitizeObject(slideData);
+    const title = this._validateEditorialTitle(slideData.title, 'Slide Title');
+    const content = this._validateEditorialProse(slideData.content, 'Slide Content / Bio');
+    const sanitized = sanitizer.sanitizeObject({ ...slideData, title, content });
     return dataRepo.saveMeetKunalSlide(sanitized);
   }
 

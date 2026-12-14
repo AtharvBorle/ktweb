@@ -110,6 +110,13 @@
       "description": "Regular health camps, free diagnostic drives, and generic medicine centers set up across the constituency to support senior citizens and families.",
       "donateUrl": null,
       "orderIndex": 3
+    },
+    {
+      "title": "Kasba Peth Smart Streetlights",
+      "issue": "Issue: Civic Lighting",
+      "description": "Upgrading LED streetlights and pedestrian safety lighting across Kasba Peth neighborhoods.",
+      "donateUrl": "",
+      "id": 4
     }
   ],
   "meetKunal": [
