@@ -622,8 +622,20 @@ class ContentService {
   }
 
   async saveGalleryItem(galleryData) {
-    if (!galleryData.title || !galleryData.title.trim()) {
+    const cleanTitle = String(galleryData.title || '').trim().replace(/\s+/g, ' ');
+    if (!cleanTitle) {
       throw new BadRequestError('Gallery item title is required.');
+    }
+    const excludeId = galleryData.id !== undefined && galleryData.id !== '' ? String(galleryData.id).trim() : '';
+    const existingGallery = dataRepo.getGallery() || [];
+    const targetNorm = cleanTitle.toLowerCase();
+    const isDuplicateTitle = existingGallery.some(item => {
+      if (!item || (excludeId && String(item.id) === excludeId)) return false;
+      const itemNorm = String(item.title || '').trim().replace(/\s+/g, ' ').toLowerCase();
+      return itemNorm === targetNorm;
+    });
+    if (isDuplicateTitle) {
+      throw new BadRequestError(`A gallery item with the title "${cleanTitle}" already exists. Please enter a unique title.`);
     }
     const type = galleryData.type || 'image';
     if (type === 'video') {
@@ -660,7 +672,7 @@ class ContentService {
     }
     const cleanPayload = {
       ...(galleryData.id !== undefined && galleryData.id !== '' ? { id: galleryData.id } : {}),
-      title: galleryData.title,
+      title: cleanTitle,
       type,
       url: cleanUrl
     };

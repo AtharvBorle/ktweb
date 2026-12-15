@@ -330,6 +330,13 @@ class AdminUIManager {
     if (galleryTitle) {
       galleryTitle.addEventListener('input', () => {
         this.clearGalleryFormError();
+        this.updateGalleryTitleValidationState({ showInvalid: false });
+      });
+      galleryTitle.addEventListener('blur', () => {
+        if (String(galleryTitle.value || '').trim().length > 0 || galleryTitle.dataset.touchedValidation === '1') {
+          galleryTitle.dataset.touchedValidation = '1';
+          this.updateGalleryTitleValidationState({ showInvalid: true });
+        }
       });
     }
 
@@ -983,6 +990,46 @@ class AdminUIManager {
     if (!hasValidExt) return false;
     if (mime && !allowedMimes.includes(mime)) return false;
     return true;
+  }
+
+  validateGalleryTitle(rawTitle, currentId = '') {
+    const cleanTitle = String(rawTitle || '').trim().replace(/\s+/g, ' ');
+    if (!cleanTitle) {
+      return 'Please enter a title or caption.';
+    }
+    const items = (this.currentData && Array.isArray(this.currentData.gallery)) ? this.currentData.gallery : [];
+    const targetNorm = cleanTitle.toLowerCase();
+    const excludeId = String(currentId || '').trim();
+    const duplicate = items.find(item => {
+      if (!item || (excludeId && String(item.id) === excludeId)) return false;
+      const itemNorm = String(item.title || '').trim().replace(/\s+/g, ' ').toLowerCase();
+      return itemNorm === targetNorm;
+    });
+    if (duplicate) {
+      return `A gallery item with the title "${cleanTitle}" already exists. Please enter a unique title.`;
+    }
+    return '';
+  }
+
+  updateGalleryTitleValidationState({ showInvalid = false, resetTouched = false } = {}) {
+    const titleEl = document.getElementById('galleryTitle');
+    if (!titleEl) return '';
+    if (resetTouched) delete titleEl.dataset.touchedValidation;
+    const rawVal = String(titleEl.value || '');
+    const currentId = this.getVal('galleryId') || '';
+    const err = this.validateGalleryTitle(rawVal, currentId);
+
+    if (!err) {
+      this.setFieldValidState(titleEl);
+    } else if (showInvalid || titleEl.dataset.touchedValidation === '1' || (rawVal.trim().length > 0 && err.includes('already exists'))) {
+      if (showInvalid || (rawVal.trim().length > 0 && err.includes('already exists'))) {
+        titleEl.dataset.touchedValidation = '1';
+      }
+      this.showUploadFieldError(titleEl, err);
+    } else {
+      this.clearUploadFieldError(titleEl);
+    }
+    return err;
   }
 
   showGalleryFormError(msg) {
@@ -2183,7 +2230,7 @@ class AdminUIManager {
             }
             if (mapping.statusEl) {
               const sEl = document.getElementById(mapping.statusEl);
-              if (sEl) sEl.style.display = mapping.file === 'reportCardPdfFile' ? 'inline-flex' : 'block';
+              if (sEl) sEl.style.display = mapping.isPdf ? 'inline-flex' : 'block';
             }
             if (mapping.nameEl) {
               const nEl = document.getElementById(mapping.nameEl);
@@ -2407,8 +2454,11 @@ window.removeUploadedPdf = function(pathId, fileId, boxId, nameElId) {
   window.adminUI.setVal(pathId, '');
   const fileInput = document.getElementById(fileId);
   if (fileInput) {
+    const nextSeq = (Number(fileInput.dataset.uploadSeq || '0') || 0) + 1;
+    fileInput.dataset.uploadSeq = String(nextSeq);
     fileInput.value = '';
     window.adminUI.clearUploadFieldError(fileInput);
+    window.adminUI.setInlineUploadBadge(fileInput, '', '');
   }
   const box = document.getElementById(boxId);
   if (box) box.style.display = 'none';
@@ -2418,7 +2468,10 @@ window.removeUploadedPdf = function(pathId, fileId, boxId, nameElId) {
     if (nameEl.tagName === 'A') nameEl.href = '#';
   }
   if (typeof window.adminUI.showToast === 'function') {
-    window.adminUI.showToast('PDF removed. Click "Save Hero Banner" to apply changes.', 'info');
+    const msg = pathId === 'reportCardPdfPath'
+      ? 'PDF removed. Click "Save Hero Banner" to apply changes.'
+      : 'Uploaded PDF removed. You can now attach a new PDF document.';
+    window.adminUI.showToast(msg, 'info');
   }
 };
 
