@@ -679,6 +679,73 @@ class AdminUIManager {
     return this.validateEditorialProse(rawDesc, 'Description');
   }
 
+  /**
+   * Optional support / donate cause URL validator (empty allowed; non-empty must be valid public http(s) URL).
+   */
+  validateHighlightDonateUrl(rawUrl) {
+    const val = String(rawUrl || '').trim();
+    if (!val) return '';
+    if (val.length > 500) {
+      return 'Support / Donate Link cannot exceed 500 characters.';
+    }
+    if (/\s|[<>"'`]/.test(val)) {
+      return 'Support / Donate Link cannot contain spaces or special quote characters.';
+    }
+    if (!/^https?:\/\//i.test(val)) {
+      return 'Please enter a valid full URL starting with https:// or http:// (placeholders like "#" or plain text are not allowed).';
+    }
+    let parsed;
+    try {
+      parsed = new URL(val);
+    } catch (e) {
+      return 'Please enter a valid Support / Donate URL (e.g. https://hospitalcare.org/support).';
+    }
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      return 'Only http:// or https:// support/donate links are allowed.';
+    }
+    if (parsed.username || parsed.password) {
+      return 'URLs containing embedded login credentials are not allowed.';
+    }
+    const host = (parsed.hostname || '').toLowerCase().replace(/\.+$/, '');
+    const isIpv4 = /^(?:\d{1,3}\.){3}\d{1,3}$/.test(host);
+    const isIpv6 = host.includes(':');
+    if (
+      !host ||
+      host === 'localhost' ||
+      isIpv4 ||
+      isIpv6 ||
+      /\.(local|localhost|internal|test|invalid|example)$/i.test(host)
+    ) {
+      return 'Localhost, IP addresses, and private network URLs are not allowed. Enter a verified public link.';
+    }
+    const blockedDummyHosts = new Set([
+      'example.com', 'www.example.com', 'example.org', 'www.example.org', 'example.net', 'www.example.net',
+      'test.com', 'www.test.com', 'test.org', 'dummy.com', 'fake.com', 'sample.com', 'placeholder.com',
+      'yourdomain.com', 'yourwebsite.com'
+    ]);
+    if (blockedDummyHosts.has(host)) {
+      return 'Placeholder or dummy domains (like example.com or test.com) are not allowed.';
+    }
+    const shorteners = new Set([
+      'bit.ly', 'tinyurl.com', 't.co', 'goo.gl', 'rb.gy', 'is.gd', 'cutt.ly', 'ow.ly', 'shorturl.at'
+    ]);
+    if (shorteners.has(host)) {
+      return 'Shortened redirect links are not allowed. Please enter the full destination https:// link.';
+    }
+    const parts = host.split('.');
+    const tld = parts[parts.length - 1] || '';
+    const validLabels = parts.length >= 2 && parts.every(p => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(p));
+    if (
+      !validLabels ||
+      !/^[a-z]{2,12}$/i.test(tld) ||
+      /[bcdfghjklmnpqrstvwxyz]{5,}/i.test(tld) ||
+      /(.)\1{3,}/.test(host)
+    ) {
+      return 'Please enter a valid website domain (e.g. https://hospitalcare.org/support).';
+    }
+    return '';
+  }
+
   updateValidatedFieldsGroup(configs, { showInvalid = false, resetTouched = false } = {}) {
     configs.forEach(({ id, counterId, validator, min, max }) => {
       const el = document.getElementById(id);
@@ -752,6 +819,27 @@ class AdminUIManager {
 
   updateHighlightValidationState(opts = {}) {
     this.updateValidatedFieldsGroup(this.getHighlightFieldConfigs(), opts);
+    const donateEl = document.getElementById('highlightDonateUrl');
+    if (donateEl) {
+      if (opts.resetTouched) delete donateEl.dataset.touchedValidation;
+      const rawUrl = String(donateEl.value || '').trim();
+      if (!rawUrl) {
+        this.clearUploadFieldError(donateEl);
+      } else {
+        const urlErr = this.validateHighlightDonateUrl(rawUrl);
+        if (!urlErr) {
+          this.setFieldValidState(donateEl);
+        } else {
+          const isObviouslyNotHttpPrefix = !/^h(?:t(?:t(?:p(?:s?(?::(?:\/(?:\/.*)?)?)?)?)?)?)?$/i.test(rawUrl);
+          if (opts.showInvalid || donateEl.dataset.touchedValidation === '1' || isObviouslyNotHttpPrefix) {
+            if (opts.showInvalid || isObviouslyNotHttpPrefix) donateEl.dataset.touchedValidation = '1';
+            this.showUploadFieldError(donateEl, urlErr);
+          } else {
+            this.clearUploadFieldError(donateEl);
+          }
+        }
+      }
+    }
   }
 
   setupMeetSlideValidation() {
@@ -775,6 +863,20 @@ class AdminUIManager {
 
   setupHighlightValidation() {
     this.bindValidatedFieldsGroup(this.getHighlightFieldConfigs(), 'highlightValidationBound');
+    const donateEl = document.getElementById('highlightDonateUrl');
+    if (donateEl && donateEl.dataset.highlightUrlBound !== '1') {
+      donateEl.dataset.highlightUrlBound = '1';
+      donateEl.addEventListener('input', () => this.updateHighlightValidationState({ showInvalid: false }));
+      donateEl.addEventListener('blur', () => {
+        if (String(donateEl.value || '').trim().length > 0 || donateEl.dataset.touchedValidation === '1') {
+          donateEl.dataset.touchedValidation = '1';
+          this.updateHighlightValidationState({ showInvalid: true });
+        } else {
+          this.clearUploadFieldError(donateEl);
+        }
+      });
+    }
+    this.updateHighlightValidationState({ resetTouched: true });
   }
 
   setupContactSettingsValidation() {
