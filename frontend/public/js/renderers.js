@@ -588,6 +588,84 @@ class UIRenderers {
       }
     });
 
+    const bjymSectionEl = document.getElementById('bjym') || document.querySelector('.bjymWrapper');
+
+    const ensureBjymOverlay = () => {
+      if (!bjymSectionEl) return null;
+      let overlay = document.getElementById('bjymDetailOverlay');
+      if (!overlay) {
+        overlay = document.createElement('div');
+        overlay.id = 'bjymDetailOverlay';
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.setAttribute('aria-hidden', 'true');
+        overlay.innerHTML = `
+          <div class="bjymOverlayBox">
+            <div class="bjymOverlayHeader">
+              <div>
+                <span class="bjymOverlayEyebrow" id="bjymOverlayEyebrow">BHARATIYA JANATA YUVA MORCHA</span>
+                <h3 class="bjymOverlayTitle" id="bjymOverlayTitle"></h3>
+              </div>
+              <button type="button" class="bjymOverlayCloseBtn" id="bjymOverlayCloseBtn" aria-label="Close">&times;</button>
+            </div>
+            <div class="bjymOverlayScroll" id="bjymOverlayScroll">
+              <p class="bjymOverlayBody" id="bjymOverlayBody"></p>
+            </div>
+          </div>
+        `;
+        bjymSectionEl.appendChild(overlay);
+
+        const closeOverlay = () => {
+          overlay.classList.remove('is-open');
+          overlay.setAttribute('aria-hidden', 'true');
+          bjymSectionEl.classList.remove('is-bjym-blurred');
+        };
+
+        const closeBtn = overlay.querySelector('#bjymOverlayCloseBtn');
+        if (closeBtn) closeBtn.addEventListener('click', closeOverlay);
+        overlay.addEventListener('click', (e) => {
+          if (e.target === overlay) closeOverlay();
+        });
+        if (!this._bjymEscBound) {
+          this._bjymEscBound = true;
+          document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+              const activeOverlay = document.getElementById('bjymDetailOverlay');
+              const sec = document.getElementById('bjym') || document.querySelector('.bjymWrapper');
+              if (activeOverlay && activeOverlay.classList.contains('is-open')) {
+                activeOverlay.classList.remove('is-open');
+                activeOverlay.setAttribute('aria-hidden', 'true');
+                if (sec) sec.classList.remove('is-bjym-blurred');
+              }
+            }
+          });
+        }
+      }
+      return overlay;
+    };
+
+    const openBjymOverlay = (eyebrow, title, bodyText) => {
+      const overlay = ensureBjymOverlay();
+      if (!overlay) return;
+      const eyebrowEl = overlay.querySelector('#bjymOverlayEyebrow');
+      const titleEl = overlay.querySelector('#bjymOverlayTitle');
+      const bodyEl = overlay.querySelector('#bjymOverlayBody');
+      const scrollEl = overlay.querySelector('#bjymOverlayScroll');
+
+      if (eyebrowEl) eyebrowEl.innerText = eyebrow || 'Bharatiya Janata Yuva Morcha';
+      if (titleEl) titleEl.innerText = title || '';
+      if (bodyEl) bodyEl.innerText = bodyText || '';
+      if (scrollEl) scrollEl.scrollTop = 0;
+
+      bjymSectionEl.classList.add('is-bjym-blurred');
+      overlay.setAttribute('aria-hidden', 'false');
+      requestAnimationFrame(() => overlay.classList.add('is-open'));
+    };
+
+    const sectionEyebrow = typeof sectionTitle === 'string' && sectionTitle.trim()
+      ? sectionTitle.trim()
+      : 'Bharatiya Janata Yuva Morcha';
+
     const applyBjymCard = (cardEl, h3El, pEl, titleText, descText, cardKey) => {
       if (h3El && typeof titleText === 'string') {
         h3El.innerText = titleText;
@@ -599,44 +677,28 @@ class UIRenderers {
       }
       if (!cardEl) return;
 
-      // Remove any previously injected toggle button before re-evaluating
-      const oldBtn = cardEl.querySelector('.bjymToggleBtn');
-      if (oldBtn) oldBtn.remove();
+      // Remove any legacy See More / See Less or old Read more buttons before cleanly injecting Read more
+      cardEl.querySelectorAll('.bjymToggleBtn, .bjymReadMoreBtn').forEach(b => b.remove());
       cardEl.classList.remove('bjymCardExpanded');
 
-      const safeTitle = typeof titleText === 'string' ? titleText.trim() : '';
-      const safeDesc = typeof descText === 'string' ? descText.trim() : '';
-      const needsToggleByLength = safeDesc.length > 150 || safeTitle.length > 60;
+      const resolvedTitle = (typeof titleText === 'string' && titleText.trim())
+        ? titleText.trim()
+        : (h3El ? h3El.innerText.trim() : '');
+      const resolvedDesc = (typeof descText === 'string' && descText.trim())
+        ? descText.trim()
+        : (pEl ? pEl.innerText.trim() : '');
 
-      const checkAndAttachToggle = () => {
-        if (cardEl.querySelector('.bjymToggleBtn')) return;
-        const isOverflowing =
-          (pEl && pEl.scrollHeight > pEl.clientHeight + 2) ||
-          (h3El && h3El.scrollHeight > h3El.clientHeight + 2);
-        if (!needsToggleByLength && !isOverflowing) return;
-
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'bjymToggleBtn';
-        btn.setAttribute('data-bjym-card', cardKey);
-        btn.setAttribute('aria-expanded', 'false');
-        btn.innerText = 'See More';
-
-        btn.addEventListener('click', (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          const expanded = cardEl.classList.toggle('bjymCardExpanded');
-          btn.setAttribute('aria-expanded', String(expanded));
-          btn.innerText = expanded ? 'See Less' : 'See More';
-        });
-
-        cardEl.appendChild(btn);
-      };
-
-      checkAndAttachToggle();
-      if (typeof requestAnimationFrame === 'function') {
-        requestAnimationFrame(checkAndAttachToggle);
-      }
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'bjymReadMoreBtn';
+      btn.setAttribute('data-bjym-card', cardKey);
+      btn.innerHTML = 'Read more <span class="bjymReadMoreArrow" aria-hidden="true">&rarr;</span>';
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        openBjymOverlay(sectionEyebrow, resolvedTitle, resolvedDesc);
+      });
+      cardEl.appendChild(btn);
     };
 
     const card1El = document.querySelector('.bjymLeft .leftBottom .content');
@@ -677,23 +739,69 @@ class UIRenderers {
 
     const bjymReadMores = document.querySelectorAll('.bjymLeft .leftTop small, #bjym .leftTop small');
     bjymReadMores.forEach(sm => {
+      sm.innerHTML = 'Read more <span class="bjymReadMoreArrow" aria-hidden="true">&rarr;</span>';
       sm.style.cursor = 'pointer';
-      sm.setAttribute('role', 'link');
+      sm.setAttribute('role', 'button');
       sm.setAttribute('tabindex', '0');
-      const goToInitiatives = (e) => {
+      const fullMainDesc = (typeof mainDesc === 'string' && mainDesc.trim())
+        ? mainDesc.trim()
+        : ((document.querySelector('#bjym .leftTop p') || {}).innerText || '');
+      const openMainBox = (e) => {
         if (e) {
           e.preventDefault();
           e.stopPropagation();
         }
-        window.location.href = '/initiatives/initiative/';
+        openBjymOverlay('Overview', sectionEyebrow, fullMainDesc);
       };
-      sm.onclick = goToInitiatives;
+      sm.onclick = openMainBox;
       sm.onkeydown = (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
-          goToInitiatives(e);
+          openMainBox(e);
         }
       };
     });
+  }
+
+  _isValidSupportUrl(rawUrl) {
+    const val = String(rawUrl || '').trim();
+    if (!val || !/^https?:\/\//i.test(val) || /\s|[<>"'`]/.test(val)) return false;
+    try {
+      const parsed = new URL(val);
+      if ((parsed.protocol !== 'http:' && parsed.protocol !== 'https:') || parsed.username || parsed.password) {
+        return false;
+      }
+      const host = (parsed.hostname || '').toLowerCase().replace(/\.+$/, '');
+      if (
+        !host ||
+        host === 'localhost' ||
+        /^(?:\d{1,3}\.){3}\d{1,3}$/.test(host) ||
+        host.includes(':') ||
+        /\.(local|localhost|internal|test|invalid|example)$/i.test(host)
+      ) {
+        return false;
+      }
+      const blockedHosts = new Set([
+        'example.com', 'www.example.com', 'example.org', 'www.example.org', 'example.net', 'www.example.net',
+        'test.com', 'www.test.com', 'test.org', 'dummy.com', 'fake.com', 'sample.com', 'placeholder.com',
+        'yourdomain.com', 'yourwebsite.com',
+        'bit.ly', 'tinyurl.com', 't.co', 'goo.gl', 'rb.gy', 'is.gd', 'cutt.ly', 'ow.ly', 'shorturl.at'
+      ]);
+      if (blockedHosts.has(host)) return false;
+      const parts = host.split('.');
+      const tld = parts[parts.length - 1] || '';
+      if (
+        parts.length < 2 ||
+        !parts.every(p => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(p)) ||
+        !/^[a-z]{2,12}$/i.test(tld) ||
+        /[bcdfghjklmnpqrstvwxyz]{5,}/i.test(tld) ||
+        /(.)\1{3,}/.test(host)
+      ) {
+        return false;
+      }
+      return true;
+    } catch (e) {
+      return false;
+    }
   }
 
   /**
@@ -736,6 +844,8 @@ class UIRenderers {
 
       track.innerHTML = keyHighlights.map((item, idx) => {
         const cleanIssue = item.issue ? item.issue.replace(/^issue:\s*/i, '') : '';
+        const rawDonate = String(item.donateUrl || '').trim();
+        const hasValidSupportUrl = this._isValidSupportUrl(rawDonate);
         return `
         <div data-index="${idx}" class="slick-slide ${idx === 0 ? 'slick-active slick-current' : ''}" style="outline:none; width:${(100 / count).toFixed(6)}%;">
           <div>
@@ -743,7 +853,7 @@ class UIRenderers {
               <b>${this.escapeHtml(item.title)}</b>
               ${cleanIssue ? `<p>Issue: ${this.escapeHtml(cleanIssue)}</p>` : ''}
               <p>${this.escapeHtml(item.description || '')}</p>
-              ${item.donateUrl ? `<a href="${this.bustingUrl(item.donateUrl)}" target="_blank" class="blob-btn supportNowBlobBtn"><span class="blob-btn__label">Support Now</span><span class="blob-btn__inner" aria-hidden="true"><span class="blob-btn__blobs"><span class="blob-btn__blob"></span><span class="blob-btn__blob"></span><span class="blob-btn__blob"></span><span class="blob-btn__blob"></span></span></span></a>` : ''}
+              ${hasValidSupportUrl ? `<a href="${this.escapeHtml(rawDonate)}" target="_blank" rel="noopener noreferrer" class="blob-btn supportNowBlobBtn"><span class="blob-btn__label">Support Now</span><span class="blob-btn__inner" aria-hidden="true"><span class="blob-btn__blobs"><span class="blob-btn__blob"></span><span class="blob-btn__blob"></span><span class="blob-btn__blob"></span><span class="blob-btn__blob"></span></span></span></a>` : ''}
             </div>
           </div>
         </div>
@@ -2825,10 +2935,10 @@ class UIRenderers {
         // Do not scroll if click originates inside the contact form itself (e.g. submit button)
         if (e.target.closest('#contact-me, .getInTouch, form')) return;
 
-        const btn = e.target.closest('.btnWrap button, .mobileMenuWrap button, button.contact-btn, .sc-bcPKhP.primary button, a[href*="#contact-me"], button[data-action="contact"], .contactBtn, .btnWrap .btn-text, .sc-bcPKhP.primary');
+        const btn = e.target.closest('.btnWrap button, .mobileMenuWrap button, button.contact-btn, .sc-bcPKhP.primary button, a[href*="#contact-me"], a.supportNowBlobBtn[data-contact-scroll="1"], button[data-action="contact"], .contactBtn, .btnWrap .btn-text, .sc-bcPKhP.primary');
         if (btn) {
           const text = (btn.innerText || btn.textContent || '').trim().toLowerCase();
-          if (text.includes('contact') || text.includes('connect') || btn.closest('a[href*="#contact-me"]')) {
+          if (text.includes('contact') || text.includes('connect') || btn.closest('a[href*="#contact-me"]') || btn.matches('a.supportNowBlobBtn[data-contact-scroll="1"]')) {
             handleScroll(e);
           }
         }

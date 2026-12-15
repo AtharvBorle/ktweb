@@ -511,17 +511,21 @@ function setupFormSubmissions() {
       e.preventDefault();
       const titleEl = document.getElementById('highlightTitle');
       const descEl = document.getElementById('highlightDesc');
+      const donateEl = document.getElementById('highlightDonateUrl');
       const rawTitle = titleEl ? titleEl.value : '';
       const rawDesc = descEl ? descEl.value : '';
+      const rawDonate = donateEl ? donateEl.value : '';
 
       const titleErr = window.adminUI.validateHighlightTitle(rawTitle);
       const descErr = window.adminUI.validateHighlightDesc(rawDesc);
-      if (titleErr || descErr) {
+      const donateErr = window.adminUI.validateHighlightDonateUrl(rawDonate);
+      if (titleErr || descErr || donateErr) {
         if (titleEl) titleEl.dataset.touchedValidation = '1';
         if (descEl) descEl.dataset.touchedValidation = '1';
+        if (donateEl && donateErr) donateEl.dataset.touchedValidation = '1';
         window.adminUI.updateHighlightValidationState({ showInvalid: true });
-        window.adminUI.showToast(titleErr || descErr, 'error');
-        const firstBad = titleErr ? titleEl : descEl;
+        window.adminUI.showToast(titleErr || descErr || donateErr, 'error');
+        const firstBad = titleErr ? titleEl : (descErr ? descEl : donateEl);
         if (firstBad) firstBad.focus();
         return;
       }
@@ -531,7 +535,7 @@ function setupFormSubmissions() {
         title: window.adminUI.getVal('highlightTitle'),
         issue: window.adminUI.getVal('highlightIssue'),
         description: window.adminUI.getVal('highlightDesc'),
-        donateUrl: window.adminUI.getVal('highlightDonateUrl')
+        donateUrl: rawDonate.trim()
       };
       const res = await window.adminService.saveKeyHighlight(payload);
       if (res.success) {

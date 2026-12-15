@@ -493,7 +493,10 @@
                 </div>
                 <div class="formGroup">
                   <label>Support / Donate Link (Optional)</label>
-                  <input type="url" id="highlightDonateUrl" />
+                  <input type="url" id="highlightDonateUrl" maxlength="500" placeholder="e.g. https://hospitalcare.org/support or https://animalcare.in/donate" />
+                  <div class="charLimitMetaRow uploadFormatHint">
+                    <span class="charLimitHint">Leave blank to hide Support button &bull; If provided, enter a valid https:// or http:// cause link (hospitals, senior care, animal care, etc.)</span>
+                  </div>
                 </div>
               </div>
               <div class="formActions">
@@ -1525,7 +1528,7 @@
   </div>
 
   <script src="js/admin.service.js?v=20261214v2"></script>
-  <script src="js/admin.ui.js?v=20261214v5"></script>
-  <script src="js/admin.js?v=20261214v9"></script>
+  <script src="js/admin.ui.js?v=20261215v1"></script>
+  <script src="js/admin.js?v=20261215v1"></script>
 </body>
 </html>

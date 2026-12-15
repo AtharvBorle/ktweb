@@ -292,6 +292,60 @@ class ContentService {
     return content;
   }
 
+  _validateOptionalSupportUrl(rawUrl) {
+    const val = String(rawUrl || '').trim();
+    if (!val) return null;
+    if (val.length > 500) {
+      throw new BadRequestError('Support / Donate Link cannot exceed 500 characters.');
+    }
+    if (/\s|[<>"'`]/.test(val)) {
+      throw new BadRequestError('Support / Donate Link cannot contain spaces or special quote characters.');
+    }
+    if (!/^https?:\/\//i.test(val)) {
+      throw new BadRequestError('Please enter a valid full URL starting with https:// or http:// (placeholders like "#" or plain text are not allowed).');
+    }
+    let parsed;
+    try {
+      parsed = new URL(val);
+    } catch (e) {
+      throw new BadRequestError('Please enter a valid Support / Donate URL.');
+    }
+    if ((parsed.protocol !== 'http:' && parsed.protocol !== 'https:') || parsed.username || parsed.password) {
+      throw new BadRequestError('Only clean http:// or https:// support/donate links without credentials are allowed.');
+    }
+    const host = (parsed.hostname || '').toLowerCase().replace(/\.+$/, '');
+    const isIp = /^(?:\d{1,3}\.){3}\d{1,3}$/.test(host) || host.includes(':');
+    if (
+      !host ||
+      host === 'localhost' ||
+      isIp ||
+      /\.(local|localhost|internal|test|invalid|example)$/i.test(host)
+    ) {
+      throw new BadRequestError('Localhost, IP addresses, and private network URLs are not allowed.');
+    }
+    const blockedHosts = new Set([
+      'example.com', 'www.example.com', 'example.org', 'www.example.org', 'example.net', 'www.example.net',
+      'test.com', 'www.test.com', 'test.org', 'dummy.com', 'fake.com', 'sample.com', 'placeholder.com',
+      'yourdomain.com', 'yourwebsite.com',
+      'bit.ly', 'tinyurl.com', 't.co', 'goo.gl', 'rb.gy', 'is.gd', 'cutt.ly', 'ow.ly', 'shorturl.at'
+    ]);
+    if (blockedHosts.has(host)) {
+      throw new BadRequestError('Placeholder, dummy, or shortened redirect links are not allowed. Please enter the full cause URL.');
+    }
+    const parts = host.split('.');
+    const tld = parts[parts.length - 1] || '';
+    const validLabels = parts.length >= 2 && parts.every(p => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(p));
+    if (
+      !validLabels ||
+      !/^[a-z]{2,12}$/i.test(tld) ||
+      /[bcdfghjklmnpqrstvwxyz]{5,}/i.test(tld) ||
+      /(.)\1{3,}/.test(host)
+    ) {
+      throw new BadRequestError('Please enter a valid website domain (e.g. https://hospitalcare.org/support).');
+    }
+    return val;
+  }
+
   // --- Key Highlights ---
   async getKeyHighlights() {
     return dataRepo.getKeyHighlights();
@@ -300,7 +354,8 @@ class ContentService {
   async saveKeyHighlight(highlightData) {
     const title = this._validateEditorialTitle(highlightData.title, 'Title');
     const description = this._validateEditorialProse(highlightData.description, 'Description');
-    const sanitized = sanitizer.sanitizeObject({ ...highlightData, title, description });
+    const donateUrl = this._validateOptionalSupportUrl(highlightData.donateUrl);
+    const sanitized = sanitizer.sanitizeObject({ ...highlightData, title, description, donateUrl });
     return dataRepo.saveKeyHighlight(sanitized);
   }
 
