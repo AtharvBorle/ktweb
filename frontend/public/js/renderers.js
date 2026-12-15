@@ -2358,11 +2358,22 @@ class UIRenderers {
     this.applyDynamicInitiativesLayout(section, leftHeader, container, hasPager ? ROWS_PER_COL : firstBuild.maxRows);
 
     const columnsWrap = container.querySelector('.initiativesColumns');
+    const syncStablePagerHeight = () => {
+      if (!hasPager || !columnsWrap) return;
+      if (this._initiativesPage === 0 && columnsWrap.offsetHeight > 0) {
+        const fullH = columnsWrap.offsetHeight;
+        this._initiativesFullColsHeight = fullH;
+        columnsWrap.style.minHeight = `${fullH}px`;
+      } else if (this._initiativesFullColsHeight > 0) {
+        columnsWrap.style.minHeight = `${this._initiativesFullColsHeight}px`;
+      }
+    };
+
     if (hasPager && columnsWrap) {
+      this._initiativesFullColsHeight = 0;
       requestAnimationFrame(() => {
-        if (window.innerWidth > 768 && columnsWrap.offsetHeight > 0) {
-          columnsWrap.style.minHeight = `${columnsWrap.offsetHeight}px`;
-        }
+        syncStablePagerHeight();
+        this.applyDynamicInitiativesLayout(section, leftHeader, container, ROWS_PER_COL);
       });
 
       let swapTimer = null;
@@ -2375,6 +2386,7 @@ class UIRenderers {
           const outX = dir > 0 ? -18 : 18;
           const inX = dir > 0 ? 18 : -18;
 
+          syncStablePagerHeight();
           if (swapTimer) clearTimeout(swapTimer);
           columnsWrap.style.opacity = '0';
           columnsWrap.style.transform = `translateX(${outX}px)`;
@@ -2383,6 +2395,7 @@ class UIRenderers {
             columnsWrap.style.transition = 'none';
             columnsWrap.innerHTML = nextBuild.html;
             bindRealNav(columnsWrap);
+            syncStablePagerHeight();
             this.applyDynamicInitiativesLayout(section, leftHeader, container, ROWS_PER_COL);
             columnsWrap.style.transform = `translateX(${inX}px)`;
             void columnsWrap.offsetWidth;
@@ -2404,11 +2417,21 @@ class UIRenderers {
         if (sec && cont && list.length) {
           const nextMaxCols = getMaxCols();
           if (nextMaxCols !== this._initiativesLastMaxCols) {
+            this._initiativesPage = 0;
             this.renderInitiativePillars(list);
             return;
           }
+          const wrap = cont.querySelector('.initiativesColumns');
+          if (wrap && this._initiativesPage === 0) {
+            wrap.style.minHeight = '';
+          }
           const rows = list.length > ROWS_PER_COL * nextMaxCols ? ROWS_PER_COL : Math.min(ROWS_PER_COL, list.length);
           this.applyDynamicInitiativesLayout(sec, left, cont, rows);
+          if (wrap && list.length > ROWS_PER_COL * nextMaxCols && this._initiativesPage === 0 && wrap.offsetHeight > 0) {
+            this._initiativesFullColsHeight = wrap.offsetHeight;
+            wrap.style.minHeight = `${wrap.offsetHeight}px`;
+            this.applyDynamicInitiativesLayout(sec, left, cont, rows);
+          }
         }
       }, { passive: true });
       if (document.fonts && document.fonts.ready) {
@@ -2419,8 +2442,17 @@ class UIRenderers {
           const list = this._latestPillars || [];
           if (sec && cont && list.length) {
             const curCols = getMaxCols();
+            const wrap = cont.querySelector('.initiativesColumns');
             const rows = list.length > ROWS_PER_COL * curCols ? ROWS_PER_COL : Math.min(ROWS_PER_COL, list.length);
+            if (wrap && list.length > ROWS_PER_COL * curCols && this._initiativesPage === 0) {
+              wrap.style.minHeight = '';
+            }
             this.applyDynamicInitiativesLayout(sec, left, cont, rows);
+            if (wrap && list.length > ROWS_PER_COL * curCols && this._initiativesPage === 0 && wrap.offsetHeight > 0) {
+              this._initiativesFullColsHeight = wrap.offsetHeight;
+              wrap.style.minHeight = `${wrap.offsetHeight}px`;
+              this.applyDynamicInitiativesLayout(sec, left, cont, rows);
+            }
           }
         });
       }
@@ -2481,7 +2513,8 @@ class UIRenderers {
     const prevVisibility = h2.style.visibility;
     h2.style.visibility = 'hidden';
     h2.style.fontSize = '100px';
-    if (isMobile) h2.style.letterSpacing = '12px';
+    let currentLetterSpacing = isMobile ? 12 : 0;
+    h2.style.letterSpacing = isMobile ? `${currentLetterSpacing}px` : '';
 
     const refHeight = h2.getBoundingClientRect().height || 1;
     const edgeBuffer = isMobile ? 24 : 44;
@@ -2489,15 +2522,23 @@ class UIRenderers {
     const desiredHeight = Math.min(maxSafeHeight, rightHeight + (isMobile ? 16 : 64));
 
     const maxFont = isNarrowMobile ? 84 : (isMobile ? 115 : 240);
-    const minFont = isNarrowMobile ? 22 : (isMobile ? 28 : 34);
+    const minFont = isNarrowMobile ? 18 : (isMobile ? 22 : 34);
     let computedSize = Math.max(minFont, Math.min(maxFont, (desiredHeight / refHeight) * 100));
 
     h2.style.fontSize = `${computedSize.toFixed(1)}px`;
 
-    const rectAfterScale = h2.getBoundingClientRect();
+    let rectAfterScale = h2.getBoundingClientRect();
     if (rectAfterScale.height > maxSafeHeight) {
-      computedSize = Math.max(minFont, computedSize * (maxSafeHeight / rectAfterScale.height) * 0.96);
-      h2.style.fontSize = `${computedSize.toFixed(1)}px`;
+      if (isMobile) {
+        const ratio = maxSafeHeight / rectAfterScale.height;
+        currentLetterSpacing = Math.max(2, Math.floor(currentLetterSpacing * ratio));
+        h2.style.letterSpacing = `${currentLetterSpacing}px`;
+        rectAfterScale = h2.getBoundingClientRect();
+      }
+      if (rectAfterScale.height > maxSafeHeight) {
+        computedSize = Math.max(14, computedSize * (maxSafeHeight / rectAfterScale.height) * 0.96);
+        h2.style.fontSize = `${computedSize.toFixed(1)}px`;
+      }
     }
 
     // Prevent large vertical text from horizontally encroaching into right-hand category columns
