@@ -774,13 +774,25 @@ function setupFormSubmissions() {
         window.adminUI.clearGalleryFormError();
       }
 
-      const title = (window.adminUI.getVal('galleryTitle') || '').trim();
-      if (!title) {
-        if (typeof window.adminUI.showGalleryFormError === 'function') {
-          window.adminUI.showGalleryFormError('Please enter a title or caption.');
-        }
+      const currentGalleryId = window.adminUI.getVal('galleryId') || '';
+      const rawTitle = window.adminUI.getVal('galleryTitle') || '';
+      const title = rawTitle.trim().replace(/\s+/g, ' ');
+      const titleErr = typeof window.adminUI.validateGalleryTitle === 'function'
+        ? window.adminUI.validateGalleryTitle(title, currentGalleryId)
+        : (!title ? 'Please enter a title or caption.' : '');
+      if (titleErr) {
         const titleEl = document.getElementById('galleryTitle');
-        if (titleEl) titleEl.focus();
+        if (titleEl) {
+          titleEl.dataset.touchedValidation = '1';
+          if (typeof window.adminUI.updateGalleryTitleValidationState === 'function') {
+            window.adminUI.updateGalleryTitleValidationState({ showInvalid: true });
+          }
+          titleEl.focus();
+        }
+        if (typeof window.adminUI.showGalleryFormError === 'function') {
+          window.adminUI.showGalleryFormError(titleErr);
+        }
+        window.adminUI.showToast(titleErr, 'error');
         return;
       }
 
@@ -907,6 +919,9 @@ function setupFormSubmissions() {
         // Reset field contents only, while preserving the chosen media type
         window.adminUI.setVal('galleryId', '');
         window.adminUI.setVal('galleryTitle', '');
+        if (typeof window.adminUI.updateGalleryTitleValidationState === 'function') {
+          window.adminUI.updateGalleryTitleValidationState({ resetTouched: true });
+        }
         window.removeUploadedImage('galleryImagePath', 'galleryImagePreview', 'galleryImageFile');
         if (typeof window.removeUploadedVideo === 'function') {
           window.removeUploadedVideo();
@@ -1994,7 +2009,12 @@ function setupFormSubmissions() {
       e.preventDefault();
       const pdfUrl = window.adminUI.getVal('reportCardPdfUploadPath');
       if (!pdfUrl) {
-        window.adminUI.showToast('Please attach a PDF document first.');
+        const fileEl = document.getElementById('reportCardPdfUploadFile');
+        if (fileEl && typeof window.adminUI.showUploadFieldError === 'function') {
+          window.adminUI.showUploadFieldError(fileEl, 'Please upload a PDF document before saving.');
+          fileEl.focus();
+        }
+        window.adminUI.showToast('Please attach a PDF document first.', 'error');
         return;
       }
 
@@ -2012,7 +2032,18 @@ function setupFormSubmissions() {
         window.adminUI.setVal('reportCardId', '');
         window.adminUI.setVal('reportCardPdfUploadPath', '');
         const sEl = document.getElementById('reportCardFileStatus');
+        const nEl = document.getElementById('reportCardFileNameDisplay');
+        const fileEl = document.getElementById('reportCardPdfUploadFile');
         if (sEl) sEl.style.display = 'none';
+        if (nEl) {
+          nEl.innerText = '';
+          if (nEl.tagName === 'A') nEl.href = '#';
+        }
+        if (fileEl) {
+          fileEl.value = '';
+          if (typeof window.adminUI.clearUploadFieldError === 'function') window.adminUI.clearUploadFieldError(fileEl);
+          if (typeof window.adminUI.setInlineUploadBadge === 'function') window.adminUI.setInlineUploadBadge(fileEl, '', '');
+        }
         await refreshAdminData();
       } else {
         window.adminUI.showToast(res.message || 'Error saving report card');
@@ -2478,6 +2509,9 @@ function setupTableEventDelegation() {
       if (item) {
         window.adminUI.setVal('galleryId', item.id);
         window.adminUI.setVal('galleryTitle', item.title || '');
+        if (typeof window.adminUI.updateGalleryTitleValidationState === 'function') {
+          window.adminUI.updateGalleryTitleValidationState({ resetTouched: true });
+        }
         window.adminUI.syncGalleryTypeUI(item.type || 'image');
         if (item.type === 'video') {
           const vidFileInput = document.getElementById('galleryVideoFile');
@@ -2564,8 +2598,18 @@ function setupTableEventDelegation() {
         window.adminUI.setVal('reportCardPdfUploadPath', card.pdfUrl);
         const sEl = document.getElementById('reportCardFileStatus');
         const nEl = document.getElementById('reportCardFileNameDisplay');
-        if (sEl) sEl.style.display = 'block';
-        if (nEl) nEl.innerText = card.pdfUrl;
+        const fileEl = document.getElementById('reportCardPdfUploadFile');
+        const cleanPdfUrl = String(card.pdfUrl || '').trim();
+        if (sEl) sEl.style.display = cleanPdfUrl ? 'inline-flex' : 'none';
+        if (nEl) {
+          const cleanName = cleanPdfUrl ? decodeURIComponent(cleanPdfUrl.split('?')[0].split('/').pop() || cleanPdfUrl) : '';
+          nEl.innerText = cleanName;
+          if (nEl.tagName === 'A') nEl.href = cleanPdfUrl ? window.adminUI.bustingUrl(cleanPdfUrl) : '#';
+        }
+        if (fileEl) {
+          fileEl.value = '';
+          if (typeof window.adminUI.clearUploadFieldError === 'function') window.adminUI.clearUploadFieldError(fileEl);
+        }
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     }

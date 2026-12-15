@@ -1349,8 +1349,10 @@
                   <input type="file" id="reportCardPdfUploadFile" accept=".pdf,application/pdf" />
                   <small class="uploadFormatHint" style="display: block; color: #64748b; font-size: 12px; margin-top: 4px;">Supported format: PDF • Max file size: 50 MB</small>
                   <input type="hidden" id="reportCardPdfUploadPath" required />
-                  <div id="reportCardFileStatus" style="margin-top: 8px; font-size: 13px; color: #10b981; font-weight: bold; display: none;">
-                    📄 PDF File Attached: <span id="reportCardFileNameDisplay"></span>
+                  <div id="reportCardFileStatus" style="display: none; margin-top: 10px; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 14px; background: #f0fdf4; border: 1px dashed #86efac; border-radius: 8px; width: fit-content; max-width: 100%; font-size: 13px; color: #15803d; font-weight: 600;">
+                    <span>📄 PDF File Attached:</span>
+                    <a id="reportCardFileNameDisplay" href="#" target="_blank" rel="noopener noreferrer" style="color: #0369a1; font-size: 13px; font-weight: 600; text-decoration: underline; overflow-wrap: anywhere;"></a>
+                    <button type="button" class="btnRemoveImg" id="btnRemoveReportCardPdf" onclick="removeUploadedPdf('reportCardPdfUploadPath', 'reportCardPdfUploadFile', 'reportCardFileStatus', 'reportCardFileNameDisplay')">Remove PDF</button>
                   </div>
                 </div>
               </div>
@@ -1528,7 +1530,7 @@
   </div>
 
   <script src="js/admin.service.js?v=20261214v2"></script>
-  <script src="js/admin.ui.js?v=20261215v1"></script>
-  <script src="js/admin.js?v=20261215v1"></script>
+  <script src="js/admin.ui.js?v=20261215v3"></script>
+  <script src="js/admin.js?v=20261215v3"></script>
 </body>
 </html>
