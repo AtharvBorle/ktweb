@@ -1304,13 +1304,17 @@ header .linkWrap img,
 
 @media screen and (max-width: 768px) {
   #bjymDetailOverlay {
-    inset: -6px;
-    padding: 12px;
+    position: fixed;
+    inset: 0;
+    z-index: 10050;
+    padding: 16px;
+    border-radius: 0;
+    background: rgba(255, 255, 255, 0.48);
   }
 
   .bjymOverlayBox {
-    max-width: 100%;
-    max-height: min(420px, 78vh);
+    max-width: min(460px, 100%);
+    max-height: min(460px, 80vh);
     padding: 18px 18px 16px;
   }
 }
@@ -2851,7 +2855,8 @@ header.cttLvF {
   }
 
   body:has(#mobileDrawer.open) .scrollToTopBtn,
-  body:has(#mobileDrawer.active) .scrollToTopBtn {
+  body:has(#mobileDrawer.active) .scrollToTopBtn,
+  body:has(#bjymDetailOverlay.is-open) .scrollToTopBtn {
     opacity: 0 !important;
     visibility: hidden !important;
     pointer-events: none !important;
