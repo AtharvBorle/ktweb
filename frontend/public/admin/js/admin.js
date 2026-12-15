@@ -70,21 +70,6 @@ async function refreshAdminData() {
     if (el) el.innerText = msgRes.data.length;
     window.adminUI.renderMessagesTable(msgRes.data);
   }
-
-  // Check Security Status (Default Password Active Alert)
-  try {
-    const secRes = await window.adminService.getSecurityStatus();
-    const banner = document.getElementById('securityAlertBanner');
-    if (banner) {
-      if (secRes.success && secRes.data && secRes.data.isDefaultPassword) {
-        banner.style.display = 'flex';
-      } else {
-        banner.style.display = 'none';
-      }
-    }
-  } catch (err) {
-    console.warn('Could not fetch security status:', err);
-  }
 }
 
 // 1. Auth & Security Handlers
@@ -294,7 +279,6 @@ function setupAuthHandlers() {
   // Change Password Modal Controls
   const pwdModal = document.getElementById('changePasswordModal');
   const openPwdBtn = document.getElementById('btnOpenChangePassword');
-  const bannerPwdBtn = document.getElementById('btnBannerChangePassword');
   const closePwdBtn = document.getElementById('btnCloseChangePasswordModal');
   const cancelPwdBtn = document.getElementById('btnCancelChangePassword');
   const pwdForm = document.getElementById('changePasswordForm');
@@ -311,7 +295,6 @@ function setupAuthHandlers() {
   };
 
   if (openPwdBtn) openPwdBtn.addEventListener('click', openModal);
-  if (bannerPwdBtn) bannerPwdBtn.addEventListener('click', openModal);
   if (closePwdBtn) closePwdBtn.addEventListener('click', closeModal);
   if (cancelPwdBtn) cancelPwdBtn.addEventListener('click', closeModal);
 
