@@ -16,7 +16,8 @@
     "prisma:db:push": "npm --prefix backend run prisma:db:push",
     "prisma:seed": "npm --prefix backend run prisma:seed",
     "deploy:dev": "bash deploy-dev.sh",
-    "deploy:prod": "bash deploy-prod.sh"
+    "deploy:prod": "bash deploy-prod.sh",
+    "merge:yash": "bash merge-yash-to-dev.sh"
   },
   "keywords": [
     "kunal-tilak",
