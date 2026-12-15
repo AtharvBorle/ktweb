@@ -1693,9 +1693,10 @@ class UIRenderers {
 
     const heroReportBtns = document.querySelectorAll('a.reportButton, a.reportCardBtn, a[href*="report-card"]');
     const rawHeroPdf = hero && typeof hero.reportCardPdf === 'string' ? hero.reportCardPdf.trim() : '';
+    const hasHeroPdf = !!(rawHeroPdf && !this.isPlaceholderReportUrl(rawHeroPdf));
     heroReportBtns.forEach(btn => {
       if (btn.classList.contains('reportCardInteractiveBtn')) return;
-      if (rawHeroPdf) {
+      if (hasHeroPdf) {
         const resolvedUrl = this.bustingUrl(rawHeroPdf);
         btn.href = resolvedUrl;
         btn.setAttribute('target', '_blank');
@@ -1707,6 +1708,8 @@ class UIRenderers {
         this.precheckReportButtonStatus(btn, resolvedUrl);
       } else {
         btn.href = '#';
+        btn.removeAttribute('target');
+        btn.removeAttribute('rel');
         btn.removeAttribute('download');
         btn.dataset.reportStatus = 'missing';
       }
@@ -1730,6 +1733,8 @@ class UIRenderers {
       if (res.status === 405 || res.status === 501) {
         res = await fetch(href, { method: 'GET', headers: { Range: 'bytes=0-0' } });
       }
+      const contentType = (res.headers.get('content-type') || '').toLowerCase();
+      if (contentType.includes('text/html')) return false;
       if (res.ok) return true;
       if (res.status === 404 || res.status === 410) return false;
       return true;

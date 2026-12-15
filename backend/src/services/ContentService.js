@@ -81,8 +81,56 @@ class ContentService {
     return dataRepo.isStorageHealthy();
   }
 
+  _isPlaceholderReportPdf(rawUrl) {
+    const clean = String(rawUrl || '').trim().toLowerCase().split('?')[0].split('#')[0];
+    if (!clean) return true;
+    if (/\/uploads\//i.test(clean)) return false;
+    return clean.includes('5years-report-card') || clean.includes('kunal-surya-5years-report-card');
+  }
+
+  _resolveExistingHeroPdf(rawUrl) {
+    const val = String(rawUrl || '').trim();
+    if (!val) return '';
+    if (/^https?:\/\//i.test(val)) return val;
+
+    const cleanRel = val.split('?')[0].split('#')[0].replace(/^\/+/, '');
+    if (!cleanRel) return '';
+
+    const candidates = [];
+    if (config.paths && config.paths.frontendPublic) {
+      candidates.push(path.join(config.paths.frontendPublic, cleanRel));
+    }
+    if (/^uploads\//i.test(cleanRel) && config.upload) {
+      const subName = cleanRel.replace(/^uploads\//i, '');
+      if (config.upload.frontendUploadDir) {
+        candidates.push(path.join(config.upload.frontendUploadDir, subName));
+      }
+      if (config.upload.destDir) {
+        candidates.push(path.join(config.upload.destDir, subName));
+      }
+    }
+
+    const exists = candidates.some((filePath) => {
+      try {
+        return fs.existsSync(filePath) && fs.statSync(filePath).isFile();
+      } catch (e) {
+        return false;
+      }
+    });
+    if (exists) return val;
+    if (this._isPlaceholderReportPdf(val)) return '';
+    return '';
+  }
+
   async getFullContent() {
-    return dataRepo.getFullContent();
+    const content = await dataRepo.getFullContent();
+    if (content && content.hero) {
+      content.hero = {
+        ...content.hero,
+        reportCardPdf: this._resolveExistingHeroPdf(content.hero.reportCardPdf)
+      };
+    }
+    return content;
   }
 
   // --- Settings ---
@@ -153,18 +201,32 @@ class ContentService {
 
   // --- Hero Section ---
   async getHero() {
-    return dataRepo.getHero();
+    const hero = dataRepo.getHero();
+    return {
+      ...hero,
+      reportCardPdf: this._resolveExistingHeroPdf(hero && hero.reportCardPdf)
+    };
   }
 
   async updateHero(heroData) {
     const headline = this._validateEditorialTitle(heroData.headline, 'Main Headline', 10, 120);
     const heroBio = this._validateEditorialProse(heroData.heroBio, 'Hero Short Bio Paragraph', 25, 400);
-    const sanitized = sanitizer.sanitizeObject({ ...heroData, headline, heroBio });
+    const rawReportPdf = Object.prototype.hasOwnProperty.call(heroData || {}, 'reportCardPdf')
+      ? String(heroData.reportCardPdf || '').trim()
+      : undefined;
+    const sanitizedPayload = { ...heroData, headline, heroBio };
+    if (rawReportPdf !== undefined) {
+      sanitizedPayload.reportCardPdf = rawReportPdf ? this._resolveExistingHeroPdf(rawReportPdf) : '';
+    }
+    const sanitized = sanitizer.sanitizeObject(sanitizedPayload);
     const updated = dataRepo.updateHero(sanitized);
     if (typeof sanitized.heroBio === 'string' && sanitized.heroBio.trim() !== '') {
       dataRepo.updateSettings({ shortBio: sanitized.heroBio.trim() });
     }
-    return updated;
+    return {
+      ...updated,
+      reportCardPdf: this._resolveExistingHeroPdf(updated && updated.reportCardPdf)
+    };
   }
 
   // --- Organization / BJYM ---
