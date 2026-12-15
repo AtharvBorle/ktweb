@@ -91,7 +91,7 @@ class DataRepository {
           heroBio: "Kunal Tilak serves as the dedicated leader for Kasba Peth, Pune, committing to youth empowerment, urban development, and social welfare.",
           heroPortrait: "/_next/static/media/bannerTS-removebg.75334595.png",
           heroBackground: "/_next/static/media/bannerBg.0a25a5ba.png",
-          reportCardPdf: "/assets/downloads/5years-report-card.pdf",
+          reportCardPdf: "",
           reportCardTitle: "5 Years Report Card"
         },
         keyHighlights: [],

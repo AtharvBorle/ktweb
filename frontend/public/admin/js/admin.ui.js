@@ -2429,28 +2429,55 @@ window.removeUploadedImage = function(pathId, previewId, fileId) {
   }
 };
 
+AdminUIManager.prototype.isPlaceholderHeroPdf = function(pdfUrl) {
+  const clean = String(pdfUrl || '').trim().toLowerCase().split('?')[0].split('#')[0];
+  if (!clean) return true;
+  if (/\/uploads\//i.test(clean)) return false;
+  return clean.includes('5years-report-card') || clean.includes('kunal-surya-5years-report-card');
+};
+
 AdminUIManager.prototype.updateHeroPdfPreview = function(pdfUrl) {
   const box = document.getElementById('heroReportCardPdfBox');
   const nameLink = document.getElementById('heroReportCardPdfName');
   const cleanUrl = String(pdfUrl || '').trim();
   if (!box) return;
-  if (cleanUrl) {
-    const fileName = decodeURIComponent(cleanUrl.split('?')[0].split('/').pop() || 'report-card.pdf');
-    if (nameLink) {
-      nameLink.innerText = fileName;
-      nameLink.href = this.bustingUrl(cleanUrl);
-    }
-    box.style.display = 'inline-flex';
-  } else {
+  if (!cleanUrl || this.isPlaceholderHeroPdf(cleanUrl)) {
+    this.setVal('reportCardPdfPath', '');
     if (nameLink) {
       nameLink.innerText = '';
       nameLink.href = '#';
     }
     box.style.display = 'none';
+    return;
+  }
+
+  const fileName = decodeURIComponent(cleanUrl.split('?')[0].split('/').pop() || 'report-card.pdf');
+  const resolvedHref = this.bustingUrl(cleanUrl);
+  if (nameLink) {
+    nameLink.innerText = fileName;
+    nameLink.href = resolvedHref;
+  }
+  box.style.display = 'inline-flex';
+
+  // Verify the referenced local PDF file is actually reachable (not a missing file falling back to index.html)
+  if (cleanUrl.startsWith('/') || /^https?:\/\//i.test(cleanUrl)) {
+    fetch(resolvedHref, { method: 'HEAD' }).then((res) => {
+      const ct = (res.headers.get('content-type') || '').toLowerCase();
+      if (res.status === 404 || res.status === 410 || ct.includes('text/html')) {
+        if (this.getVal('reportCardPdfPath') === cleanUrl) {
+          this.setVal('reportCardPdfPath', '');
+          if (nameLink) {
+            nameLink.innerText = '';
+            nameLink.href = '#';
+          }
+          box.style.display = 'none';
+        }
+      }
+    }).catch(() => {});
   }
 };
 
-window.removeUploadedPdf = function(pathId, fileId, boxId, nameElId) {
+window.removeUploadedPdf = async function(pathId, fileId, boxId, nameElId) {
   window.adminUI.setVal(pathId, '');
   const fileInput = document.getElementById(fileId);
   if (fileInput) {
@@ -2467,6 +2494,34 @@ window.removeUploadedPdf = function(pathId, fileId, boxId, nameElId) {
     nameEl.innerText = '';
     if (nameEl.tagName === 'A') nameEl.href = '#';
   }
+
+  if (pathId === 'reportCardPdfPath' && window.adminService && typeof window.adminService.updateHero === 'function') {
+    const curHero = (window.adminUI.currentData && window.adminUI.currentData.hero) || {};
+    const formHeadline = window.adminUI.getVal('heroHeadlineInput');
+    const formBio = window.adminUI.getVal('heroBioInput');
+    const headline = !window.adminUI.validateHeroHeadline(formHeadline) ? formHeadline : (curHero.headline || formHeadline);
+    const heroBio = !window.adminUI.validateHeroBio(formBio) ? formBio : (curHero.heroBio || formBio);
+
+    if (headline && heroBio) {
+      const res = await window.adminService.updateHero({
+        headline,
+        heroBio,
+        heroPortrait: window.adminUI.getVal('heroPortraitPath') || curHero.heroPortrait || '',
+        heroBackground: window.adminUI.getVal('heroBgPath') || curHero.heroBackground || '',
+        reportCardPdf: ''
+      });
+      if (res && res.success) {
+        if (window.adminUI.currentData && window.adminUI.currentData.hero) {
+          window.adminUI.currentData.hero.reportCardPdf = '';
+        }
+        if (typeof window.adminUI.showToast === 'function') {
+          window.adminUI.showToast('5-Year Report Card PDF removed.', 'success');
+        }
+        return;
+      }
+    }
+  }
+
   if (typeof window.adminUI.showToast === 'function') {
     const msg = pathId === 'reportCardPdfPath'
       ? 'PDF removed. Click "Save Hero Banner" to apply changes.'
