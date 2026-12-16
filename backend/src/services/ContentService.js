@@ -130,16 +130,39 @@ class ContentService {
         reportCardPdf: this._resolveExistingHeroPdf(content.hero.reportCardPdf)
       };
     }
+    if (content && content.settings && !String(content.settings.whatsappChannel || '').trim()) {
+      content.settings = {
+        ...content.settings,
+        whatsappChannel: '',
+        whatsappQrCode: ''
+      };
+    }
     return content;
   }
 
   // --- Settings ---
   async getSettings() {
-    return dataRepo.getSettings();
+    const settings = dataRepo.getSettings();
+    if (settings && !String(settings.whatsappChannel || '').trim()) {
+      return { ...settings, whatsappChannel: '', whatsappQrCode: '' };
+    }
+    return settings;
   }
 
   async updateSettings(settingsData) {
     const sanitized = sanitizer.sanitizeObject(settingsData);
+    if (Object.prototype.hasOwnProperty.call(sanitized, 'whatsappChannel')) {
+      const wa = String(sanitized.whatsappChannel || '').trim();
+      if (!wa) {
+        sanitized.whatsappChannel = '';
+        sanitized.whatsappQrCode = '';
+      } else if (!String(sanitized.whatsappQrCode || '').trim()) {
+        try {
+          const qr = await this.generateCleanQrCode(wa);
+          sanitized.whatsappQrCode = qr.qrUrl;
+        } catch (e) {}
+      }
+    }
     if (Object.prototype.hasOwnProperty.call(sanitized, 'contactEmail')) {
       const email = String(sanitized.contactEmail || '').trim();
       const emailRe = /^[a-zA-Z0-9](?:[a-zA-Z0-9._%+-]{0,62}[a-zA-Z0-9])?@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*\.[a-zA-Z]{2,8}$/;

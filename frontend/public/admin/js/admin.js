@@ -2657,10 +2657,17 @@ function setupTableEventDelegation() {
 function setupQrGenerator() {
   const qrInput = document.getElementById('settingWhatsappChannel');
   if (qrInput) {
+    let qrSeq = 0;
     qrInput.addEventListener('input', async () => {
+      const seq = ++qrSeq;
       const text = qrInput.value.trim();
-      if (!text) return;
+      if (!text) {
+        window.adminUI.setVal('settingWhatsappQrPath', '');
+        window.adminUI.setPreview('settingWhatsappQrPreview', '');
+        return;
+      }
       const res = await window.adminService.generateQr(text);
+      if (seq !== qrSeq) return;
       if (res.success && res.data) {
         window.adminUI.setVal('settingWhatsappQrPath', res.data.qrUrl);
         window.adminUI.setPreview('settingWhatsappQrPreview', res.data.qrUrl);

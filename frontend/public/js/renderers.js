@@ -392,44 +392,47 @@ class UIRenderers {
     });
 
     // 1C. WhatsApp Channel Link & Live QR Code Binding
-    const waAnchors = document.querySelectorAll('a[href*="whatsapp.com"], a[href*="wa.me"], a h6, .urCodeWrapper a');
-    if (s.whatsappChannel && s.whatsappChannel.trim() !== '') {
-      const waLink = s.whatsappChannel.trim();
-      waAnchors.forEach(el => {
-        const anchor = el.tagName.toLowerCase() === 'a' ? el : el.closest('a');
-        if (anchor) {
-          anchor.href = waLink;
-          anchor.target = '_blank';
-        }
-      });
+    const FALLBACK_WA_URL = 'https://wa.me/919999999999?text=hey%20there';
+    const FALLBACK_WA_QR = '/assets/images/default-whatsapp-qr.png';
+    const waAnchors = document.querySelectorAll('.urCodeWrapper a, a[href*="whatsapp.com"], a[href*="wa.me"]');
+    const qrImgs = document.querySelectorAll('.urCodeWrapper > img:first-child, img[alt="url-qr-code.png"], img[src*="url-qr-code"], img[src*="default-whatsapp-qr"]');
+    const customWaLink = s.whatsappChannel && typeof s.whatsappChannel === 'string' ? s.whatsappChannel.trim() : '';
+    const customQrSrc = s.whatsappQrCode && typeof s.whatsappQrCode === 'string' ? s.whatsappQrCode.trim() : '';
+    const effectiveWaLink = customWaLink || FALLBACK_WA_URL;
+    const effectiveQrSrc = customWaLink && customQrSrc ? this.bustingUrl(customQrSrc) : this.bustingUrl(FALLBACK_WA_QR);
 
-      const qrImgs = document.querySelectorAll('.urCodeWrapper > img:first-child, img[alt="url-qr-code.png"], img[src*="url-qr-code"]');
-      if (s.whatsappQrCode && s.whatsappQrCode.trim() !== '') {
-        const qrSrc = this.bustingUrl(s.whatsappQrCode);
-        qrImgs.forEach(img => {
-          img.src = qrSrc;
-          img.style.display = 'inline-block';
-          img.style.width = '120px';
-          img.style.height = '120px';
-          img.style.maxWidth = '120px';
-          img.style.maxHeight = '120px';
-          img.style.aspectRatio = '1 / 1';
-          img.style.objectFit = 'contain';
-          img.style.cursor = 'pointer';
-          img.title = 'Click to join WhatsApp Channel';
-          img.onclick = () => window.open(waLink, '_blank');
-        });
-      } else {
-        qrImgs.forEach(img => img.style.display = 'none');
+    waAnchors.forEach(el => {
+      const anchor = el.tagName.toLowerCase() === 'a' ? el : el.closest('a');
+      if (anchor) {
+        anchor.href = effectiveWaLink;
+        anchor.setAttribute('target', '_blank');
+        anchor.setAttribute('rel', 'noopener noreferrer');
+        anchor.onclick = null;
+        anchor.title = 'Engage With Us In WhatsApp';
       }
+    });
 
-      const waLogoImgs = document.querySelectorAll('.urCodeWrapper > div img, img[alt="whatsapp"]');
-      waLogoImgs.forEach(img => {
-        img.style.display = 'inline-block';
-        img.style.width = '24px';
-        img.style.height = '24px';
-      });
-    }
+    qrImgs.forEach(img => {
+      img.src = effectiveQrSrc;
+      img.alt = 'WhatsApp QR Code';
+      img.style.display = 'inline-block';
+      img.style.width = '120px';
+      img.style.height = '120px';
+      img.style.maxWidth = '120px';
+      img.style.maxHeight = '120px';
+      img.style.aspectRatio = '1 / 1';
+      img.style.objectFit = 'contain';
+      img.style.cursor = 'pointer';
+      img.title = 'Scan or click to connect on WhatsApp';
+      img.onclick = () => window.open(effectiveWaLink, '_blank', 'noopener,noreferrer');
+    });
+
+    const waLogoImgs = document.querySelectorAll('.urCodeWrapper > div img, img[alt="whatsapp"]');
+    waLogoImgs.forEach(img => {
+      img.style.display = 'inline-block';
+      img.style.width = '24px';
+      img.style.height = '24px';
+    });
 
     // 1D. Sub-Pages Dynamic Header Banner CSS
     let subStyle = document.getElementById('dynamicSubpageBannerCss');
