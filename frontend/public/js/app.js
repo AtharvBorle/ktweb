@@ -365,3 +365,91 @@ function initAdditiveScrollReveal() {
     document.addEventListener('DOMContentLoaded', mount, { once: true });
   }
 })();
+
+// =========================================================================
+// SLIDING ORANGE HOVER INDICATOR DOT (HERO DESKTOP SIDEBAR NAV)
+// =========================================================================
+(function initSlidingOrangeNavDot() {
+  if (window.__ktSlidingNavDotInit) return;
+  if (window.location.pathname.toLowerCase().includes('/admin')) return;
+  window.__ktSlidingNavDotInit = true;
+
+  const setup = () => {
+    const navList =
+      document.querySelector('.bannerLink ul, .hero-nav-list') ||
+      Array.from(document.querySelectorAll('ul')).find(
+        (ul) => !ul.classList.contains('mobileDrawerNav') && /TRACK\s*COMPLAINT/i.test(ul.textContent || '')
+      );
+    if (!navList || navList.querySelector('.oj-sliding-nav-dot')) return;
+
+    const getItems = () => Array.from(navList.querySelectorAll('a, button'));
+    const isTrackItem = (el) =>
+      el.classList.contains('kt-track-link') || /TRACK\s*COMPLAINT/i.test((el.textContent || '').trim());
+
+    let items = getItems();
+    if (!items.length) return;
+
+    let activeEl =
+      items.find(
+        (el) =>
+          !isTrackItem(el) &&
+          (el.classList.contains('active') ||
+            el.querySelector('.nav-active-dot') ||
+            /^\s*HOME\s*$/i.test(el.textContent || ''))
+      ) || items.find((el) => !isTrackItem(el)) || items[0];
+
+    navList.querySelectorAll('.nav-active-dot').forEach((oldDot) => {
+      oldDot.style.display = 'none';
+    });
+
+    navList.classList.add('oj-sliding-nav-ready');
+    navList.style.position = 'relative';
+
+    const dot = document.createElement('span');
+    dot.className = 'oj-sliding-nav-dot';
+    dot.setAttribute('aria-hidden', 'true');
+    navList.prepend(dot);
+
+    const moveDotTo = (targetEl) => {
+      if (!targetEl || isTrackItem(targetEl) || !navList.contains(targetEl)) return;
+      const listRect = navList.getBoundingClientRect();
+      const itemRect = targetEl.getBoundingClientRect();
+      if (!listRect.height || !itemRect.height) return;
+      const dotHalf = (dot.offsetHeight || 11) / 2;
+      const offsetY = itemRect.top - listRect.top + itemRect.height / 2 - dotHalf;
+      dot.style.transform = `translate3d(0, ${offsetY.toFixed(1)}px, 0)`;
+      getItems().forEach((el) => el.classList.remove('oj-nav-dot-target'));
+      targetEl.classList.add('oj-nav-dot-target');
+    };
+
+    const reposition = () => moveDotTo(activeEl);
+
+    reposition();
+    requestAnimationFrame(reposition);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(reposition);
+    }
+
+    items.forEach((el) => {
+      el.addEventListener('mouseenter', () => {
+        if (!isTrackItem(el)) moveDotTo(el);
+      });
+      el.addEventListener('focus', () => {
+        if (!isTrackItem(el)) moveDotTo(el);
+      });
+      el.addEventListener('click', () => {
+        if (!isTrackItem(el)) activeEl = el;
+      });
+    });
+
+    navList.addEventListener('mouseleave', reposition);
+    window.addEventListener('resize', reposition, { passive: true });
+    window.addEventListener('load', reposition, { once: true });
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setup, { once: true });
+  } else {
+    setup();
+  }
+})();
