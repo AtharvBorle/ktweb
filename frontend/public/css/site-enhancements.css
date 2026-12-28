@@ -3506,12 +3506,145 @@ footer .socialMedia a.socialColorLink:focus-visible {
 }
 
 @media screen and (max-width: 768px) {
-  #universalDetailCard.kt-lightbox-card {
+  #universalDetailCard.kt-lightbox-card,
+  #universalDetailCard.oj-lightbox-card {
     width: min(92vw, 520px);
     height: clamp(270px, 56dvh, 410px);
     max-width: 92vw;
     max-height: 76dvh;
     border-radius: 14px;
+  }
+}
+
+/* 3D Book Page-Turn Stage inside Gallery Lightbox (Photos & Videos) */
+#universalDetailCard.oj-lightbox-card,
+.lightbox-card-stage {
+  background: #141414;
+  width: min(86vw, 760px);
+  height: min(76vh, 520px);
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  position: relative;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.oj-book-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  perspective: 1800px;
+  transform-style: preserve-3d;
+  overflow: hidden;
+  border-radius: 16px;
+}
+
+.oj-book-spine-shadow {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 24px;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0) 100%);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.oj-book-page {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: #141414;
+  backface-visibility: hidden;
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.oj-book-page img,
+.oj-book-page video,
+.oj-lightbox-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.oj-book-page-under {
+  z-index: 1;
+  animation: ojBookUnderReveal 1.05s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+.oj-book-leaf-next {
+  z-index: 3;
+  transform-origin: left center;
+  box-shadow: 12px 0 36px rgba(0, 0, 0, 0.65);
+  animation:
+    ojBookSwingNext 1.05s cubic-bezier(0.22, 0.61, 0.36, 1) forwards,
+    ojBookFadeOutNext 1.05s cubic-bezier(0.28, 0.08, 0.55, 1) forwards;
+}
+
+.oj-book-leaf-prev {
+  z-index: 3;
+  transform-origin: left center;
+  box-shadow: 12px 0 36px rgba(0, 0, 0, 0.65);
+  animation:
+    ojBookSwingPrev 1.05s cubic-bezier(0.22, 0.61, 0.36, 1) forwards,
+    ojBookFadeInPrev 1.05s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+.oj-book-leaf-next::after,
+.oj-book-leaf-prev::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.45) 0%,
+    rgba(255, 255, 255, 0.08) 12%,
+    rgba(0, 0, 0, 0) 45%,
+    rgba(0, 0, 0, 0.36) 100%
+  );
+  pointer-events: none;
+}
+
+@keyframes ojBookSwingNext {
+  0%   { transform: rotateY(0deg); }
+  100% { transform: rotateY(-106deg); }
+}
+
+@keyframes ojBookFadeOutNext {
+  0%   { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes ojBookSwingPrev {
+  0%   { transform: rotateY(-106deg); }
+  100% { transform: rotateY(0deg); }
+}
+
+@keyframes ojBookFadeInPrev {
+  0%   { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes ojBookUnderReveal {
+  0%   { transform: scale(0.975); opacity: 0.82; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oj-book-page-under,
+  .oj-book-leaf-next,
+  .oj-book-leaf-prev {
+    animation: none !important;
+    transform: none !important;
   }
 }
 
