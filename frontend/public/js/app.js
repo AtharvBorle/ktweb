@@ -411,7 +411,7 @@ function initAdditiveScrollReveal() {
     navList.prepend(dot);
 
     const moveDotTo = (targetEl) => {
-      if (!targetEl || isTrackItem(targetEl) || !navList.contains(targetEl)) return;
+      if (!targetEl || !navList.contains(targetEl)) return;
       const listRect = navList.getBoundingClientRect();
       const itemRect = targetEl.getBoundingClientRect();
       if (!listRect.height || !itemRect.height) return;
@@ -431,12 +431,8 @@ function initAdditiveScrollReveal() {
     }
 
     items.forEach((el) => {
-      el.addEventListener('mouseenter', () => {
-        if (!isTrackItem(el)) moveDotTo(el);
-      });
-      el.addEventListener('focus', () => {
-        if (!isTrackItem(el)) moveDotTo(el);
-      });
+      el.addEventListener('mouseenter', () => moveDotTo(el));
+      el.addEventListener('focus', () => moveDotTo(el));
       el.addEventListener('click', () => {
         if (!isTrackItem(el)) activeEl = el;
       });
