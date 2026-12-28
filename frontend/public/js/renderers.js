@@ -73,6 +73,11 @@ class UIRenderers {
         modal.style.display = 'none';
         modal._galleryItems = null;
         modal._galleryIndex = 0;
+        const cElCard = modal.querySelector('#universalDetailCard');
+        if (cElCard) {
+          clearTimeout(cElCard.__ojBookTimer);
+          cElCard.classList.remove('oj-lightbox-card');
+        }
         const b = modal.querySelector('#detailModalBody');
         if (b) b.innerHTML = '';
         const pBtn = modal.querySelector('#galleryLightboxPrev');
@@ -87,12 +92,40 @@ class UIRenderers {
         const items = modal._galleryItems;
         if (!Array.isArray(items) || items.length <= 1) return;
         const len = items.length;
-        const nextIdx = (((modal._galleryIndex || 0) + delta) % len + len) % len;
+        const curIdx = modal._galleryIndex || 0;
+        const nextIdx = (((curIdx + delta) % len) + len) % len;
+        const curItem = items[curIdx];
         const nextItem = items[nextIdx];
-        if (nextItem) {
-          this.showDetailModal('', nextItem.url, '', '', nextItem.type, { items, index: nextIdx });
-        }
+        if (!nextItem) return;
+
+        const dir = delta >= 0 ? 'next' : 'prev';
+        const cardEl = modal.querySelector('#universalDetailCard');
+        this.triggerBookPageTurn(cardEl, dir, () => {
+          this.showDetailModal('', nextItem.url, '', '', nextItem.type, {
+            items,
+            index: nextIdx,
+            _fromBookTurn: true,
+            _prevItem: curItem
+          });
+        }, curItem);
       };
+
+      const detailCardEl = modal.querySelector('#universalDetailCard');
+      if (detailCardEl) {
+        let swipeStartX = null;
+        detailCardEl.addEventListener('touchstart', (e) => {
+          swipeStartX = (e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientX : null);
+        }, { passive: true });
+        detailCardEl.addEventListener('touchend', (e) => {
+          const endX = (e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientX : null);
+          if (swipeStartX == null || endX == null) return;
+          const dx = endX - swipeStartX;
+          swipeStartX = null;
+          if (Math.abs(dx) > 42 && Array.isArray(modal._galleryItems) && modal._galleryItems.length > 1) {
+            stepGallery(dx < 0 ? 1 : -1);
+          }
+        });
+      }
 
       const prevNavBtn = modal.querySelector('#galleryLightboxPrev');
       const nextNavBtn = modal.querySelector('#galleryLightboxNext');
@@ -167,7 +200,7 @@ class UIRenderers {
 
     if (card && closeBtn) {
       if (mediaOnly) {
-        card.classList.add('kt-lightbox-card');
+        card.classList.add('kt-lightbox-card', 'oj-lightbox-card');
         card.style.cssText = '';
         closeBtn.style.cssText = `
           position: absolute;
@@ -189,7 +222,7 @@ class UIRenderers {
           z-index: 10;
         `;
       } else {
-        card.classList.remove('kt-lightbox-card');
+        card.classList.remove('kt-lightbox-card', 'oj-lightbox-card');
         card.style.cssText = `
           background: #ffffff;
           max-width: 680px;
@@ -248,7 +281,18 @@ class UIRenderers {
 
     if (mediaOnly) {
       body.style.cssText = 'width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden;';
-      body.innerHTML = mediaHtml;
+      const preserveBookStage = Boolean(galleryOptions && galleryOptions._fromBookTurn && body.querySelector('.oj-book-stage .oj-book-page'));
+      if (preserveBookStage) {
+        const basePage = body.querySelector('.oj-book-stage .oj-book-page');
+        basePage.innerHTML = mediaHtml;
+      } else {
+        body.innerHTML = `
+          <div class="oj-book-stage">
+            <div class="oj-book-spine-shadow" aria-hidden="true"></div>
+            <div class="oj-book-page">${mediaHtml}</div>
+          </div>
+        `;
+      }
     } else {
       body.style.cssText = '';
       body.innerHTML = `
@@ -260,6 +304,96 @@ class UIRenderers {
     }
 
     modal.style.display = 'flex';
+  }
+
+  /**
+   * 3D Book Page-Turn Transition for Gallery Images & Videos
+   * @param {HTMLElement} cardEl - Lightbox container (#universalDetailCard)
+   * @param {'next'|'prev'} dir - Navigation direction
+   * @param {Function} updateIncomingMedia - Callback that swaps the new img/video into the stage
+   * @param {Object|null} outgoingItem - Optional metadata of outgoing gallery item (for instant YouTube leaf preview)
+   */
+  triggerBookPageTurn(cardEl, dir, updateIncomingMedia, outgoingItem = null) {
+    if (!cardEl) {
+      if (typeof updateIncomingMedia === 'function') updateIncomingMedia();
+      return;
+    }
+    const bodyEl = cardEl.querySelector('#detailModalBody') || cardEl;
+    let stage = bodyEl.querySelector('.oj-book-stage');
+    if (!stage) {
+      stage = document.createElement('div');
+      stage.className = 'oj-book-stage';
+      const spine = document.createElement('div');
+      spine.className = 'oj-book-spine-shadow';
+      spine.setAttribute('aria-hidden', 'true');
+      stage.appendChild(spine);
+      const basePage = document.createElement('div');
+      basePage.className = 'oj-book-page';
+      const existingMedia = bodyEl.querySelector('img, video, div');
+      if (existingMedia) basePage.appendChild(existingMedia);
+      stage.appendChild(basePage);
+      bodyEl.appendChild(stage);
+    }
+
+    const basePage = stage.querySelector('.oj-book-page');
+    const currentMedia = basePage ? basePage.firstElementChild : null;
+    stage.querySelectorAll('.oj-book-leaf-next, .oj-book-leaf-prev, .oj-book-temp-under').forEach((n) => n.remove());
+    if (basePage) basePage.classList.remove('oj-book-page-under', 'oj-book-leaf-prev');
+
+    if (!currentMedia) {
+      if (typeof updateIncomingMedia === 'function') updateIncomingMedia();
+      return;
+    }
+
+    // Build visual snapshot of outgoing page; pause cloned videos & use static YouTube poster so 3D flip is instant
+    let outgoingSnapshot;
+    const ytId = outgoingItem && outgoingItem.url ? this.extractYouTubeId(outgoingItem.url) : null;
+    if (ytId) {
+      outgoingSnapshot = document.createElement('img');
+      outgoingSnapshot.src = `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`;
+      outgoingSnapshot.alt = outgoingItem.title || 'Gallery Video';
+    } else {
+      outgoingSnapshot = currentMedia.cloneNode(true);
+      const videos = outgoingSnapshot.tagName === 'VIDEO'
+        ? [outgoingSnapshot]
+        : Array.from(outgoingSnapshot.querySelectorAll('video'));
+      videos.forEach((v) => {
+        try { v.pause(); } catch (e) {}
+        v.removeAttribute('autoplay');
+        v.muted = true;
+      });
+    }
+
+    const BOOK_TURN_CLEANUP_MS = 1080;
+    if (dir === 'next') {
+      if (typeof updateIncomingMedia === 'function') updateIncomingMedia();
+      basePage.classList.remove('oj-book-page-under');
+      void basePage.offsetWidth;
+      basePage.classList.add('oj-book-page-under');
+      const leaf = document.createElement('div');
+      leaf.className = 'oj-book-page oj-book-leaf-next';
+      leaf.appendChild(outgoingSnapshot);
+      stage.appendChild(leaf);
+      clearTimeout(cardEl.__ojBookTimer);
+      cardEl.__ojBookTimer = setTimeout(() => {
+        leaf.remove();
+        basePage.classList.remove('oj-book-page-under');
+      }, BOOK_TURN_CLEANUP_MS);
+    } else {
+      const underLeaf = document.createElement('div');
+      underLeaf.className = 'oj-book-page oj-book-page-under oj-book-temp-under';
+      underLeaf.appendChild(outgoingSnapshot);
+      stage.appendChild(underLeaf);
+      if (typeof updateIncomingMedia === 'function') updateIncomingMedia();
+      basePage.classList.remove('oj-book-leaf-prev');
+      void basePage.offsetWidth;
+      basePage.classList.add('oj-book-leaf-prev');
+      clearTimeout(cardEl.__ojBookTimer);
+      cardEl.__ojBookTimer = setTimeout(() => {
+        underLeaf.remove();
+        basePage.classList.remove('oj-book-leaf-prev');
+      }, BOOK_TURN_CLEANUP_MS);
+    }
   }
 
   /**
