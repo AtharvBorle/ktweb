@@ -187,6 +187,72 @@
   }
 }
 
+/* "More on This" Directional Slide: New enters Left -> Right, Previous exits Right (zero white flash) */
+.eduSimpleDetail {
+  position: relative;
+  contain: layout style;
+}
+
+.eduSimpleDetail.eduSimpleDetail--no-fade {
+  animation: none !important;
+}
+
+.eduDetailPane {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  background: transparent;
+}
+
+.eduDetailPane--enter {
+  position: relative;
+  z-index: 2;
+  will-change: transform, opacity;
+  animation: ojTopicEnterFromLeft 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.eduDetailPane--exit {
+  position: absolute;
+  inset: 0;
+  padding: inherit;
+  z-index: 1;
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: ojTopicExitToRight 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes ojTopicEnterFromLeft {
+  0% {
+    opacity: 0;
+    transform: translate3d(-24%, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ojTopicExitToRight {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(28%, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eduDetailPane--enter,
+  .eduDetailPane--exit {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
 .eduDetailHeader {
   flex-shrink: 0;
   padding-right: 12px;
@@ -250,6 +316,8 @@
   width: 100%;
   overflow: hidden;
   background: #f5f5f5;
+  perspective: 1800px;
+  transform-style: preserve-3d;
 }
 
 .eduSimplePhoto {
@@ -258,7 +326,91 @@
   object-fit: cover;
   display: block;
   margin: 0 !important;
-  transition: opacity 0.25s ease;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+
+.eduCarouselSpine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 20px;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.34) 0%, rgba(0, 0, 0, 0) 100%);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.eduCarouselLeaf {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  margin: 0 !important;
+  backface-visibility: hidden;
+  transform-style: preserve-3d;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.eduCarouselLeaf--under {
+  z-index: 1;
+  animation: ojCarouselUnderReveal 1.05s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+.eduCarouselLeaf--next {
+  z-index: 3;
+  transform-origin: left center;
+  box-shadow: 10px 0 30px rgba(0, 0, 0, 0.48);
+  animation:
+    ojCarouselSwingNext 1.05s cubic-bezier(0.22, 0.61, 0.36, 1) forwards,
+    ojCarouselFadeOutNext 1.05s cubic-bezier(0.28, 0.08, 0.55, 1) forwards;
+}
+
+.eduCarouselLeaf--prev {
+  position: relative;
+  z-index: 3;
+  transform-origin: left center;
+  box-shadow: 10px 0 30px rgba(0, 0, 0, 0.48);
+  animation:
+    ojCarouselSwingPrev 1.05s cubic-bezier(0.22, 0.61, 0.36, 1) forwards,
+    ojCarouselFadeInPrev 1.05s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+@keyframes ojCarouselSwingNext {
+  0%   { transform: rotateY(0deg); }
+  100% { transform: rotateY(-106deg); }
+}
+
+@keyframes ojCarouselFadeOutNext {
+  0%   { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes ojCarouselSwingPrev {
+  0%   { transform: rotateY(-106deg); }
+  100% { transform: rotateY(0deg); }
+}
+
+@keyframes ojCarouselFadeInPrev {
+  0%   { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes ojCarouselUnderReveal {
+  0%   { transform: scale(0.975); opacity: 0.85; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eduCarouselLeaf--under,
+  .eduCarouselLeaf--next,
+  .eduCarouselLeaf--prev {
+    animation: none !important;
+    transform: none !important;
+  }
 }
 
 .eduCarouselArrow {
@@ -277,7 +429,7 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  z-index: 2;
+  z-index: 6;
   transition: background-color 0.18s ease, transform 0.18s ease;
 }
 
@@ -304,6 +456,7 @@
   font-weight: 600;
   padding: 4px 10px;
   border-radius: 999px;
+  z-index: 6;
 }
 
 .eduCarouselFooter {

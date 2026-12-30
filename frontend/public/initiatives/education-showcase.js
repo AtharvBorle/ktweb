@@ -1221,6 +1221,8 @@
 
     var autoSlideTimer = null;
     var isCarouselPaused = false;
+    var topicTransitionTimer = null;
+    var carouselTurnTimer = null;
 
     function resolvePhotoSrc(src) {
       if (!src) return '';
@@ -1441,24 +1443,71 @@
       return items[0] || null;
     }
 
-    // Update ONLY the active photo inside the single-image carousel (no scroll jump!)
-    function updateCarouselSlide(newIdx) {
+    // Update ONLY the active photo inside the single-image carousel (preserving dimensions & 3D book turn!)
+    function updateCarouselSlide(newIdx, explicitDir) {
       var selected = getSelectedItem();
       if (!selected) return;
       var photos = getItemPhotos(selected);
       if (!photos.length) return;
 
       var count = photos.length;
-      state.photoIndex = ((newIdx % count) + count) % count;
+      var prevIdx = state.photoIndex;
+      var nextIdx = ((newIdx % count) + count) % count;
+      if (nextIdx === prevIdx && count > 1) return;
+      state.photoIndex = nextIdx;
       var activePhoto = photos[state.photoIndex];
 
       var imgEl = document.getElementById('eduCarouselImg');
       var capEl = document.getElementById('eduCarouselCaption');
       var counterEl = document.getElementById('eduCarouselCounter');
-      if (imgEl) {
+      var viewport = imgEl ? imgEl.closest('.eduCarouselViewport') : null;
+
+      var prefersReduced =
+        window.matchMedia &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      if (imgEl && viewport && !prefersReduced && count > 1) {
+        var dir = explicitDir || (newIdx < prevIdx ? 'prev' : 'next');
+        clearTimeout(carouselTurnTimer);
+        viewport.querySelectorAll('.eduCarouselLeaf:not(#eduCarouselImg)').forEach(function (n) {
+          if (n.parentNode) n.parentNode.removeChild(n);
+        });
+        imgEl.classList.remove('eduCarouselLeaf--under', 'eduCarouselLeaf--prev');
+
+        var outgoingClone = imgEl.cloneNode(true);
+        outgoingClone.removeAttribute('id');
+        outgoingClone.setAttribute('aria-hidden', 'true');
+
+        if (!viewport.querySelector('.eduCarouselSpine')) {
+          var spine = document.createElement('div');
+          spine.className = 'eduCarouselSpine';
+          spine.setAttribute('aria-hidden', 'true');
+          viewport.appendChild(spine);
+        }
+
+        imgEl.src = activePhoto.src;
+        imgEl.alt = activePhoto.caption || selected.title;
+
+        if (dir === 'next') {
+          imgEl.classList.add('eduCarouselLeaf--under');
+          outgoingClone.className = 'eduSimplePhoto eduCarouselLeaf eduCarouselLeaf--next';
+          viewport.appendChild(outgoingClone);
+        } else {
+          outgoingClone.className = 'eduSimplePhoto eduCarouselLeaf eduCarouselLeaf--under';
+          viewport.insertBefore(outgoingClone, imgEl);
+          void imgEl.offsetWidth;
+          imgEl.classList.add('eduCarouselLeaf--prev');
+        }
+
+        carouselTurnTimer = setTimeout(function () {
+          if (outgoingClone.parentNode) outgoingClone.parentNode.removeChild(outgoingClone);
+          imgEl.classList.remove('eduCarouselLeaf--under', 'eduCarouselLeaf--prev');
+        }, 1080);
+      } else if (imgEl) {
         imgEl.src = activePhoto.src;
         imgEl.alt = activePhoto.caption || selected.title;
       }
+
       if (capEl) {
         capEl.textContent = activePhoto.caption || '';
       }
@@ -1482,9 +1531,79 @@
 
       autoSlideTimer = setInterval(function () {
         if (!isCarouselPaused && document.body.contains(root)) {
-          updateCarouselSlide(state.photoIndex + 1);
+          updateCarouselSlide(state.photoIndex + 1, 'next');
         }
       }, 4200);
+    }
+
+    function buildSelectedDetailInnerHtml(selected) {
+      if (!selected) return '';
+      var mediaHtml = '';
+      var photos = getItemPhotos(selected);
+      if (photos.length > 0) {
+        var safeIdx = Math.min(state.photoIndex, photos.length - 1);
+        state.photoIndex = safeIdx;
+        var activePhoto = photos[safeIdx];
+        var hasMulti = photos.length > 1;
+
+        var arrowsHtml = hasMulti
+          ? '<button type="button" class="eduCarouselArrow prev" data-carousel-dir="-1" aria-label="Previous image">&#8249;</button>' +
+            '<button type="button" class="eduCarouselArrow next" data-carousel-dir="1" aria-label="Next image">&#8250;</button>' +
+            '<span class="eduCarouselCounter" id="eduCarouselCounter">' + (safeIdx + 1) + ' / ' + photos.length + '</span>'
+          : '';
+
+        var dotsHtml = hasMulti
+          ? '<div class="eduCarouselDots">' + photos.map(function (_, idx) {
+              return '<button type="button" class="eduCarouselDot ' + (idx === safeIdx ? 'active' : '') + '" data-carousel-dot="' + idx + '" aria-label="Show image ' + (idx + 1) + '"></button>';
+            }).join('') + '</div>'
+          : '';
+
+        mediaHtml +=
+          '<div class="eduSimpleMediaWrap" id="eduMediaCarousel">' +
+            '<div class="eduCarouselViewport">' +
+              '<img class="eduSimplePhoto" id="eduCarouselImg" src="' + escapeHtml(activePhoto.src) + '" alt="' + escapeHtml(activePhoto.caption || selected.title) + '" />' +
+              arrowsHtml +
+            '</div>' +
+            '<div class="eduCarouselFooter">' +
+              '<div class="eduSimpleMediaCaption" id="eduCarouselCaption">' + escapeHtml(activePhoto.caption || '') + '</div>' +
+              dotsHtml +
+            '</div>' +
+          '</div>';
+      }
+      if (selected.video && (selected.video.embedUrl || selected.video.src)) {
+        var videoPlayerHtml = selected.video.embedUrl
+          ? '<iframe src="' + escapeHtml(selected.video.embedUrl) + '" title="' + escapeHtml(selected.video.title || selected.title) + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>'
+          : '<video src="' + escapeHtml(selected.video.src) + '" controls playsinline preload="metadata"></video>';
+        mediaHtml +=
+          '<div class="eduSimpleMediaWrap eduVideoMediaWrap">' +
+            '<div class="eduSimpleVideoWrap">' +
+              videoPlayerHtml +
+            '</div>' +
+            (selected.video.caption ? '<div class="eduSimpleMediaCaption" style="margin-top:8px;">' + escapeHtml(selected.video.caption) + '</div>' : '') +
+          '</div>';
+      }
+
+      var paragraphsHtml = (selected.paragraphs || []).map(function (p) {
+        return '<p>' + escapeHtml(p) + '</p>';
+      }).join('');
+
+      var subtitleHtml = selected.subtitle
+        ? '<div class="eduSimpleDetailSubtitle">' + escapeHtml(selected.subtitle) + '</div>'
+        : '';
+
+      return (
+        '<div class="eduDetailHeader">' +
+          '<span class="eduSimpleDetailCategory">' + escapeHtml(selected.category) + '</span>' +
+          '<div class="eduSimpleDivider" style="margin-bottom:10px;"></div>' +
+          '<h3 class="eduSimpleDetailHeading">' + escapeHtml(selected.title) + '</h3>' +
+          subtitleHtml +
+          '<div class="eduSimpleDetailMeta">' + escapeHtml(selected.relativeLabel) + ' &bull; ' + escapeHtml(formatDate(selected.publishedAt)) + '</div>' +
+        '</div>' +
+        '<div class="eduDetailScrollBody" id="eduDetailScrollBody">' +
+          mediaHtml +
+          '<div class="eduSimpleDetailBody">' + paragraphsHtml + '</div>' +
+        '</div>'
+      );
     }
 
     function render(resetDetailScroll) {
@@ -1535,72 +1654,9 @@
           rightDetailHtml = '<div class="eduSimpleDetail"><div class="eduSimpleEmpty">Loading content...</div></div>';
         }
       } else {
-        var mediaHtml = '';
-        var photos = getItemPhotos(selected);
-        if (photos.length > 0) {
-          var safeIdx = Math.min(state.photoIndex, photos.length - 1);
-          state.photoIndex = safeIdx;
-          var activePhoto = photos[safeIdx];
-          var hasMulti = photos.length > 1;
-
-          var arrowsHtml = hasMulti
-            ? '<button type="button" class="eduCarouselArrow prev" data-carousel-dir="-1" aria-label="Previous image">&#8249;</button>' +
-              '<button type="button" class="eduCarouselArrow next" data-carousel-dir="1" aria-label="Next image">&#8250;</button>' +
-              '<span class="eduCarouselCounter" id="eduCarouselCounter">' + (safeIdx + 1) + ' / ' + photos.length + '</span>'
-            : '';
-
-          var dotsHtml = hasMulti
-            ? '<div class="eduCarouselDots">' + photos.map(function (_, idx) {
-                return '<button type="button" class="eduCarouselDot ' + (idx === safeIdx ? 'active' : '') + '" data-carousel-dot="' + idx + '" aria-label="Show image ' + (idx + 1) + '"></button>';
-              }).join('') + '</div>'
-            : '';
-
-          mediaHtml +=
-            '<div class="eduSimpleMediaWrap" id="eduMediaCarousel">' +
-              '<div class="eduCarouselViewport">' +
-                '<img class="eduSimplePhoto" id="eduCarouselImg" src="' + escapeHtml(activePhoto.src) + '" alt="' + escapeHtml(activePhoto.caption || selected.title) + '" />' +
-                arrowsHtml +
-              '</div>' +
-              '<div class="eduCarouselFooter">' +
-                '<div class="eduSimpleMediaCaption" id="eduCarouselCaption">' + escapeHtml(activePhoto.caption || '') + '</div>' +
-                dotsHtml +
-              '</div>' +
-            '</div>';
-        }
-        if (selected.video && (selected.video.embedUrl || selected.video.src)) {
-          var videoPlayerHtml = selected.video.embedUrl
-            ? '<iframe src="' + escapeHtml(selected.video.embedUrl) + '" title="' + escapeHtml(selected.video.title || selected.title) + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>'
-            : '<video src="' + escapeHtml(selected.video.src) + '" controls playsinline preload="metadata"></video>';
-          mediaHtml +=
-            '<div class="eduSimpleMediaWrap eduVideoMediaWrap">' +
-              '<div class="eduSimpleVideoWrap">' +
-                videoPlayerHtml +
-              '</div>' +
-              (selected.video.caption ? '<div class="eduSimpleMediaCaption" style="margin-top:8px;">' + escapeHtml(selected.video.caption) + '</div>' : '') +
-            '</div>';
-        }
-
-        var paragraphsHtml = (selected.paragraphs || []).map(function (p) {
-          return '<p>' + escapeHtml(p) + '</p>';
-        }).join('');
-
-        var subtitleHtml = selected.subtitle
-          ? '<div class="eduSimpleDetailSubtitle">' + escapeHtml(selected.subtitle) + '</div>'
-          : '';
-
         rightDetailHtml =
           '<div class="eduSimpleDetail" id="eduSimpleDetail">' +
-            '<div class="eduDetailHeader">' +
-              '<span class="eduSimpleDetailCategory">' + escapeHtml(selected.category) + '</span>' +
-              '<div class="eduSimpleDivider" style="margin-bottom:10px;"></div>' +
-              '<h3 class="eduSimpleDetailHeading">' + escapeHtml(selected.title) + '</h3>' +
-              subtitleHtml +
-              '<div class="eduSimpleDetailMeta">' + escapeHtml(selected.relativeLabel) + ' &bull; ' + escapeHtml(formatDate(selected.publishedAt)) + '</div>' +
-            '</div>' +
-            '<div class="eduDetailScrollBody" id="eduDetailScrollBody">' +
-              mediaHtml +
-              '<div class="eduSimpleDetailBody">' + paragraphsHtml + '</div>' +
-            '</div>' +
+            buildSelectedDetailInnerHtml(selected) +
           '</div>';
       }
 
@@ -1649,11 +1705,29 @@
       }
     }, true);
 
+    var carouselSwipeStartX = null;
+    root.addEventListener('touchstart', function (e) {
+      if (e.target && e.target.closest && e.target.closest('.eduCarouselViewport')) {
+        carouselSwipeStartX = (e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientX : null);
+      }
+    }, { passive: true });
+    root.addEventListener('touchend', function (e) {
+      var endX = (e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientX : null);
+      if (carouselSwipeStartX == null || endX == null) return;
+      var dx = endX - carouselSwipeStartX;
+      carouselSwipeStartX = null;
+      if (Math.abs(dx) > 42) {
+        var dir = dx < 0 ? 'next' : 'prev';
+        updateCarouselSlide(state.photoIndex + (dir === 'next' ? 1 : -1), dir);
+        startAutoSlide();
+      }
+    });
+
     root.addEventListener('click', function (e) {
       var arrowBtn = e.target.closest('[data-carousel-dir]');
       if (arrowBtn) {
-        var dir = Number(arrowBtn.getAttribute('data-carousel-dir')) || 1;
-        updateCarouselSlide(state.photoIndex + dir);
+        var delta = Number(arrowBtn.getAttribute('data-carousel-dir')) || 1;
+        updateCarouselSlide(state.photoIndex + delta, delta < 0 ? 'prev' : 'next');
         startAutoSlide();
         return;
       }
@@ -1661,16 +1735,96 @@
       var dotBtn = e.target.closest('[data-carousel-dot]');
       if (dotBtn) {
         var idx = Number(dotBtn.getAttribute('data-carousel-dot')) || 0;
-        updateCarouselSlide(idx);
+        var dotDir = idx < state.photoIndex ? 'prev' : 'next';
+        updateCarouselSlide(idx, dotDir);
         startAutoSlide();
         return;
       }
 
       var itemBtn = e.target.closest('[data-item-id]');
       if (itemBtn) {
-        state.selectedId = itemBtn.getAttribute('data-item-id');
+        var nextId = itemBtn.getAttribute('data-item-id');
+        if (String(nextId) === String(state.selectedId)) return;
+
+        state.selectedId = nextId;
         state.photoIndex = 0;
-        render(true);
+
+        // Update only active class on sidebar items (never tear down sidebar or "Other Categories" below)
+        root.querySelectorAll('[data-item-id]').forEach(function (btn) {
+          if (String(btn.getAttribute('data-item-id')) === String(nextId)) {
+            btn.classList.add('active');
+          } else {
+            btn.classList.remove('active');
+          }
+        });
+
+        var selected = getSelectedItem();
+        var detailEl = document.getElementById('eduSimpleDetail');
+        if (!selected || !detailEl) {
+          render(true);
+        } else {
+          var prefersReduced =
+            window.matchMedia &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          clearTimeout(topicTransitionTimer);
+          detailEl.classList.add('eduSimpleDetail--no-fade');
+          detailEl.querySelectorAll('.eduDetailPane--exit').forEach(function (stale) {
+            if (stale.parentNode) stale.parentNode.removeChild(stale);
+          });
+
+          if (prefersReduced) {
+            detailEl.innerHTML = buildSelectedDetailInnerHtml(selected);
+            var bodyEl = document.getElementById('eduDetailScrollBody');
+            if (bodyEl) bodyEl.scrollTop = 0;
+          } else {
+            var outgoingPane = document.createElement('div');
+            outgoingPane.className = 'eduDetailPane eduDetailPane--exit';
+            outgoingPane.setAttribute('aria-hidden', 'true');
+            var appendOutgoingNode = function (node) {
+              if (node.nodeType === 1) {
+                node.removeAttribute('id');
+                node.querySelectorAll('[id]').forEach(function (el) {
+                  el.removeAttribute('id');
+                });
+                node.querySelectorAll('video').forEach(function (v) {
+                  try { v.pause(); } catch (err) {}
+                });
+              }
+              outgoingPane.appendChild(node);
+            };
+            while (detailEl.firstChild) {
+              var child = detailEl.firstChild;
+              if (child.nodeType === 1 && child.classList.contains('eduDetailPane')) {
+                while (child.firstChild) {
+                  appendOutgoingNode(child.firstChild);
+                }
+                detailEl.removeChild(child);
+              } else {
+                appendOutgoingNode(child);
+              }
+            }
+
+            var incomingPane = document.createElement('div');
+            incomingPane.className = 'eduDetailPane eduDetailPane--enter';
+            incomingPane.innerHTML = buildSelectedDetailInnerHtml(selected);
+
+            detailEl.appendChild(outgoingPane);
+            detailEl.appendChild(incomingPane);
+
+            var nextScrollBody = incomingPane.querySelector('#eduDetailScrollBody');
+            if (nextScrollBody) nextScrollBody.scrollTop = 0;
+
+            topicTransitionTimer = setTimeout(function () {
+              if (outgoingPane.parentNode) {
+                outgoingPane.parentNode.removeChild(outgoingPane);
+              }
+              incomingPane.classList.remove('eduDetailPane--enter');
+            }, 400);
+          }
+
+          startAutoSlide();
+        }
+
         if (window.innerWidth <= 768) {
           var detail = document.getElementById('eduSimpleDetail');
           if (detail) detail.scrollIntoView({ behavior: 'smooth', block: 'start' });
