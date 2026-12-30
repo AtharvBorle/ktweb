@@ -45,47 +45,88 @@ class UIRenderers {
       modal.style.cssText = `
         position: fixed;
         top: 0; left: 0; width: 100vw; height: 100vh;
-        background: rgba(15, 23, 42, 0.82);
+        background: rgba(15, 23, 42, 0.86);
         z-index: 999999;
         display: flex;
         align-items: center;
         justify-content: center;
         padding: 20px;
         box-sizing: border-box;
-        backdrop-filter: blur(6px);
       `;
       modal.innerHTML = `
-        <button type="button" id="galleryLightboxPrev" class="galleryLightboxNavBtn prev" aria-label="Previous gallery item" style="display: none;">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
-        </button>
         <div id="universalDetailCard" style="background: #ffffff; max-width: 680px; width: 100%; max-height: 90vh; overflow-y: auto; border-radius: 14px; padding: 28px; position: relative; box-shadow: 0 20px 40px rgba(0,0,0,0.3); box-sizing: border-box;">
           <button type="button" id="closeDetailModal" aria-label="Close" style="position: absolute; top: 18px; right: 18px; background: #f0f0f0; border: none; font-size: 22px; font-weight: bold; width: 38px; height: 38px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #333; z-index: 10;">&times;</button>
           <div id="detailModalBody"></div>
         </div>
-        <button type="button" id="galleryLightboxNext" class="galleryLightboxNavBtn next" aria-label="Next gallery item" style="display: none;">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
-        </button>
+        <div id="galleryLightboxNavGroup" class="galleryLightboxNavGroup" style="display: none;">
+          <button type="button" id="galleryLightboxPrev" class="galleryLightboxNavBtn prev" aria-label="Previous gallery item" style="display: none;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
+          <button type="button" id="galleryLightboxNext" class="galleryLightboxNavBtn next" aria-label="Next gallery item" style="display: none;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+        </div>
         <div id="galleryLightboxCounter" class="galleryLightboxCounter" style="display: none;"></div>
       `;
       document.body.appendChild(modal);
 
-      const closeModal = () => {
+      const finishCloseModal = () => {
+        clearTimeout(modal.__ojCloseTimer);
+        modal.dataset.closing = '';
+        modal.classList.remove('is-preparing', 'is-opening', 'is-closing');
         modal.style.display = 'none';
         modal._galleryItems = null;
         modal._galleryIndex = 0;
         const cElCard = modal.querySelector('#universalDetailCard');
         if (cElCard) {
           clearTimeout(cElCard.__ojBookTimer);
-          cElCard.classList.remove('oj-lightbox-card');
+          cElCard.classList.remove('oj-lightbox-card', 'is-closing');
         }
         const b = modal.querySelector('#detailModalBody');
         if (b) b.innerHTML = '';
+        const navGroup = modal.querySelector('#galleryLightboxNavGroup');
         const pBtn = modal.querySelector('#galleryLightboxPrev');
         const nBtn = modal.querySelector('#galleryLightboxNext');
         const cEl = modal.querySelector('#galleryLightboxCounter');
-        if (pBtn) pBtn.style.display = 'none';
-        if (nBtn) nBtn.style.display = 'none';
-        if (cEl) cEl.style.display = 'none';
+        if (navGroup) navGroup.style.display = 'none';
+        if (pBtn) {
+          pBtn.classList.remove('is-closing');
+          pBtn.style.display = 'none';
+        }
+        if (nBtn) {
+          nBtn.classList.remove('is-closing');
+          nBtn.style.display = 'none';
+        }
+        if (cEl) {
+          cEl.classList.remove('is-closing');
+          cEl.style.display = 'none';
+        }
+      };
+
+      const closeModal = () => {
+        if (modal.style.display === 'none' || modal.dataset.closing === '1') return;
+        const prefersReduced =
+          window.matchMedia &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (prefersReduced) {
+          finishCloseModal();
+          return;
+        }
+        modal.dataset.closing = '1';
+        modal.classList.remove('is-preparing', 'is-opening');
+        modal.classList.add('is-closing');
+        const cElCard = modal.querySelector('#universalDetailCard');
+        const navGroup = modal.querySelector('#galleryLightboxNavGroup');
+        const pBtn = modal.querySelector('#galleryLightboxPrev');
+        const nBtn = modal.querySelector('#galleryLightboxNext');
+        const cEl = modal.querySelector('#galleryLightboxCounter');
+        if (navGroup) navGroup.style.display = 'none';
+        if (cElCard) cElCard.classList.add('is-closing');
+        if (pBtn && pBtn.style.display !== 'none') pBtn.classList.add('is-closing');
+        if (nBtn && nBtn.style.display !== 'none') nBtn.classList.add('is-closing');
+        if (cEl && cEl.style.display !== 'none') cEl.classList.add('is-closing');
+        clearTimeout(modal.__ojCloseTimer);
+        modal.__ojCloseTimer = setTimeout(finishCloseModal, 370);
       };
 
       const stepGallery = (delta) => {
@@ -127,12 +168,24 @@ class UIRenderers {
         });
       }
 
+      const triggerNavBlink = (btn) => {
+        if (!btn) return;
+        clearTimeout(btn.__ktBlinkTimer);
+        btn.classList.remove('kt-nav-blink');
+        void btn.offsetWidth;
+        btn.classList.add('kt-nav-blink');
+        btn.__ktBlinkTimer = setTimeout(() => {
+          btn.classList.remove('kt-nav-blink');
+        }, 270);
+      };
+
       const prevNavBtn = modal.querySelector('#galleryLightboxPrev');
       const nextNavBtn = modal.querySelector('#galleryLightboxNext');
       if (prevNavBtn) {
         prevNavBtn.addEventListener('click', (e) => {
           e.preventDefault();
           e.stopPropagation();
+          triggerNavBlink(prevNavBtn);
           stepGallery(-1);
         });
       }
@@ -140,6 +193,7 @@ class UIRenderers {
         nextNavBtn.addEventListener('click', (e) => {
           e.preventDefault();
           e.stopPropagation();
+          triggerNavBlink(nextNavBtn);
           stepGallery(1);
         });
       }
@@ -164,6 +218,7 @@ class UIRenderers {
       });
     }
 
+    const navGroup = modal.querySelector('#galleryLightboxNavGroup');
     const prevBtn = modal.querySelector('#galleryLightboxPrev');
     const nextBtn = modal.querySelector('#galleryLightboxNext');
     const counterEl = modal.querySelector('#galleryLightboxCounter');
@@ -173,18 +228,17 @@ class UIRenderers {
       const safeIdx = Math.max(0, Math.min(Number(galleryOptions.index) || 0, len - 1));
       modal._galleryItems = galleryOptions.items;
       modal._galleryIndex = safeIdx;
-      const currentItem = galleryOptions.items[safeIdx];
+      if (navGroup) navGroup.style.display = '';
       if (prevBtn) prevBtn.style.display = 'flex';
       if (nextBtn) nextBtn.style.display = 'flex';
       if (counterEl) {
-        const typeSuffix = currentItem && currentItem.type === 'video' ? 'Video' : 'Photo';
-        const itemLabel = currentItem && currentItem.title ? currentItem.title : typeSuffix;
-        counterEl.textContent = `${safeIdx + 1} / ${len} \u2022 ${itemLabel}`;
+        counterEl.textContent = `${safeIdx + 1} / ${len}`;
         counterEl.style.display = 'block';
       }
     } else {
       modal._galleryItems = null;
       modal._galleryIndex = 0;
+      if (navGroup) navGroup.style.display = 'none';
       if (prevBtn) prevBtn.style.display = 'none';
       if (nextBtn) nextBtn.style.display = 'none';
       if (counterEl) counterEl.style.display = 'none';
@@ -273,9 +327,9 @@ class UIRenderers {
           `;
         }
       } else if (mediaOnly) {
-        mediaHtml = `<img id="universalLightboxImage" class="kt-lightbox-image" src="${this.bustingUrl(image)}" alt="Gallery Photo" />`;
+        mediaHtml = `<img id="universalLightboxImage" class="kt-lightbox-image" decoding="async" src="${this.bustingUrl(image)}" alt="Gallery Photo" />`;
       } else {
-        mediaHtml = `<img src="${this.bustingUrl(image)}" alt="${this.escapeHtml(title)}" style="width:100%; max-height:340px; object-fit:cover; border-radius:10px; margin-bottom:20px; display:block;" />`;
+        mediaHtml = `<img decoding="async" src="${this.bustingUrl(image)}" alt="${this.escapeHtml(title)}" style="width:100%; max-height:340px; object-fit:cover; border-radius:10px; margin-bottom:20px; display:block;" />`;
       }
     }
 
@@ -303,7 +357,31 @@ class UIRenderers {
       `;
     }
 
-    modal.style.display = 'flex';
+    clearTimeout(modal.__ojCloseTimer);
+    if (modal.__ojOpenRaf1) cancelAnimationFrame(modal.__ojOpenRaf1);
+    if (modal.__ojOpenRaf2) cancelAnimationFrame(modal.__ojOpenRaf2);
+    const shouldAnimateOpen = !(galleryOptions && galleryOptions._fromBookTurn) && (modal.style.display !== 'flex' || modal.dataset.closing === '1');
+    modal.dataset.closing = '';
+    modal.classList.remove('is-closing');
+    if (card) card.classList.remove('is-closing');
+    if (prevBtn) prevBtn.classList.remove('is-closing');
+    if (nextBtn) nextBtn.classList.remove('is-closing');
+    if (counterEl) counterEl.classList.remove('is-closing');
+    if (shouldAnimateOpen) {
+      modal.classList.remove('is-opening');
+      modal.classList.add('is-preparing');
+      modal.style.display = 'flex';
+      modal.__ojOpenRaf1 = requestAnimationFrame(() => {
+        modal.__ojOpenRaf2 = requestAnimationFrame(() => {
+          if (modal.dataset.closing === '1' || modal.style.display === 'none') return;
+          modal.classList.remove('is-preparing');
+          modal.classList.add('is-opening');
+        });
+      });
+    } else {
+      modal.classList.remove('is-preparing');
+      modal.style.display = 'flex';
+    }
   }
 
   /**
@@ -752,10 +830,76 @@ class UIRenderers {
         `;
         bjymSectionEl.appendChild(overlay);
 
+        const removeClosingPortal = () => {
+          const existingPortal = document.getElementById('bjymClosingPortal');
+          if (existingPortal) existingPortal.remove();
+        };
+
         const closeOverlay = () => {
-          overlay.classList.remove('is-open');
-          overlay.setAttribute('aria-hidden', 'true');
+          if (!overlay.classList.contains('is-open') || overlay.dataset.closing === '1') return;
+          const box = overlay.querySelector('.bjymOverlayBox');
+          const prefersReduced =
+            window.matchMedia &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (prefersReduced) {
+            removeClosingPortal();
+            bjymSectionEl.classList.remove('is-bjym-blurred');
+            overlay.classList.remove('is-open', 'is-closing');
+            if (box) {
+              box.classList.remove('is-closing');
+              box.style.visibility = '';
+            }
+            overlay.setAttribute('aria-hidden', 'true');
+            return;
+          }
+
+          removeClosingPortal();
+          const rect = box ? box.getBoundingClientRect() : null;
+          let hasPortal = false;
+          if (box && rect && rect.width > 0 && rect.height > 0) {
+            const portal = document.createElement('div');
+            portal.id = 'bjymClosingPortal';
+            const boxClone = box.cloneNode(true);
+            boxClone.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
+            const srcScroll = box.querySelector('#bjymOverlayScroll');
+            const cloneScroll = boxClone.querySelector('.bjymOverlayScroll');
+            boxClone.style.position = 'fixed';
+            boxClone.style.top = `${rect.top}px`;
+            boxClone.style.left = `${rect.left}px`;
+            boxClone.style.width = `${rect.width}px`;
+            boxClone.style.height = `${rect.height}px`;
+            boxClone.style.visibility = 'visible';
+            boxClone.style.opacity = '1';
+            boxClone.style.animation = 'none';
+            portal.appendChild(boxClone);
+            document.body.appendChild(portal);
+            if (srcScroll && cloneScroll) {
+              cloneScroll.scrollTop = srcScroll.scrollTop;
+            }
+            void boxClone.offsetWidth;
+            boxClone.style.animation = '';
+            boxClone.classList.add('is-closing');
+            box.style.visibility = 'hidden';
+            hasPortal = true;
+          }
+
           bjymSectionEl.classList.remove('is-bjym-blurred');
+          overlay.dataset.closing = '1';
+          overlay.classList.add('is-closing');
+          if (box && !hasPortal) box.classList.add('is-closing');
+          clearTimeout(overlay.__ojCloseTimer);
+          overlay.__ojCloseTimer = setTimeout(() => {
+            removeClosingPortal();
+            const bjymOverflowHost = bjymSectionEl.closest('.jKBbUA, .initiativesSection');
+            if (bjymOverflowHost) bjymOverflowHost.classList.remove('oj-bjym-overflow-open');
+            overlay.dataset.closing = '';
+            overlay.classList.remove('is-open', 'is-closing');
+            if (box) {
+              box.classList.remove('is-closing');
+              box.style.visibility = '';
+            }
+            overlay.setAttribute('aria-hidden', 'true');
+          }, 370);
         };
 
         const closeBtn = overlay.querySelector('#bjymOverlayCloseBtn');
@@ -768,11 +912,9 @@ class UIRenderers {
           document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
               const activeOverlay = document.getElementById('bjymDetailOverlay');
-              const sec = document.getElementById('bjym') || document.querySelector('.bjymWrapper');
-              if (activeOverlay && activeOverlay.classList.contains('is-open')) {
-                activeOverlay.classList.remove('is-open');
-                activeOverlay.setAttribute('aria-hidden', 'true');
-                if (sec) sec.classList.remove('is-bjym-blurred');
+              const btn = activeOverlay ? activeOverlay.querySelector('#bjymOverlayCloseBtn') : null;
+              if (activeOverlay && activeOverlay.classList.contains('is-open') && btn) {
+                btn.click();
               }
             }
           });
@@ -784,6 +926,20 @@ class UIRenderers {
     const openBjymOverlay = (eyebrow, title, bodyText) => {
       const overlay = ensureBjymOverlay();
       if (!overlay) return;
+      clearTimeout(overlay.__ojCloseTimer);
+      if (overlay.__ojOpenRaf1) cancelAnimationFrame(overlay.__ojOpenRaf1);
+      if (overlay.__ojOpenRaf2) cancelAnimationFrame(overlay.__ojOpenRaf2);
+      const stalePortal = document.getElementById('bjymClosingPortal');
+      if (stalePortal) stalePortal.remove();
+      const bjymOverflowHost = bjymSectionEl.closest('.jKBbUA, .initiativesSection');
+      if (bjymOverflowHost) bjymOverflowHost.classList.add('oj-bjym-overflow-open');
+      overlay.dataset.closing = '';
+      overlay.classList.remove('is-closing', 'is-open');
+      const box = overlay.querySelector('.bjymOverlayBox');
+      if (box) {
+        box.classList.remove('is-closing');
+        box.style.visibility = '';
+      }
       const eyebrowEl = overlay.querySelector('#bjymOverlayEyebrow');
       const titleEl = overlay.querySelector('#bjymOverlayTitle');
       const bodyEl = overlay.querySelector('#bjymOverlayBody');
@@ -796,7 +952,12 @@ class UIRenderers {
 
       bjymSectionEl.classList.add('is-bjym-blurred');
       overlay.setAttribute('aria-hidden', 'false');
-      requestAnimationFrame(() => overlay.classList.add('is-open'));
+      overlay.__ojOpenRaf1 = requestAnimationFrame(() => {
+        overlay.__ojOpenRaf2 = requestAnimationFrame(() => {
+          if (overlay.dataset.closing === '1') return;
+          overlay.classList.add('is-open');
+        });
+      });
     };
 
     const sectionEyebrow = typeof sectionTitle === 'string' && sectionTitle.trim()
@@ -1941,12 +2102,14 @@ class UIRenderers {
 
   /**
    * Right-Corner Animated Toast Notification
-   * Slides in from right corner, waits 3 seconds, then slides back out to the right.
+   * Slides in from right corner, shows travelling orange time bar, then slides out cleanly.
    */
   showRightCornerToast(message = 'Report is not available right now') {
+    const toastDuration = 3000;
     let existing = document.getElementById('reportCardToastNotification');
     if (existing) {
       if (this._reportToastTimeout) clearTimeout(this._reportToastTimeout);
+      if (this._reportToastRemoveTimeout) clearTimeout(this._reportToastRemoveTimeout);
       existing.remove();
     }
 
@@ -1959,65 +2122,66 @@ class UIRenderers {
       z-index: 9999999;
       display: flex;
       align-items: center;
-      gap: 12px;
-      background: #1e293b;
-      color: #ffffff;
-      padding: 14px 22px;
-      border-radius: 10px;
-      border-left: 5px solid #F4821E;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28), 0 2px 6px rgba(0, 0, 0, 0.1);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      font-size: 14.5px;
-      font-weight: 600;
-      letter-spacing: 0.2px;
+      gap: 10px;
+      background: #ffffff;
+      color: #212121;
+      padding: 13px 16px 16px;
+      border-radius: 8px;
+      border: 1px solid rgba(33, 33, 33, 0.12);
+      border-left: 4px solid #F4821E;
+      box-shadow: 0 10px 28px rgba(33, 33, 33, 0.12);
+      font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.1px;
       line-height: 1.4;
-      transform: translateX(calc(100% + 40px));
       opacity: 0;
-      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease;
+      overflow: hidden;
       pointer-events: auto;
       max-width: calc(100vw - 40px);
     `;
+    toast.style.setProperty('--kt-toast-duration', `${toastDuration}ms`);
 
-    toast.innerHTML = `
-      <div style="width: 28px; height: 28px; border-radius: 50%; background: rgba(244, 130, 30, 0.18); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-        <svg style="width: 16px; height: 16px; color: #F4821E;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-      </div>
-      <span style="flex: 1; color: #f8fafc;">${message}</span>
-      <span style="cursor: pointer; color: #94a3b8; font-size: 18px; margin-left: 8px; line-height: 1;" title="Dismiss">&times;</span>
+    const unavailableRedSign = `
+      <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; display: block;">
+        <circle cx="12" cy="12" r="9.5"></circle>
+        <line x1="12" y1="8" x2="12" y2="12.5"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </svg>
     `;
 
-    const closeBtn = toast.querySelector('span:last-child');
+    toast.innerHTML = `
+      ${unavailableRedSign}
+      <span style="flex: 1; color: #212121;">${this.escapeHtml(message)}</span>
+      <span class="kt-toast-dismiss" style="cursor: pointer; color: #666666; font-size: 18px; margin-left: 6px; padding: 0 2px; line-height: 1;" title="Dismiss">&times;</span>
+      <div class="kt-toast-progress-track" aria-hidden="true">
+        <div class="kt-toast-progress-bar"></div>
+      </div>
+    `;
+
+    const dismissToast = () => {
+      if (toast.dataset.closing === '1') return;
+      toast.dataset.closing = '1';
+      if (this._reportToastTimeout) clearTimeout(this._reportToastTimeout);
+      if (this._reportToastRemoveTimeout) clearTimeout(this._reportToastRemoveTimeout);
+      toast.classList.remove('kt-toast-enter');
+      void toast.offsetWidth;
+      toast.classList.add('kt-toast-exit');
+      this._reportToastRemoveTimeout = setTimeout(() => {
+        if (toast && toast.parentNode) toast.parentNode.removeChild(toast);
+      }, 440);
+    };
+
+    const closeBtn = toast.querySelector('.kt-toast-dismiss');
     if (closeBtn) {
-      closeBtn.addEventListener('click', () => {
-        if (this._reportToastTimeout) clearTimeout(this._reportToastTimeout);
-        toast.style.transform = 'translateX(calc(100% + 40px))';
-        toast.style.opacity = '0';
-        setTimeout(() => {
-          if (toast && toast.parentNode) toast.parentNode.removeChild(toast);
-        }, 400);
-      });
+      closeBtn.addEventListener('click', dismissToast);
     }
 
     document.body.appendChild(toast);
+    void toast.offsetWidth;
+    toast.classList.add('kt-toast-enter');
 
-    // Slide in from right corner
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        toast.style.transform = 'translateX(0)';
-        toast.style.opacity = '1';
-      });
-    });
-
-    // Stay for 3 seconds, then slide back out to the right
-    this._reportToastTimeout = setTimeout(() => {
-      toast.style.transform = 'translateX(calc(100% + 40px))';
-      toast.style.opacity = '0';
-      setTimeout(() => {
-        if (toast && toast.parentNode) toast.parentNode.removeChild(toast);
-      }, 450);
-    }, 3000);
+    this._reportToastTimeout = setTimeout(dismissToast, toastDuration);
   }
 
   /**
@@ -2968,6 +3132,7 @@ class UIRenderers {
    * Universal Modern Floating Toast Notification
    */
   showToast(message, type = 'success') {
+    const toastDuration = 4500;
     let toast = document.getElementById('universalToastNotification');
     if (!toast) {
       toast = document.createElement('div');
@@ -2976,42 +3141,70 @@ class UIRenderers {
         position: fixed;
         bottom: 28px;
         right: 28px;
-        min-width: 280px;
+        min-width: 260px;
         max-width: 440px;
-        padding: 14px 20px;
+        padding: 13px 18px 16px;
         border-radius: 8px;
+        background: #ffffff;
+        color: #212121;
+        border: 1px solid rgba(33, 33, 33, 0.12);
+        border-left: 4px solid #F4821E;
         font-family: 'IBM Plex Sans', sans-serif;
         font-size: 14px;
         font-weight: 500;
         line-height: 1.4;
-        color: #ffffff;
-        box-shadow: 0 10px 30px rgba(0,0,0,0.28);
+        box-shadow: 0 10px 28px rgba(33, 33, 33, 0.12);
         z-index: 999999;
         display: flex;
         align-items: center;
-        gap: 12px;
+        gap: 10px;
         opacity: 0;
-        transform: translateY(20px);
-        transition: opacity 0.3s ease, transform 0.3s ease;
+        overflow: hidden;
         pointer-events: none;
       `;
       document.body.appendChild(toast);
     }
 
-    toast.style.background = type === 'success' ? '#2e7d32' : (type === 'error' ? '#c62828' : '#F4821E');
-    const icon = type === 'success' ? '✓' : (type === 'error' ? '⚠️' : 'ℹ️');
-    toast.innerHTML = `<span style="font-size: 18px; font-weight: bold;">${icon}</span><span style="flex: 1;">${message}</span>`;
-
-    toast.style.opacity = '1';
-    toast.style.transform = 'translateY(0)';
-    toast.style.pointerEvents = 'auto';
-
     clearTimeout(this._toastTimeout);
+    clearTimeout(this._toastHideTimeout);
+
+    const isUnavailableOrError = type === 'error' || /unavailable|not available/i.test(String(message || ''));
+    const redSignHtml = isUnavailableOrError
+      ? `<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; display: block;"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="8" x2="12" y2="12.5"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>`
+      : '';
+
+    const accentColor = type === 'success' ? '#2e7d32' : (type === 'error' ? '#c62828' : '#F4821E');
+    toast.setAttribute('data-toast-type', type);
+    toast.style.setProperty('--kt-toast-duration', `${toastDuration}ms`);
+    toast.style.background = '#ffffff';
+    toast.style.color = '#212121';
+    toast.style.borderLeft = `4px solid ${accentColor}`;
+    toast.innerHTML = `
+      ${redSignHtml}
+      <span style="flex: 1; color: #212121;">${this.escapeHtml(message)}</span>
+      <div class="kt-toast-progress-track" aria-hidden="true">
+        <div class="kt-toast-progress-bar"></div>
+      </div>
+    `;
+
+    toast.classList.remove('kt-toast-enter', 'kt-toast-exit');
+    toast.style.display = 'flex';
+    toast.style.pointerEvents = 'auto';
+    void toast.offsetWidth;
+    toast.classList.add('kt-toast-enter');
+
     this._toastTimeout = setTimeout(() => {
-      toast.style.opacity = '0';
-      toast.style.transform = 'translateY(20px)';
+      toast.classList.remove('kt-toast-enter');
+      void toast.offsetWidth;
+      toast.classList.add('kt-toast-exit');
       toast.style.pointerEvents = 'none';
-    }, 4500);
+      this._toastHideTimeout = setTimeout(() => {
+        if (toast.classList.contains('kt-toast-exit')) {
+          toast.style.opacity = '0';
+          toast.style.display = 'none';
+        }
+      }, 440);
+    }, toastDuration);
   }
 
   /**

@@ -2302,20 +2302,36 @@ AdminUIManager.prototype.showToast = function(message, type) {
   closeBtn.setAttribute('aria-label', 'Dismiss notification');
   closeBtn.textContent = '×';
 
+  const duration = (resolvedType === 'error' || resolvedType === 'warning') ? 6000 : 4000;
+  toast.style.setProperty('--admin-toast-duration', `${duration}ms`);
+
+  const progressTrack = document.createElement('div');
+  progressTrack.className = 'adminToastProgressTrack';
+  progressTrack.setAttribute('aria-hidden', 'true');
+  const progressBar = document.createElement('div');
+  progressBar.className = 'adminToastProgressBar';
+  progressTrack.appendChild(progressBar);
+
   toast.appendChild(iconEl);
   toast.appendChild(msgEl);
   toast.appendChild(closeBtn);
+  toast.appendChild(progressTrack);
   container.appendChild(toast);
 
+  let autoTimer = null;
   const dismiss = () => {
+    if (toast.dataset.dismissing === '1') return;
+    toast.dataset.dismissing = '1';
+    clearTimeout(autoTimer);
     toast.classList.remove('is-visible');
-    setTimeout(() => { if (toast.parentNode) toast.parentNode.removeChild(toast); }, 260);
+    void toast.offsetWidth;
+    toast.classList.add('is-leaving');
+    setTimeout(() => { if (toast.parentNode) toast.parentNode.removeChild(toast); }, 420);
   };
 
   closeBtn.addEventListener('click', dismiss);
   requestAnimationFrame(() => toast.classList.add('is-visible'));
-  const duration = (resolvedType === 'error' || resolvedType === 'warning') ? 6000 : 4000;
-  setTimeout(dismiss, duration);
+  autoTimer = setTimeout(dismiss, duration);
 };
 
 AdminUIManager.prototype.showConfirm = function(options) {

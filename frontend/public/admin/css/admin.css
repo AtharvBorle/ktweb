@@ -2067,11 +2067,13 @@ tr.blogSelectedRow {
 }
 
 .adminToast {
+  position: relative;
+  overflow: hidden;
   pointer-events: auto;
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  padding: 13px 16px;
+  padding: 13px 16px 16px;
   border-radius: 10px;
   background: #ffffff;
   color: #1e293b;
@@ -2081,13 +2083,84 @@ tr.blogSelectedRow {
   font-size: 13.5px;
   line-height: 1.45;
   opacity: 0;
-  transform: translateX(24px);
-  transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translate3d(28px, 0, 0) scale(0.95);
 }
 
 .adminToast.is-visible {
-  opacity: 1;
-  transform: translateX(0);
+  animation: adminToastEnter 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.adminToast.is-leaving {
+  pointer-events: none;
+  animation: adminToastExit 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.adminToastProgressTrack {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3.5px;
+  background: rgba(244, 130, 30, 0.14);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.adminToastProgressBar {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #ff5100 0%, #F4821E 60%, #fb923c 100%);
+  transform-origin: left center;
+  transform: scaleX(1);
+  will-change: transform;
+  animation: adminToastProgress var(--admin-toast-duration, 4000ms) linear forwards;
+}
+
+@keyframes adminToastEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(calc(100% + 36px), 0, 0) scale(0.94);
+  }
+  70% {
+    opacity: 1;
+    transform: translate3d(-4px, 0, 0) scale(1.01);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes adminToastExit {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  20% {
+    opacity: 1;
+    transform: translate3d(-7px, 0, 0) scale(1.015);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(100% + 44px), 0, 0) scale(0.9);
+  }
+}
+
+@keyframes adminToastProgress {
+  0% {
+    transform: scaleX(1);
+  }
+  100% {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adminToast.is-visible,
+  .adminToast.is-leaving,
+  .adminToastProgressBar {
+    animation-duration: 0.01ms !important;
+  }
 }
 
 .adminToast.is-success {
