@@ -10,6 +10,45 @@ class UIRenderers {
     };
     this.setupReportCardHandlers();
     this.setupContactModal();
+    this.bindSocialUnavailableHandler();
+  }
+
+  /**
+   * Show clean toast notification when clicking a social media icon with no linked account
+   */
+  bindSocialUnavailableHandler() {
+    if (this._socialUnavailableClickBound) return;
+    this._socialUnavailableClickBound = true;
+    document.addEventListener('click', (e) => {
+      const link = e.target && e.target.closest
+        ? e.target.closest('.socialMedia a, .mediaSplit .media a, a[data-social-unavailable]')
+        : null;
+      if (!link) return;
+
+      const href = (link.getAttribute('href') || '').trim();
+      const isMissing = link.dataset.socialUnavailable === '1'
+        || !href
+        || href === '#'
+        || /^javascript:/i.test(href);
+      if (!isMissing) return;
+
+      e.preventDefault();
+      e.stopPropagation();
+
+      const rawPlatform = (link.dataset.socialPlatform || link.querySelector('img')?.getAttribute('alt') || '').trim();
+      const pLower = rawPlatform.toLowerCase();
+      let label = 'social media';
+      if (pLower.includes('instagram')) label = 'Instagram';
+      else if (pLower.includes('facebook')) label = 'Facebook';
+      else if (pLower.includes('twitter') || pLower.includes('x')) label = 'Twitter';
+      else if (pLower.includes('youtube')) label = 'YouTube';
+      else if (pLower.includes('linkedin')) label = 'LinkedIn';
+
+      const msg = label === 'social media'
+        ? 'No social media account is available right now'
+        : `No ${label} account is available right now`;
+      this.showRightCornerToast(msg);
+    });
   }
 
   bustingUrl(url) {
@@ -662,30 +701,47 @@ class UIRenderers {
     }
 
     // 1E. Social Media URLs (covers sidebar, footer & subpage hero .mediaSplit icons)
+    this.bindSocialUnavailableHandler();
     const socialMappings = [
-      { sel: 'a[href*="instagram.com"]', alt: 'Instagram', url: s.instagramUrl },
-      { sel: 'a[href*="facebook.com"]', alt: 'Facebook', url: s.facebookUrl },
-      { sel: 'a[href*="twitter.com"], a[href*="x.com"]', alt: 'Twitter', url: s.twitterUrl || 'https://x.com/kunalstilak' },
-      { sel: 'a[href*="youtube.com"]', alt: 'YouTube', url: s.youtubeUrl },
-      { sel: 'a[href*="linkedin.com"]', alt: 'LinkedIn', url: s.linkedinUrl }
+      { sel: 'a[href*="instagram.com"], a[data-social-platform="Instagram"]', alt: 'Instagram', url: s.instagramUrl },
+      { sel: 'a[href*="facebook.com"], a[data-social-platform="Facebook"]', alt: 'Facebook', url: s.facebookUrl },
+      { sel: 'a[href*="twitter.com"], a[href*="x.com"], a[data-social-platform="Twitter"]', alt: 'Twitter', url: s.twitterUrl },
+      { sel: 'a[href*="youtube.com"], a[href*="youtu.be"], a[data-social-platform="YouTube"]', alt: 'YouTube', url: s.youtubeUrl },
+      { sel: 'a[href*="linkedin.com"], a[data-social-platform="LinkedIn"]', alt: 'LinkedIn', url: s.linkedinUrl }
     ];
     socialMappings.forEach(item => {
-      if (!item.url) return;
-      document.querySelectorAll(item.sel).forEach(a => {
-        a.href = item.url;
-        a.target = '_blank';
-        a.rel = 'noopener noreferrer';
-      });
+      const anchors = new Set(document.querySelectorAll(item.sel));
       if (item.alt) {
         document.querySelectorAll(`.media a img[alt*="${item.alt}" i], .socialMedia a img[alt*="${item.alt}" i]`).forEach(img => {
           const anchor = img.closest('a');
-          if (anchor) {
-            anchor.href = item.url;
-            anchor.target = '_blank';
-            anchor.rel = 'noopener noreferrer';
-          }
+          if (anchor) anchors.add(anchor);
         });
       }
+
+      const rawUrl = typeof item.url === 'string' ? item.url.trim() : '';
+      const hasValidLink = Boolean(
+        rawUrl &&
+        rawUrl !== '#' &&
+        !/^javascript:/i.test(rawUrl) &&
+        (/^https?:\/\//i.test(rawUrl) || rawUrl.includes('.'))
+      );
+
+      anchors.forEach(a => {
+        a.dataset.socialPlatform = item.alt;
+        if (hasValidLink) {
+          a.href = /^https?:\/\//i.test(rawUrl) ? rawUrl : `https://${rawUrl}`;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          delete a.dataset.socialUnavailable;
+          a.removeAttribute('aria-disabled');
+        } else {
+          a.setAttribute('href', '#');
+          a.removeAttribute('target');
+          a.removeAttribute('rel');
+          a.dataset.socialUnavailable = '1';
+          a.setAttribute('aria-disabled', 'true');
+        }
+      });
     });
 
     // 1F. Footer Bio & Details
@@ -828,12 +884,7 @@ class UIRenderers {
             </div>
           </div>
         `;
-        bjymSectionEl.appendChild(overlay);
-
-        const removeClosingPortal = () => {
-          const existingPortal = document.getElementById('bjymClosingPortal');
-          if (existingPortal) existingPortal.remove();
-        };
+        document.body.appendChild(overlay);
 
         const closeOverlay = () => {
           if (!overlay.classList.contains('is-open') || overlay.dataset.closing === '1') return;
@@ -842,71 +893,26 @@ class UIRenderers {
             window.matchMedia &&
             window.matchMedia('(prefers-reduced-motion: reduce)').matches;
           if (prefersReduced) {
-            removeClosingPortal();
-            bjymSectionEl.classList.remove('is-bjym-blurred');
             overlay.classList.remove('is-open', 'is-closing');
-            if (box) {
-              box.classList.remove('is-closing');
-              box.style.visibility = '';
-            }
+            if (box) box.classList.remove('is-closing');
             overlay.setAttribute('aria-hidden', 'true');
             return;
           }
 
-          removeClosingPortal();
-          const rect = box ? box.getBoundingClientRect() : null;
-          let hasPortal = false;
-          if (box && rect && rect.width > 0 && rect.height > 0) {
-            const portal = document.createElement('div');
-            portal.id = 'bjymClosingPortal';
-            const boxClone = box.cloneNode(true);
-            boxClone.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
-            const srcScroll = box.querySelector('#bjymOverlayScroll');
-            const cloneScroll = boxClone.querySelector('.bjymOverlayScroll');
-            boxClone.style.position = 'fixed';
-            boxClone.style.top = `${rect.top}px`;
-            boxClone.style.left = `${rect.left}px`;
-            boxClone.style.width = `${rect.width}px`;
-            boxClone.style.height = `${rect.height}px`;
-            boxClone.style.visibility = 'visible';
-            boxClone.style.opacity = '1';
-            boxClone.style.animation = 'none';
-            portal.appendChild(boxClone);
-            document.body.appendChild(portal);
-            if (srcScroll && cloneScroll) {
-              cloneScroll.scrollTop = srcScroll.scrollTop;
-            }
-            void boxClone.offsetWidth;
-            boxClone.style.animation = '';
-            boxClone.classList.add('is-closing');
-            box.style.visibility = 'hidden';
-            hasPortal = true;
-          }
-
-          bjymSectionEl.classList.remove('is-bjym-blurred');
           overlay.dataset.closing = '1';
           overlay.classList.add('is-closing');
-          if (box && !hasPortal) box.classList.add('is-closing');
+          if (box) box.classList.add('is-closing');
           clearTimeout(overlay.__ojCloseTimer);
           overlay.__ojCloseTimer = setTimeout(() => {
-            removeClosingPortal();
-            const bjymOverflowHost = bjymSectionEl.closest('.jKBbUA, .initiativesSection');
-            if (bjymOverflowHost) bjymOverflowHost.classList.remove('oj-bjym-overflow-open');
             overlay.dataset.closing = '';
             overlay.classList.remove('is-open', 'is-closing');
-            if (box) {
-              box.classList.remove('is-closing');
-              box.style.visibility = '';
-            }
+            if (box) box.classList.remove('is-closing');
             overlay.setAttribute('aria-hidden', 'true');
           }, 370);
         };
 
         const closeBtn = overlay.querySelector('#bjymOverlayCloseBtn');
         if (closeBtn) closeBtn.addEventListener('click', closeOverlay);
-        overlay.addEventListener('click', (e) => {
-          if (e.target === overlay) closeOverlay();
-        });
         if (!this._bjymEscBound) {
           this._bjymEscBound = true;
           document.addEventListener('keydown', (e) => {
@@ -929,17 +935,10 @@ class UIRenderers {
       clearTimeout(overlay.__ojCloseTimer);
       if (overlay.__ojOpenRaf1) cancelAnimationFrame(overlay.__ojOpenRaf1);
       if (overlay.__ojOpenRaf2) cancelAnimationFrame(overlay.__ojOpenRaf2);
-      const stalePortal = document.getElementById('bjymClosingPortal');
-      if (stalePortal) stalePortal.remove();
-      const bjymOverflowHost = bjymSectionEl.closest('.jKBbUA, .initiativesSection');
-      if (bjymOverflowHost) bjymOverflowHost.classList.add('oj-bjym-overflow-open');
       overlay.dataset.closing = '';
       overlay.classList.remove('is-closing', 'is-open');
       const box = overlay.querySelector('.bjymOverlayBox');
-      if (box) {
-        box.classList.remove('is-closing');
-        box.style.visibility = '';
-      }
+      if (box) box.classList.remove('is-closing');
       const eyebrowEl = overlay.querySelector('#bjymOverlayEyebrow');
       const titleEl = overlay.querySelector('#bjymOverlayTitle');
       const bodyEl = overlay.querySelector('#bjymOverlayBody');
@@ -950,7 +949,6 @@ class UIRenderers {
       if (bodyEl) bodyEl.innerText = bodyText || '';
       if (scrollEl) scrollEl.scrollTop = 0;
 
-      bjymSectionEl.classList.add('is-bjym-blurred');
       overlay.setAttribute('aria-hidden', 'false');
       overlay.__ojOpenRaf1 = requestAnimationFrame(() => {
         overlay.__ojOpenRaf2 = requestAnimationFrame(() => {
@@ -3851,7 +3849,7 @@ class UIRenderers {
 
     document.querySelectorAll('.sNxBf .socialMedia a, .mediaSplit .media a, footer .socialMedia a').forEach(link => {
       const href = (link.getAttribute('href') || '').toLowerCase();
-      const alt = (link.querySelector('img')?.getAttribute('alt') || '').toLowerCase();
+      const alt = (link.querySelector('img')?.getAttribute('alt') || link.dataset.socialPlatform || '').toLowerCase();
       let platform = '';
       if (href.includes('instagram') || alt.includes('instagram')) platform = 'instagram';
       else if (href.includes('facebook') || alt.includes('facebook')) platform = 'facebook';
